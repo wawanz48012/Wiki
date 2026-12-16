@@ -1282,12 +1282,10 @@ var backendAuth = false; /* true once /api/me answers (Vercel deployment) */
 function setEditorMode(on, username){
   document.body.classList.toggle("logged-in", on);
   document.body.classList.toggle("viewer", !on);
-  if (username) {
-    var uname = document.querySelector(".user-chip .uname");
-    var ava = document.querySelector(".user-chip .ava");
-    if (uname) uname.textContent = username;
-    if (ava) ava.textContent = username.charAt(0).toUpperCase();
-  }
+  var uname = document.querySelector(".user-chip .uname");
+  var ava = document.querySelector(".user-chip .ava");
+  if (uname) uname.textContent = username || "";
+  if (ava) ava.textContent = username ? username.charAt(0).toUpperCase() : "";
   try {
     if (on && !backendAuth) localStorage.setItem(EDITOR_PREVIEW_KEY, "1");
     else localStorage.removeItem(EDITOR_PREVIEW_KEY);
@@ -1304,20 +1302,20 @@ document.getElementById("loginCancel").addEventListener("click", function(){ doc
 document.getElementById("loginSubmit").addEventListener("click", function(){
   var username = document.getElementById("loginId").value.trim();
   var password = document.getElementById("loginPassword").value;
-  fetch("/api/auth/login", { method:"POST", credentials:"same-origin", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ username:username, password:password }) })
+  fetch("/api/auth/login", { method:"POST", credentials:"same-origin", cache:"no-store", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ username:username, password:password }) })
     .then(function(r){ return r.json().then(function(d){ if (!r.ok) throw new Error(d.error || "Login failed"); return d; }); })
     .then(function(d){ backendAuth = true; document.getElementById("loginBack").classList.remove("open"); document.getElementById("loginPassword").value=""; setEditorMode(true, d.user.username); showToast("Logged in as " + d.user.username + " (" + d.user.role + ")."); })
     .catch(function(e){ document.getElementById("loginError").textContent = e.message; });
 });
 function checkBackendSession(){
   if (!window.fetch || location.protocol === "file:") return;
-  fetch("/api/me", { credentials:"same-origin" }).then(function(r){
+  fetch("/api/me", { credentials:"same-origin", cache:"no-store" }).then(function(r){
     if (!r.ok) throw new Error("no api");
     return r.json();
   }).then(function(d){
     backendAuth = true;
     if (d && d.user) setEditorMode(true, d.user.username);
-    else if (isEditor()) setEditorMode(false);
+    else setEditorMode(false);
   }).catch(function(){ /* static preview: keep local editor preview */ });
 }
 var kebabMenu = document.getElementById("kebabMenu");
@@ -1331,11 +1329,23 @@ document.addEventListener("click", function(e){
   if (!e.target.closest(".kebab-wrap")) kebabMenu.classList.remove("open");
 });
 document.getElementById("logoutBtn").addEventListener("click", function(){
+  var btn = this;
+  if (btn.disabled) return;
+  btn.disabled = true;
   if (state.editing) cancelAnyEdit(true);
   closeModal(); closeAddHero(); closeAddItem(); closePickHero();
-  if (backendAuth && window.fetch) fetch("/api/logout", { credentials:"same-origin" }).catch(function(){});
-  setEditorMode(false);
-  showToast("Logged out. You are viewing the wiki as a reader.");
+  try { localStorage.removeItem(EDITOR_PREVIEW_KEY); } catch (e) {}
+  var done = function(ok){
+    backendAuth = true;
+    setEditorMode(false);
+    btn.disabled = false;
+    showToast(ok ? "Logged out. You are viewing the wiki as a reader." : "Logout failed. Please try again.");
+  };
+  if (!window.fetch || location.protocol === "file:") { done(true); return; }
+  fetch("/api/logout", { method:"POST", credentials:"same-origin", cache:"no-store" })
+    .then(function(r){ if (!r.ok) throw new Error("logout failed"); return r.json(); })
+    .then(function(){ done(true); })
+    .catch(function(){ done(false); });
 });
 
 var modalBack = document.getElementById("modalBack");
