@@ -2,9 +2,16 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
   "rewrites": [
-    {
-      "source": "/((?!api(?:/|$)|assets(?:/|$)|robots\\.txt$|sitemap\\.xml$|favicon\\.ico$).*)",
-      "destination": "/index.html"
-    }
+    { "source": "/introduction", "destination": "/index.html" },
+    { "source": "/heroes", "destination": "/index.html" },
+    { "source": "/heroes/:path*", "destination": "/index.html" },
+    { "source": "/items", "destination": "/index.html" },
+    { "source": "/items/:path*", "destination": "/index.html" },
+    { "source": "/runes", "destination": "/index.html" },
+    { "source": "/badges", "destination": "/index.html" },
+    { "source": "/figures", "destination": "/index.html" },
+    { "source": "/tier-list", "destination": "/index.html" },
+    { "source": "/modes/:path*", "destination": "/index.html" },
+    { "source": "/about/:path*", "destination": "/index.html" }
   ]
 }
