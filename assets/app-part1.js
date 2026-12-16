@@ -1,0 +1,1285 @@
+/* ISEKAI GATE Wiki — frontend app (snapshot from the Space preview).
+   Viewer UI (read-only) vs editor UI (Discord login): Edit / + Add /
+   delete controls only render for editors. Editor image uploads are
+   converted to WebP in the browser, except splash art. */
+/* ---------- normalisasi hero: semua field profil jadi data dinamis ---------- */
+function defaultSkillDetails(){
+  return [
+    { cls:"ba", kind:"Basic Attack", name:"", pct:"", desc:"", cooldown:"", stacks:"" },
+    { cls:"dash", kind:"Dash", name:"", pct:"", desc:"", cooldown:"", stacks:"" },
+    { cls:"ult", kind:"Ultimate", name:"", pct:"", desc:"", cooldown:"", stacks:"" }
+  ];
+}
+function normalizeHero(h){
+  if (!h || typeof h !== "object") return h;
+  h.name = String(h.name || "");
+  h.rarity = h.rarity || "Epic";
+  h.tier = h.tier || "";
+  h.role = h.role || "";
+  h.type = h.type || "";
+  h.focus = h.focus || "";
+  if (!h.focus && Array.isArray(h.guideTags)) {
+    h.guideTags.forEach(function(t){
+      if (t.cls === "ba") h.focus = "Basic Attack";
+      if (t.cls === "ulti" || t.cls === "ultimate") h.focus = "Ultimate";
+      if (t.cls === "dash") h.focus = "Dash";
+    });
+  }
+  h.lede = h.lede || "";
+  h.art = cleanIconSrc(h.art); h.pixel = cleanIconSrc(h.pixel);
+  if (!Array.isArray(h.statsRows)) {
+    h.statsRows = [];
+    if (h.level) h.statsRows.push({ key:"Level", value:"Lv." + h.level });
+    if (h.hp) h.statsRows.push({ key:"HP", value:String(h.hp) });
+    if (h.atk) h.statsRows.push({ key:"ATK", value:String(h.atk) });
+    if (h.speed) h.statsRows.push({ key:"Move Speed", value:String(h.speed) });
+    if (h.skills) {
+      [["Basic Attack",h.skills.ba],["Dash",h.skills.dash],["Ultimate",h.skills.ult]].forEach(function(pair){
+        if (pair[1] && pair[1].name) h.statsRows.push({ key:pair[0], value:pair[1].name + (pair[1].value ? " " + pair[1].value : "") });
+      });
+    }
+  }
+  var defs = defaultSkillDetails();
+  var existing = Array.isArray(h.skillDetails) ? h.skillDetails : [];
+  h.skillDetails = defs.map(function(d, i){
+    var s = existing.filter(function(x){ return x && x.cls === d.cls; })[0] || existing[i] || {};
+    var meta = Array.isArray(s.meta) ? s.meta : [];
+    function metaVal(label){
+      var found = meta.filter(function(m){ return String(m[0]).toLowerCase().indexOf(label) !== -1; })[0];
+      return found ? String(found[1]) : "";
+    }
+    return { cls:d.cls, kind:d.kind, name:s.name || "", pct:s.pct || "", desc:s.desc || "",
+      cooldown:s.cooldown || metaVal("cooldown"), stacks:s.stacks || metaVal("stack") };
+  });
+  if (!Array.isArray(h.badgeChoices)) h.badgeChoices = [];
+  if (!Array.isArray(h.badgeEquipped)) {
+    h.badgeEquipped = [];
+    if (Array.isArray(h.badges)) {
+      h.badges.forEach(function(b){
+        var match = BADGES.filter(function(x){ return x.name === b.name; })[0];
+        if (match && h.badgeEquipped.indexOf(match.id) === -1) h.badgeEquipped.push(match.id);
+      });
+    }
+  }
+  if (!Array.isArray(h.skinsHero)) h.skinsHero = [];
+  if (!Array.isArray(h.skinsWeapon)) h.skinsWeapon = [];
+  if (!Array.isArray(h.runeRec)) h.runeRec = [];
+  if (!h.builds || typeof h.builds !== "object") h.builds = {};
+  ["ba","dash","ult"].forEach(function(k){
+    if (!h.builds[k] || typeof h.builds[k] !== "object") h.builds[k] = { note:"", items:[] };
+    if (!Array.isArray(h.builds[k].items)) h.builds[k].items = [];
+    h.builds[k].note = h.builds[k].note || "";
+  });
+  if (!Array.isArray(h.gallery)) {
+    h.gallery = [];
+    if (h.art && h.galleryArt) h.gallery.push({ src:h.art, caption:h.name + " splash art" });
+    if (h.info) h.gallery.push({ src:cleanIconSrc(h.info), caption:"Hero Info " + h.name + (h.level ? " — Lv." + h.level : "") });
+    if (h.pixel) h.gallery.push({ src:h.pixel, caption:"Pixel " + h.name });
+    if (Array.isArray(h.shots)) h.shots.forEach(function(s){
+      h.gallery.push({ src:cleanIconSrc(s.src), caption:s.caption || "" });
+    });
+    h.gallery = h.gallery.filter(function(g){ return g.src; });
+  }
+  return h;
+}
+function normalizeFigure(f){
+  f.level = f.level || ""; f.rarity = f.rarity || "";
+  f.icon = cleanIconSrc(f.icon);
+  return f;
+}
+function normalizeBadge(b){ b.icon = cleanIconSrc(b.icon); return b; }
+function normalizeRune(r){
+  r.level = r.level || ""; r.rarity = r.rarity || ""; r.total = r.total || "";
+  r.icon = cleanIconSrc(r.icon);
+  return r;
+}
+HEROES.forEach(normalizeHero);
+FIGURES.forEach(normalizeFigure);
+BADGES.forEach(normalizeBadge);
+RUNES.forEach(normalizeRune);
+TIER_ROWS.forEach(function(r){ r.note = r.note || ""; if (!Array.isArray(r.ids)) r.ids = []; });
+
+/* ---------- tier list: definisi 8 warna + migrasi data lama ----------
+   Store lama hanya punya T0/T0.5/T3 dengan warna gold/cyan/grey. Sekali saja
+   (selama tierVersion belum 2) baris lama dilengkapi jadi MC..T5, warnanya
+   diganti gradasi merah->biru, dan Player dipindah ke MC. Sesudah editor
+   menyimpan, urutan/warna pilihannya dihormati apa adanya, termasuk kalau
+   MC dihapus atau Player dipindah lagi. */
+var TIER_DEFS = [
+  ["MC","heat-1"],["T0","heat-2"],["T0.5","heat-3"],["T1","heat-4"],
+  ["T2","heat-5"],["T3","heat-6"],["T4","heat-7"],["T5","heat-8"]
+];
+var TIER_COLORS = [
+  ["heat-1","1 · Magenta-red — hottest (MC)"],
+  ["heat-2","2 · Glowing red (T0)"],
+  ["heat-3","3 · Orange (T0.5)"],
+  ["heat-4","4 · Yellow (T1)"],
+  ["heat-5","5 · Green (T2)"],
+  ["heat-6","6 · Teal (T3)"],
+  ["heat-7","7 · Blue (T4)"],
+  ["heat-8","8 · Dim dark blue (T5)"]
+];
+function tierClsFor(label, cls){
+  if (/^heat-[1-8]$/.test(cls || "")) return cls;
+  if (cls === "t0") return "heat-2";
+  if (cls === "t05") return "heat-3";
+  if (cls === "t3") return "heat-6";
+  var up = String(label || "").trim().toUpperCase();
+  for (var i = 0; i < TIER_DEFS.length; i++) if (TIER_DEFS[i][0] === up) return TIER_DEFS[i][1];
+  return "heat-8";
+}
+function tierClsStep(cls, delta){
+  var n = Number(String(cls || "").replace("heat-", "")) || 8;
+  n = Math.max(1, Math.min(8, n + delta));
+  return "heat-" + n;
+}
+function normalizeTierRow(r){
+  var seen = {};
+  return { tier:String(r.tier), cls:tierClsFor(r.tier, r.cls), note:r.note || "",
+    ids:(Array.isArray(r.ids) ? r.ids : []).filter(function(id){
+      if (!heroById(id) || seen[id]) return false;
+      seen[id] = true; return true;
+    }) };
+}
+function migrateTierRows(rows){
+  var used = {}, byLabel = {};
+  rows.forEach(function(r, i){
+    var up = String(r.tier || "").trim().toUpperCase();
+    var isDef = TIER_DEFS.some(function(d){ return d[0] === up; });
+    if (isDef && byLabel[up] === undefined) { byLabel[up] = i; used[i] = true; }
+  });
+  var out = TIER_DEFS.map(function(d){
+    var old = byLabel[d[0]] !== undefined ? rows[byLabel[d[0]]] : null;
+    return { tier:d[0], cls:d[1], note:old ? (old.note || "") : "",
+      ids:old ? (old.ids || []).slice() : [] };
+  });
+  rows.forEach(function(r, i){ if (!used[i]) out.push(normalizeTierRow(r)); });
+  /* Player pindah ke MC, dari tier mana pun dia sebelumnya */
+  out.forEach(function(r){ r.ids = (r.ids || []).filter(function(id){ return id !== "player"; }); });
+  if (heroById("player")) out[0].ids.unshift("player");
+  var seen = {};
+  out.forEach(function(r){
+    r.ids = (r.ids || []).filter(function(id){
+      if (!heroById(id) || seen[id]) return false;
+      seen[id] = true; return true;
+    });
+  });
+  return out;
+}
+function syncTierHeroLabels(){
+  TIER_ROWS.forEach(function(r){
+    (r.ids || []).forEach(function(id){
+      var h = heroById(id);
+      if (h) h.tier = r.tier;
+    });
+  });
+}
+
+/* ---------- store lokal menyeluruh: hasil edit editor menimpa tampilan,
+   data bawaan di kode tidak berubah dan tetap jadi isi awal ---------- */
+var STORE_KEY = "isekai-gate-wiki-store-v2";
+function loadStore(){
+  try {
+    var raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return null;
+    var data = JSON.parse(raw);
+    return (data && typeof data === "object" && !Array.isArray(data)) ? data : null;
+  } catch (e) { return null; }
+}
+function validList(list){ return Array.isArray(list) && list.every(function(x){ return x && typeof x === "object" && x.id && x.name; }); }
+var WIKI_STORE = loadStore();
+if (WIKI_STORE) {
+  if (validList(WIKI_STORE.heroes)) HEROES = WIKI_STORE.heroes.map(normalizeHero);
+  if (validList(WIKI_STORE.items)) ITEMS = WIKI_STORE.items;
+  if (validList(WIKI_STORE.figures)) FIGURES = WIKI_STORE.figures.map(normalizeFigure);
+  if (validList(WIKI_STORE.badges)) BADGES = WIKI_STORE.badges.map(normalizeBadge);
+  if (validList(WIKI_STORE.runes)) RUNES = WIKI_STORE.runes.map(normalizeRune);
+  if (Array.isArray(WIKI_STORE.tierRows)) {
+    var loadedTiers = WIKI_STORE.tierRows.filter(function(r){
+      return r && typeof r === "object" && typeof r.tier === "string";
+    }).map(normalizeTierRow);
+    TIER_ROWS = Number(WIKI_STORE.tierVersion) >= 2 ? loadedTiers : migrateTierRows(loadedTiers);
+  }
+  if (WIKI_STORE.guides && typeof WIKI_STORE.guides === "object") {
+    Object.keys(GUIDES).forEach(function(key){
+      var g = WIKI_STORE.guides[key];
+      if (g && typeof g === "object" && Array.isArray(g.sections)) GUIDES[key] = g;
+    });
+  }
+}
+syncTierHeroLabels();
+function persistStore(){
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify({
+      heroes:HEROES, items:ITEMS, figures:FIGURES, badges:BADGES, runes:RUNES,
+      tierRows:TIER_ROWS, tierVersion:2, guides:GUIDES
+    }));
+    return true;
+  } catch (e) { return false; }
+}
+function savedToast(name, saved){
+  showToast(saved
+    ? name + " saved in this preview's local browser."
+    : name + " is shown for this session, but local storage is full so it could not be saved permanently in this preview.");
+}
+
+var view = document.getElementById("view");
+/* dua versi UI: viewer (belum login, hanya baca) vs editor (login Discord preview).
+   Status login preview disimpan lokal agar konsisten saat pindah halaman & reload. */
+var EDITOR_PREVIEW_KEY = "isekai-gate-editor-preview-v1";
+function isEditor(){ return document.body.classList.contains("logged-in"); }
+function restoreEditorPreview(){
+  var on = false;
+  try { on = localStorage.getItem(EDITOR_PREVIEW_KEY) === "1"; } catch (e) {}
+  document.body.classList.toggle("logged-in", on);
+  document.body.classList.toggle("viewer", !on);
+}
+var state = { page:"introduction", hero:null, item:null, tab:"ba", skinTab:"hero", query:"", rarity:"All", itemRarity:"All", editing:false };
+var editDraft = null;
+var cropState = null;
+var pageTitle = "Introduction";
+
+function heroById(id){ for (var i=0;i<HEROES.length;i++) if (HEROES[i].id===id) return HEROES[i]; return null; }
+/* urutan Database Heroes: Player (MC) paling atas, lalu Legendary, Epic, Rare;
+   di dalam rarity yang sama urut alfabet nama. Tier list tidak memakai urutan ini. */
+function heroRarityRank(h){
+  var cls = rarityClass(h.rarity);
+  if (cls === "player") return 0;
+  if (cls === "legendary") return 1;
+  if (cls === "epic") return 2;
+  if (cls === "rare") return 3;
+  return 4;
+}
+function sortedHeroes(list){
+  return list.slice().sort(function(a, b){
+    var rankDiff = heroRarityRank(a) - heroRarityRank(b);
+    if (rankDiff !== 0) return rankDiff;
+    return String(a.name).localeCompare(String(b.name));
+  });
+}
+function itemById(id){ for (var i=0;i<ITEMS.length;i++) if (ITEMS[i].id===id) return ITEMS[i]; return null; }
+function badgeById(id){ for (var i=0;i<BADGES.length;i++) if (BADGES[i].id===id) return BADGES[i]; return null; }
+function runeById(id){ for (var i=0;i<RUNES.length;i++) if (RUNES[i].id===id) return RUNES[i]; return null; }
+
+/* ---------- badge & rune: card ringkas (ikon + nama) yang membuka dropdown efek ---------- */
+var RUNE_GLYPH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l5.5 6L12 21 6.5 9Z"/><path d="M6.5 9h11"/></svg>';
+function accItem(prefix, id, cls, cardInner, panelInner, label, editKind){
+  var headId = prefix + "-" + id + "-head";
+  var panelId = prefix + "-" + id + "-panel";
+  return '<article class="acc-item'+(cls ? ' '+cls : '')+'">'
+    + '<span class="acc-card-wrap"><button class="acc-card" id="'+headId+'" data-acc-toggle aria-expanded="false" aria-controls="'+panelId+'" aria-label="'+escAttr(label)+'">'
+    + cardInner + '</button>'
+    + (editKind ? entityEditBtn(editKind, id, label, 'card-edit-btn acc-edit-btn') : '')
+    + '</span>'
+    + '<div class="acc-panel" id="'+panelId+'" role="region" aria-labelledby="'+headId+'" hidden>'
+    + panelInner + '</div></article>';
+}
+/* hero yang punya badge ini, diambil dari badgeChoices tiap hero */
+function badgeOwners(b){
+  return HEROES.filter(function(h){
+    return h.badgeChoices && h.badgeChoices.indexOf(b.id) !== -1;
+  });
+}
+function ownerChipsHtml(b){
+  var owners = badgeOwners(b);
+  if (!owners.length) return '<p class="acc-note" style="margin:0">Not filled yet</p>';
+  return '<div class="owner-list">' + owners.map(function(h){
+    return '<button class="owner-chip" data-hero="'+h.id+'" aria-label="View profile of '+escAttr(h.name)+'">'
+      + '<span class="mini">'+thumbHtml(h)+'</span>'
+      + '<span>'+esc(h.name)+' <small class="'+rarityClass(h.rarity)+'">'+esc(h.rarity)+'</small></span></button>';
+  }).join("") + '</div>';
+}
+function badgeAccordion(b, prefix, heroCtx){
+  /* card hanya ikon besar + nama; tanda Equipped tampil di dalam dropdown */
+  var card = '<span class="acc-card-icon">'+(b.icon ? '<img src="'+escAttr(b.icon)+'" alt="">' : '<span aria-hidden="true" style="font-family:Rajdhani,sans-serif;font-size:40px;font-weight:700;color:#8a6d3b">'+esc(b.name.charAt(0))+'</span>')+'</span>'
+    + '<span class="acc-name">'+esc(b.name)+'</span>';
+  var equippedHere = heroCtx
+    ? (heroCtx.badgeEquipped || []).indexOf(b.id) !== -1
+    : HEROES.some(function(h){ return (h.badgeEquipped || []).indexOf(b.id) !== -1; });
+  var panel = '<div class="acc-panel-head"><span class="acc-panel-name">'+esc(b.name)+'</span>'
+    + (equippedHere ? '<span class="equipped-pill">Equipped</span>' : '') + '</div>'
+    + '<div class="acc-effect"><span class="acc-effect-label">Badge Effect</span>'
+    + '<p>'+esc(b.desc)+'</p></div>'
+    + '<div class="owner-block"><span class="owner-label">Heroes with This Badge</span>'
+    + ownerChipsHtml(b) + '</div>';
+  return accItem(prefix, b.id, "", card, panel, "View badge effect: " + b.name, "badge");
+}
+function runeAccordion(r, prefix, heroCtx){
+  /* card hanya ikon besar + nama; level/rarity/Equipped tampil di dalam dropdown */
+  var icon = r.icon
+    ? '<img src="'+escAttr(r.icon)+'" alt="">'
+    : RUNE_GLYPH;
+  var card = '<span class="acc-card-icon rune">'+icon+'</span>'
+    + '<span class="acc-name">'+esc(r.name)+'</span>';
+  var meta = "";
+  if (r.level) meta += '<span class="rune-lv">'+esc(r.level)+'</span>';
+  if (r.rarity) meta += '<span class="rune-rarity">'+esc(r.rarity)+'</span>';
+  var runeEquipped = heroCtx ? (heroCtx.runeRec || []).indexOf(r.id) !== -1
+    : HEROES.some(function(h){ return (h.runeRec || []).indexOf(r.id) !== -1; });
+  if (runeEquipped) meta += '<span class="equipped-pill">Equipped</span>';
+  var panel = '<div class="acc-panel-head"><span class="acc-panel-name">'+esc(r.name)+'</span>'+meta+'</div>'
+    + '<div class="acc-effect"><span class="acc-effect-label">Rune Effect</span>'
+    + '<p>'+esc(r.desc)+'</p>'
+    + (r.total ? '<p class="rune-total">'+esc(r.total)+'</p>' : '')
+    + '</div>'
+    + (heroCtx && runeEquipped ? '<p class="acc-note">Recommended for '+esc(heroCtx.name)+'</p>' : '');
+  return accItem(prefix, r.id, r.rarity ? r.rarity.toLowerCase() : "", card, panel, "View rune effect: " + r.name, "rune");
+}
+
+function figureCatLabel(key){
+  for (var i=0;i<FIGURE_CATS.length;i++) if (FIGURE_CATS[i].key===key) return FIGURE_CATS[i].label;
+  return key;
+}
+function figureAccordion(f, prefix){
+  var card = '<span class="acc-card-icon figure">'+(f.icon ? '<img src="'+escAttr(f.icon)+'" alt="">' : '<span aria-hidden="true" style="font-family:Rajdhani,sans-serif;font-size:40px;font-weight:700;color:#7c4a03">'+esc(f.name.charAt(0))+'</span>')+'</span>'
+    + '<span class="acc-name">'+esc(f.name)+'</span>';
+  var panel = '<div class="acc-panel-head"><span class="acc-panel-name">'+esc(f.name)+'</span>'
+    + '<span class="acc-cat '+f.cat+'">'+esc(figureCatLabel(f.cat))+'</span>'
+    + (f.level ? '<span class="rune-lv">'+esc(f.level)+'</span>' : '')
+    + (f.rarity ? '<span class="rune-rarity">'+esc(f.rarity)+'</span>' : '') + '</div>'
+    + '<div class="acc-effect"><span class="acc-effect-label">Figure Effect</span>'
+    + '<p>'+esc(f.desc)+'</p></div>'
+    + (f.cat === "boss" ? '<p class="acc-note">Boss Rush reward Figures rotate when the mode resets; older ones enter the Figure gacha pool.</p>' : '')
+    + (f.cat === "special" ? '<p class="acc-note">Limited Figure with a unique effect, obtained from the Figure gacha.</p>' : '');
+  return accItem(prefix, f.id, "", card, panel, "View figure effect: " + f.name, "figure");
+}
+function itemAccordion(it, prefix){
+  var icon = it.icon
+    ? '<img src="'+it.icon+'" alt="">'
+    : '<span class="initial" aria-hidden="true" style="font-family:Rajdhani,sans-serif;font-size:44px;font-weight:700;color:rgba(255,255,255,.3)">'+esc(it.name.charAt(0))+'</span>';
+  var card = '<span class="acc-card-icon item">'+icon+'</span>'
+    + '<span class="acc-name">'+esc(it.name)+(it.star ? ' <span style="color:#ffd34d">★</span>' : '')+'</span>';
+  var stats = (it.stats && it.stats.length)
+    ? '<div class="acc-stat-list">' + it.stats.map(function(st){
+        return '<span>'+esc(st.key)+' <b>'+esc(st.value || "—")+(st.bonus ? ' +'+esc(st.bonus) : '')+'</b></span>';
+      }).join("") + '</div>'
+    : '<div class="acc-stat-list"><span>Stats <b>Not filled yet</b></span></div>';
+  var meta = "";
+  if (it.rarity) meta += '<span class="acc-cat item-'+it.rarity.toLowerCase()+'">'+esc(it.rarity)+'</span>';
+  if (it.level) meta += '<span class="rune-lv">'+esc(it.level)+'</span>';
+  if (it.price) meta += '<span class="acc-cat economy">'+esc(it.price)+' Silver</span>';
+  var panel = '<div class="acc-panel-head"><span class="acc-panel-name">'+esc(it.name)+(it.star ? ' <span style="color:#ffd34d">★</span>' : '')+'</span>'+meta+'</div>'
+    + stats
+    + '<div class="acc-effect"><span class="acc-effect-label">Passive Skill</span>'
+    + '<p>'+esc(it.passive || "Not filled yet")+'</p></div>'
+    + '<button class="acc-open-btn" data-item="'+it.id+'">Open full item page — build path →</button>'
+    + (isEditor() ? ' ' + entityEditBtn("item", it.id, it.name, 'panel-edit-btn') : '');
+  return accItem(prefix, it.id, "", card, panel, "View item: " + it.name + (it.rarity ? " (" + it.rarity + ")" : ""), "item");
+}
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+function escAttr(s){ return esc(s).replace(/"/g,"&quot;"); }
+/* tombol Edit besar kanan atas konten; hanya dirender untuk editor yang sudah login */
+function pageEditBtn(label){
+  if (!isEditor()) return '';
+  return '<button class="page-edit-btn editor-only" data-page-edit aria-label="Edit '+escAttr(label || "this page")+'">'
+    + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3.5a2.8 2.8 0 0 1 4 4L8.5 20 3 21.5 4.5 16Z"/><path d="m14.5 6 3.5 3.5"/></svg>'
+    + 'Edit</button>';
+}
+/* tombol Add besar berlabel, hanya editor */
+function addBtn(kind, label){
+  if (!isEditor()) return '';
+  return '<button class="add-btn editor-only" data-add-entity="'+kind+'" aria-label="Add a new '+escAttr(label)+'">'
+    + '<span class="plus" aria-hidden="true">+</span>Add '+esc(label)+'</button>';
+}
+function entityEditBtn(kind, id, label, cls){
+  if (!isEditor()) return '';
+  return '<button class="'+(cls || 'card-edit-btn')+' editor-only" data-edit-entity="'+kind+'" data-entity-id="'+escAttr(id)+'" '
+    + 'aria-label="Edit '+escAttr(label)+'">✎ Edit</button>';
+}
+function pageHead(title, sub, actionsHtml){
+  return '<div class="page-head-row"><h1 class="page-title">'+esc(title)+'</h1>'
+    + '<span class="editor-actions">'+(actionsHtml || '')+'</span></div>'
+    + (sub ? '<p class="page-sub">'+sub+'</p>' : '');
+}
+/* teks guide: **tebal** dan [[warna:Label]] swatch, sisanya di-escape */
+function guideText(text){
+  var html = esc(String(text == null ? "" : text));
+  html = html.replace(/\[\[(epic|rare|legendary|player|burst|dps|cover|sustain|ba|dash|ult):([^\]]+)\]\]/g,
+    '<span class="swatch $1" aria-hidden="true"></span>$2');
+  html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  return html;
+}
+function guideBlockHtml(block){
+  if (!block || typeof block !== "object") return '';
+  if (block.t === "h3") return '<h3>'+guideText(block.text)+'</h3>';
+  if (block.t === "ul") return '<ul>'+(block.items || []).map(function(it){
+    return '<li>'+guideText(it)+'</li>'; }).join("")+'</ul>';
+  if (block.t === "table") {
+    return '<table class="guide-table"><thead><tr>'
+      + (block.head || []).map(function(h){ return '<th>'+guideText(h)+'</th>'; }).join("")
+      + '</tr></thead><tbody>'
+      + (block.rows || []).map(function(r){
+          return '<tr>'+(r || []).map(function(c){ return '<td>'+guideText(c)+'</td>'; }).join("")+'</tr>';
+        }).join("")
+      + '</tbody></table>';
+  }
+  if (block.t === "links") return '<div class="guide-links">'
+    + (block.items || []).map(function(l){
+        return '<button data-nav="'+escAttr(l.page)+'">'+esc(l.label)+'</button>'; }).join("") + '</div>';
+  if (block.t === "callout") return '<div class="callout">'+guideText(block.text)+'</div>';
+  return '<p>'+guideText(block.text)+'</p>';
+}
+function guideSectionsHtml(guide){
+  return (guide.sections || []).map(function(sec){
+    return '<section class="guide-sec"><h2>'+esc(sec.title)+'</h2>'
+      + (sec.blocks || []).map(guideBlockHtml).join("") + '</section>';
+  }).join("");
+}
+function rarityClass(r){ if (!r) return ""; r=String(r).toLowerCase(); if (r.indexOf("legend")===0) return "legendary"; if (r.indexOf("player")!==-1 || r==="mc") return "player"; return r; }
+function typeClass(t){ t=String(t||"").toLowerCase(); if (t.indexOf("burst")!==-1) return "burst"; if (t.indexOf("dps")!==-1) return "dps"; if (t.indexOf("cover")!==-1) return "cover"; if (t.indexOf("sustain")!==-1) return "sustain"; return ""; }
+
+function tagsHtml(h){
+  var t = h.rarity
+    ? '<span class="tag '+rarityClass(h.rarity)+'">'+esc(h.rarity)+'</span>'
+    : '<span class="tag">Not filled yet</span>';
+  if (h.tier) t += '<span class="tag tier">'+esc(h.tier)+'</span>';
+  if (h.level) t += '<span class="tag level">Lv.'+esc(h.level)+'</span>';
+  return '<span class="tags">'+t+'</span>';
+}
+function thumbHtml(h){
+  if (h.pixel) return '<img src="'+escAttr(h.pixel)+'" alt="Pixel art '+escAttr(h.name)+'"'+(h.pixelPos ? ' style="object-position:'+escAttr(h.pixelPos)+'"' : '')+'>';
+  if (h.art) return '<img class="splash-thumb" src="'+escAttr(h.art)+'" alt="Splash art '+escAttr(h.name)+'"'+((h.thumbPos || h.artPos) ? ' style="object-position:'+escAttr(h.thumbPos || h.artPos)+'"' : '')+'>';
+  return '<span class="initial" aria-hidden="true">'+esc(h.name.charAt(0))+'</span>';
+}
+function heroCard(h){
+  return '<div class="card-wrap"><button class="hero-card '+(rarityClass(h.rarity) || 'unknown')+'" data-hero="'+h.id+'" aria-label="View profile of '+escAttr(h.name)+'">'
+    + '<span class="hero-thumb">'+thumbHtml(h)+'</span>'
+    + '<span class="hero-meta"><span class="name">'+esc(h.name)+'</span>'+tagsHtml(h)+'</span></button>'
+    + entityEditBtn("hero", h.id, h.name) + '</div>';
+}
+function heroGrid(list){
+  if (!list.length) return '<div class="empty-note"><strong>No results</strong>Try another keyword or filter.</div>';
+  return '<div class="hero-grid">'+list.map(heroCard).join("")+'</div>';
+}
+
+/* ---------- pages ---------- */
+function pageIntroduction(){
+  pageTitle = "Introduction";
+  var guide = GUIDES.introduction;
+  return '<article class="guide-page">'
+    + '<nav class="breadcrumb" aria-label="Breadcrumb"><button data-nav="introduction">Guides</button>'
+    + '<span class="sep">/</span><span>Introduction to the game</span>'
+    + pageEditBtn("Introduction guide") + '</nav>'
+    + '<h1>'+esc(guide.title)+'</h1>'
+    + '<p class="guide-desc">'+esc(guide.desc)+'</p>'
+    + (guide.updated ? '<p class="guide-updated">Last updated: <b>'+esc(guide.updated)+'</b></p>' : '')
+    + guideSectionsHtml(guide)
+    + '</article>';
+}
+
+function pageHeroes(){
+  pageTitle = "Heroes";
+  var q = state.query.trim().toLowerCase();
+  var list = sortedHeroes(HEROES.filter(function(h){
+    var rarityOk = state.rarity==="All" || h.rarity===state.rarity
+      || (state.rarity==="Legendary" && h.rarity==="Legend");
+    return rarityOk && h.name.toLowerCase().indexOf(q) !== -1;
+  }));
+  var chips = ["All","Player (MC)","Legendary","Epic","Rare"].map(function(r){
+    return '<button class="chip'+(state.rarity===r?" active":"")+'" data-rarity="'+r+'">'+r+'</button>';
+  }).join("");
+  return pageHead("Heroes",
+      'All '+HEROES.length+' heroes in ISEKAI GATE. Tap a card to view its profile.'
+      + (isEditor() ? ' New hero released? Tap <b>+ Add Hero</b>, fill the full form, and its card + profile are created right away. Tap <b>✎ Edit</b> on any card to change it.' : ''),
+      addBtn("hero", "Hero"))
+    + '<div class="toolbar"><input class="search" id="heroSearch" type="search" placeholder="Search heroes…" value="'+esc(state.query)+'" aria-label="Search heroes">'+chips+'</div>'
+    + heroGrid(list);
+}
+
+function pageProfile(h){
+  if (!h) return pageEmpty("Hero");
+  pageTitle = h.name;
+  var splashBg = h.art
+    ? '<img class="splash-img" src="'+escAttr(h.art)+'" alt="Splash art '+escAttr(h.name)+'"'+(h.artPos ? ' style="object-position:'+escAttr(h.artPos)+'"' : '')+'>'
+    : '<span class="splash-initial" aria-hidden="true">'+esc(h.name.charAt(0))+'</span>';
+  function guideChip(cls, text){
+    return '<span class="guide-chip '+cls+'">'+esc(text)+'</span>';
+  }
+  var chips = guideChip(rarityClass(h.rarity), h.rarity || "Not filled yet");
+  if (h.focus) chips += guideChip(h.focus === "Basic Attack" ? "ba" : (h.focus === "Dash" ? "dash" : "ulti"), h.focus);
+  if (h.type) chips += guideChip(typeClass(h.type), h.type);
+  if (h.tier) chips += guideChip("tier", h.tier);
+  var lede = h.lede || ('Best '+h.name+' build, kit, badge, rune, item, and gameplay.');
+  function kv(key, valueHtml, cls){
+    return '<div class="kv-row'+(cls ? ' '+cls : '')+'"><span class="kv-key">'+esc(key)+'</span><span class="kv-val">'+valueHtml+'</span></div>';
+  }
+  var guideRows = kv("Role", esc(h.role || "Not filled yet"))
+    + kv("Type", esc(h.type || "Not filled yet"), h.type ? "type-row "+typeClass(h.type) : "");
+  var heroHead = '<div class="splash-inner">'
+    + '<p class="guide-eyebrow">ISEKAI GATE HERO GUIDE</p>'
+    + '<h1>'+esc(h.name)+' Build and Guide</h1>'
+    + '<p class="guide-lede">'+esc(lede)+'</p>'
+    + '<div class="guide-chips">'+chips+'</div>'
+    + '<div class="kv-rows">'+guideRows+'</div>'
+    + '</div>';
+  var splash = '<section class="hero-splash'+(h.art ? '' : ' no-art')+'">'+splashBg+'<div class="splash-shade"></div>'+heroHead+'</section>';
+
+  var statRows = (h.statsRows || []).filter(function(r){ return r.key; });
+  var statHero = '<div class="panel"><h2>Hero Stats</h2>'
+    + (statRows.length
+      ? '<div class="kv-rows stat-rows">' + statRows.map(function(r){
+          return kv(r.key, esc(r.value || "—"), clsForStat(r.key) || (r.key === "Basic Attack" ? "stat-ba" : r.key === "Dash" ? "stat-dash" : r.key === "Ultimate" ? "stat-ult" : ""));
+        }).join("") + '</div>'
+      : '<p class="muted" style="margin:0">Not filled yet</p>')
+    + '</div>';
+
+  var hasSkills = (h.skillDetails || []).some(function(s){ return s.name || s.desc || s.pct; });
+  var skillSection = '<div class="panel"><h2>Skills</h2>'
+    + (hasSkills
+      ? '<div class="skill-grid">' + h.skillDetails.map(function(s){
+          var meta = "";
+          if (s.cooldown) meta += '<div class="sm"><span>Cooldown</span><b>'+esc(s.cooldown)+'</b></div>';
+          if (s.stacks) meta += '<div class="sm"><span>Stacks / Charge Time</span><b>'+esc(s.stacks)+'</b></div>';
+          return '<article class="skill-card '+s.cls+'"><div class="skill-kind">'+esc(s.kind)+'</div>'
+            + '<div class="skill-name">'+esc(s.name || "Not filled yet")+'</div>'
+            + (s.pct ? '<span class="skill-pct">'+esc(s.pct)+'</span>' : '')
+            + '<p class="skill-desc">'+esc(s.desc || "Not filled yet")+'</p>'
+            + (meta ? '<div class="skill-meta">'+meta+'</div>' : '') + '</article>';
+        }).join("") + '</div>'
+      : '<p class="muted" style="margin:0">Not filled yet</p>')
+    + '</div>';
+
+  var badgeList = (h.badgeChoices || []).map(badgeById).filter(function(b){ return b; });
+  var badgeSection = '<div class="panel"><div class="panel-title-row"><h2>Badges</h2>'
+    + '<span class="panel-hint">Tap a card to view its effect</span></div>'
+    + (badgeList.length
+      ? '<div class="acc-grid">' + badgeList.map(function(b){ return badgeAccordion(b, "profile-badge", h); }).join("") + '</div>'
+      : '<p class="muted" style="margin:0">Not filled yet</p>')
+    + '</div>';
+
+  var skinTabs = [["hero","Hero"],["weapon","Weapon"]].map(function(t){
+    return '<button class="tab'+(state.skinTab===t[0]?" active":"")+'" data-skin-tab="'+t[0]+'" role="tab" aria-selected="'+(state.skinTab===t[0])+'">'+t[1]+'</button>';
+  }).join("");
+  var skinList = state.skinTab === "weapon" ? (h.skinsWeapon || []) : (h.skinsHero || []);
+  var perks = state.skinTab === "weapon"
+    ? '<div class="skin-perks"><span>Exclusive Look</span><span>Exclusive Effect</span><span>Exclusive Sound</span></div>' : '';
+  var skinSection = '<div class="panel"><h2>Skins</h2>'
+    + '<div class="tabs" role="tablist">'+skinTabs+'</div>' + perks
+    + (skinList.length
+      ? '<div class="skin-grid">' + skinList.map(function(s){
+          return '<article class="skin-card'+(state.skinTab==="weapon" ? ' weapon' : '')+(s.equipped ? ' equipped' : '')+'">'
+            + (s.icon ? '<img src="'+escAttr(s.icon)+'" alt="Skin '+escAttr(s.name)+'">' : '<div class="affil-thumb"><span class="initial" aria-hidden="true">'+esc((s.name || "?").charAt(0))+'</span></div>')
+            + '<div class="skin-meta"><span class="name">'+esc(s.name)+'</span>'
+            + (s.note ? '<span class="note">'+esc(s.note)+'</span>' : '')
+            + (s.price ? '<span class="price">◆ '+esc(s.price)+'</span>' : '')
+            + (s.equipped ? '<span class="equipped-pill">Equipped</span>' : '')
+            + '</div></article>';
+        }).join("") + '</div>'
+      : '<p class="muted" style="margin:0">Not filled yet</p>')
+    + '</div>';
+
+  var runeList = (h.runeRec || []).map(runeById).filter(function(r){ return r; });
+  var runeSection = '<div class="panel"><div class="panel-title-row"><h2>Recommended Runes</h2>'
+    + '<span class="panel-hint">Tap a card to view its effect</span></div>'
+    + (runeList.length
+      ? '<div class="acc-grid">' + runeList.map(function(r){ return runeAccordion(r, "profile-rune", h); }).join("") + '</div>'
+      : '<p class="muted" style="margin:0">Not filled yet</p>')
+    + '</div>';
+
+  var tabs = [["ba","BA"],["dash","Dash"],["ult","Ult"]].map(function(t){
+    return '<button class="tab'+(state.tab===t[0]?" active":"")+'" data-tab="'+t[0]+'" role="tab" aria-selected="'+(state.tab===t[0])+'">'+t[1]+'</button>';
+  }).join("");
+  var tabName = { ba:"Basic Attack", dash:"Dash", ult:"Ultimate" }[state.tab];
+  var buildData = (h.builds && h.builds[state.tab]) || { note:"", items:[] };
+  var buildItems = (buildData.items || []).map(itemById).filter(function(it){ return it; });
+  var buildBody = "";
+  if (buildData.note) buildBody += '<p class="muted" style="margin:0 0 12px">'+esc(buildData.note)+'</p>';
+  if (buildItems.length) {
+    buildBody += '<div class="build-list">' + buildItems.map(function(it){
+      return '<button class="build-item" data-item="'+it.id+'" aria-label="Open item '+escAttr(it.name)+'">'
+        + (it.icon ? '<img src="'+escAttr(it.icon)+'" alt="">' : '')
+        + '<span><span class="bname">'+esc(it.name)+'</span><br><small class="muted">'+esc(it.rarity || "")+(it.price ? ' · '+esc(it.price)+' Silver' : '')+'</small></span></button>';
+    }).join("") + '</div>';
+  }
+  if (!buildBody) buildBody = '<p class="muted" style="margin:0">Not filled yet</p>';
+  var build = '<div class="panel"><h2>Recommended Builds</h2>'
+    + '<div class="tabs" role="tablist">'+tabs+'</div>'
+    + '<div class="tab-body"><h3>Build '+tabName+'</h3>'+buildBody+'</div></div>';
+
+  var gallery = '<div class="panel"><h2>Gallery</h2>'
+    + ((h.gallery && h.gallery.length)
+      ? '<div class="gallery">' + h.gallery.filter(function(g){ return g.src; }).map(function(g){
+          return '<figure><img src="'+escAttr(g.src)+'" alt="'+escAttr(g.caption || h.name)+'">'
+            + (g.caption ? '<figcaption>'+esc(g.caption)+'</figcaption>' : '') + '</figure>';
+        }).join("") + '</div>'
+      : '<p class="muted" style="margin:0">Not filled yet</p>')
+    + '</div>';
+
+  return '<div class="page-actions"><button class="back-btn" data-nav="heroes">← Back to Heroes</button>'
+    + pageEditBtn(h.name) + '</div>'
+    + splash
+    + statHero + skillSection + badgeSection + skinSection + runeSection + build + gallery;
+}
+
+
+var ITEM_RARITIES = ["Legendary", "Epic", "Rare", "Normal"];
+function pageItems(){
+  pageTitle = "Items";
+  var chips = ["All"].concat(ITEM_RARITIES).map(function(r){
+    return '<button class="chip'+(state.itemRarity===r?" active":"")+'" data-item-rarity="'+r+'">'+r+'</button>';
+  }).join("");
+  var sections = ITEM_RARITIES.filter(function(r){
+    return state.itemRarity==="All" || state.itemRarity===r;
+  }).map(function(r){
+    var list = ITEMS.filter(function(it){ return (it.rarity || "Normal")===r; });
+    if (!list.length) return '';
+    return '<div class="db-section-head"><h2>'+r+'</h2><span class="hint">'+list.length+' items</span></div>'
+      + '<div class="acc-grid">'+list.map(function(it){ return itemAccordion(it, "db-item"); }).join("")+'</div>';
+  }).join("");
+  return pageHead("Items",
+      ITEMS.length+' items currently listed, grouped by rarity: Legendary, Epic, Rare, and Normal. Tap a card to view its stats and passive, then open the full item page for its build path.'
+      + (isEditor() ? ' Tap <b>+ Add Item</b> for a new item, or <b>✎ Edit</b> on any card — inside the edit form there is also <b>Delete</b> for items removed from the game.' : ''),
+      addBtn("item", "Item"))
+    + '<div class="toolbar">'+chips+'</div>'
+    + (sections || '<div class="empty-note"><strong>No results</strong>Try another rarity filter.</div>');
+}
+
+/* Cabang maksimum jalur build item adalah 4 anak per node.
+   Renderer membatasi di sini, dan form/editor pohon nanti wajib
+   memakai batas yang sama. */
+var MAX_TREE_CHILDREN = 4;
+function treeNode(node, cls){
+  var icon = node.icon
+    ? '<img src="'+node.icon+'" alt="Material icon '+esc(node.level || "")+'">'
+    : '<span class="initial" aria-hidden="true">?</span>';
+  return '<div class="tree-node'+(cls ? ' '+cls : '')+'">'
+    + '<span class="node-icon">'+icon+(node.level ? '<span class="node-lv">'+esc(node.level)+'</span>' : '')+'</span>'
+    + '<span class="node-name">'+esc(node.name || "Not filled yet")+'</span></div>';
+}
+/* Pohon fleksibel dari data node bersarang: bentuknya mengikuti data,
+   tidak dipaksa pola tertentu. Garis penghubung digambar CSS .tree. */
+function buildTreeHtml(node, isRoot){
+  var children = (node.children || []).slice(0, MAX_TREE_CHILDREN);
+  var html = '<li>' + treeNode(node, isRoot ? "final" : "");
+  if (children.length) {
+    html += '<ul>' + children.map(function(child){
+      return buildTreeHtml(child, false);
+    }).join("") + '</ul>';
+  }
+  return html + '</li>';
+}
+
+function pageItem(it){
+  if (state.editing && editKind === "item" && editDraft) return pageItemEdit(editDraft);
+  if (!it) return pageEmpty("Item");
+  pageTitle = it.name;
+  function kv(key, valueHtml, cls){
+    return '<div class="kv-row'+(cls ? ' '+cls : '')+'"><span class="kv-key">'+esc(key)+'</span><span class="kv-val">'+valueHtml+'</span></div>';
+  }
+
+  /* 1 — atas: nama item dan statnya, mirip kepala profil hero */
+  var headIcon = it.icon
+    ? '<img src="'+it.icon+'" alt="Icon '+esc(it.name)+'">'
+    : '<span class="initial" aria-hidden="true">'+esc(it.name.charAt(0))+'</span>';
+  var chips = "";
+  if (it.rarity) chips += '<span class="guide-chip '+(it.rarity==="Legendary" ? "legendary" : it.rarity.toLowerCase())+'">'+esc(it.rarity)+'</span>';
+  if (it.level) chips += '<span class="guide-chip legendary">'+esc(it.level)+'</span>';
+  if (it.price) chips += '<span class="guide-chip cover">'+esc(it.price)+' Silver</span>';
+  if (it.progress) chips += '<span class="guide-chip tier">Progress '+esc(it.progress)+'</span>';
+  var statRows = (it.stats && it.stats.length)
+    ? it.stats.map(function(st){
+        return kv(st.key, esc(st.value || "—") + (st.bonus ? '<span class="stat-bonus">+'+esc(st.bonus)+'</span>' : ""), st.cls || "");
+      }).join("")
+    : '<p class="muted" style="margin:0">Not filled yet</p>';
+  var section1 = '<section class="item-head"><div class="item-head-inner">'
+    + '<div class="item-head-icon">'+headIcon+'</div>'
+    + '<div class="item-head-text">'
+    + '<p class="guide-eyebrow">ISEKAI GATE ITEM GUIDE</p>'
+    + '<h1>'+esc(it.name)+(it.star ? ' <span class="star">★</span>' : '')+'</h1>'
+    + (chips ? '<div class="guide-chips">'+chips+'</div>' : '')
+    + '</div></div></section>'
+    + '<div class="item-section"><div class="panel"><h2><span class="section-num">1</span>Item Stats</h2>'
+    + '<div class="kv-rows stat-rows" style="margin-top:0">'+statRows+'</div></div></div>';
+
+  /* 2 — bawahnya: pasif skill */
+  var passive = it.passive
+    ? '<p class="passive-text">'+esc(it.passive)
+        .replace(/After Dash/, "<strong>After Dash</strong>")
+        .replace(/For each Basic Attack/, "<strong>For each Basic Attack</strong>")+'</p>'
+    : '<p class="muted" style="margin:0">Not filled yet</p>';
+  var section2 = '<div class="item-section"><div class="panel"><h2><span class="section-num">2</span>Passive Skill</h2>'
+    + passive + '</div></div>';
+
+  /* 3 — bawah lagi: jalur build / Combine Items */
+  var buildBody;
+  if (it.build) {
+    var cs = (it.combineStats || []).map(function(c){
+      /* sumbangan stat bisa 2 bagian, 3 bagian, dst: bagian kedua kuning,
+         bagian berikutnya hijau seperti di screenshot */
+      var parts = c.parts.map(function(p, i){
+        if (i === 0) return esc(p);
+        if (i === 1) return '<b>+'+esc(p)+'</b>';
+        return '<i>+'+esc(p)+'</i>';
+      }).join("");
+      return '<div class="combine-stat"><span class="cs-key">'+esc(c.key)+'</span>'
+        + '<span class="cs-val">'+parts+'</span></div>';
+    }).join("");
+    var tree = '<div class="tree-scroll"><div class="build-tree">'
+      + '<ul class="tree">'+buildTreeHtml(it.build, true)+'</ul>'
+      + '</div></div>';
+    buildBody = (cs ? '<div class="combine-stats">'+cs+'</div>' : '') + tree
+      + '<p class="muted" style="margin:14px 0 0;font-size:13.5px">Material names are not known yet; their icons come from in-game screenshots. The yellow and green numbers are the stat contributions from the combined materials. The tree can be swiped sideways if it is wider than the screen.</p>';
+  } else {
+    buildBody = '<p class="muted" style="margin:0">Not filled yet</p>';
+  }
+  var section3 = '<div class="item-section"><div class="panel"><h2><span class="section-num">3</span>Build Path — Combine Items</h2>'
+    + buildBody + '</div></div>';
+
+  /* 4 — bawahnya lagi: hero yang cocok / paling berafiliasi memakai item ini, diisi editor lewat [+] */
+  var affil = affiliatedHeroes(it.id);
+  var affilBody = affil.length
+    ? '<div class="affil-grid">' + affil.map(function(h){
+        return '<div class="affil-card '+(rarityClass(h.rarity) || 'unknown')+'">'
+          + '<button class="affil-main" data-hero="'+h.id+'" aria-label="View profile of '+esc(h.name)+'">'
+          + '<span class="affil-thumb">'+thumbHtml(h)+'</span>'
+          + '<span class="affil-meta"><span class="name">'+esc(h.name)+'</span>'+tagsHtml(h)+'</span></button>'
+          + (isEditor() ? '<button class="affil-remove editor-only" data-remove-affil="'+h.id+'" data-affil-item="'+it.id+'" aria-label="Remove '+esc(h.name)+' from recommended heroes" title="Remove from list">×</button>' : '')
+          + '</div>';
+      }).join("") + '</div>'
+    : '<div class="affil-empty"><strong>No heroes yet</strong>'
+      + (isEditor() ? 'Tap the [+] button to choose the heroes that fit this item best.' : 'Recommended heroes for this item have not been filled in yet.')
+      + '</div>';
+  var section4 = '<div class="item-section"><div class="panel">'
+    + '<div class="affil-head"><h2><span class="section-num">4</span>Recommended Heroes</h2>'
+    + (isEditor() ? '<button class="affil-add editor-only" data-add-affil="'+it.id+'" aria-label="Add a recommended hero for '+esc(it.name)+'" title="Add a recommended hero">+</button>' : '') + '</div>'
+    + affilBody + '</div></div>';
+
+  var gallery = it.screenshot
+    ? '<div class="panel"><h2>Gallery</h2><div class="gallery"><figure><img src="'+escAttr(it.screenshot)+'" alt="Screenshot of item '+escAttr(it.name)+' in game"><figcaption>'+esc(it.screenshotCaption || ("Screenshot " + it.name + " — Combine Items"))+'</figcaption></figure></div></div>'
+    : '';
+
+  return '<div class="page-actions"><button class="back-btn" data-nav="items">← Back to Items</button>'
+    + pageEditBtn(it.name) + '</div>'
+    + section1 + section2 + section3 + section4 + gallery;
+}
+
+
+/* ---------- mode edit inline: lembar yang sama, kontrol di tempatnya ---------- */
+var STAT_TYPES = ["Basic Atk Dmg","Dash Dmg","Dash Haste","Ult Dmg","Atk Speed","CRIT Rate","CRIT Damage","HP","ATK","Move Speed","Damage Reduction","Cooldown Reduction"];
+function editTreeNode(node, path, isRoot){
+  var icon = node.icon
+    ? '<img src="'+escAttr(node.icon)+'" alt="">'
+    : '<span class="initial" aria-hidden="true">?</span>';
+  var kids = node.children || [];
+  return '<div class="tree-node edit-node'+(isRoot ? ' final' : '')+'">'
+    + '<span class="node-icon">'+icon+(node.level ? '<span class="node-lv">'+esc(node.level)+'</span>' : '')+'</span>'
+    + '<input class="edit-input" data-node-name="'+path+'" value="'+escAttr(node.name || "")+'" placeholder="Material name" aria-label="Material name">'
+    + '<input class="edit-input" data-node-level="'+path+'" value="'+escAttr(node.level || "")+'" placeholder="+1" aria-label="Material level">'
+    + '<span class="node-btns">'
+    + '<button class="node-add" data-add-child="'+path+'"'+(kids.length >= MAX_TREE_CHILDREN ? ' disabled title="Maximum 4 branches"' : '')+' aria-label="Add a child material">+ Child'+(kids.length ? ' ('+kids.length+'/4)' : '')+'</button>'
+    + '<button class="node-del" data-del-node="'+path+'" aria-label="Remove this material node">Remove</button>'
+    + '</span>'
+    + '<button type="button" class="mini-btn" style="width:100%" data-upload-path="'+(path === "" ? "build.icon" : "build.children." + path.split(",").join(".children.") + ".icon")+'" data-upload-aspect="square">✎ Icon</button>'
+    + '</div>';
+}
+function editTreeHtml(node, path, isRoot){
+  var children = (node.children || []).slice(0, MAX_TREE_CHILDREN);
+  var html = '<li>' + editTreeNode(node, path, isRoot);
+  if (children.length) {
+    html += '<ul>' + children.map(function(child, i){
+      return editTreeHtml(child, path === "" ? String(i) : path + "," + i, false);
+    }).join("") + '</ul>';
+  }
+  return html + '</li>';
+}
+function pageItemEdit(it){
+  pageTitle = it.name;
+  var headIcon = it.icon
+    ? '<img src="'+escAttr(it.icon)+'" alt="Icon '+escAttr(it.name)+'">'
+    : '<span class="initial" aria-hidden="true">'+esc(it.name.charAt(0))+'</span>';
+  var cropPanel = cropPanelHtml();
+  var section1 = '<section class="item-head"><div class="item-head-inner">'
+    + '<div class="edit-icon-wrap">'
+    + '<button class="item-head-icon" data-edit-icon aria-label="Upload and crop item icon">'+headIcon+'<span class="upload-badge">✎ Upload Icon</span></button>'
+    + '<span class="edit-icon-hint">Tap the icon to upload from your device, then crop it square.</span></div>'
+    + '<div class="item-head-text">'
+    + '<p class="guide-eyebrow">EDIT MODE — ISEKAI GATE ITEM GUIDE</p>'
+    + '<input class="edit-input edit-name" id="editItemName" data-edit-field="name" value="'+escAttr(it.name)+'" placeholder="Item name" aria-label="Item name">'
+    + '<div class="edit-chip-row">'
+    + '<label>Rarity<select class="edit-select" data-edit-field="rarity" aria-label="Item rarity">'
+    + ITEM_RARITIES.map(function(r){
+        return '<option value="'+r+'"'+(r === it.rarity ? ' selected' : '')+'>'+r+'</option>';
+      }).join("") + '</select></label>'
+    + '<label>Level<input class="edit-input" data-edit-field="level" value="'+escAttr(it.level || "")+'" placeholder="+15 Max Level"></label>'
+    + '<label>Price (Silver)<input class="edit-input" data-edit-field="price" value="'+escAttr(it.price || "")+'" placeholder="1900" inputmode="numeric"></label>'
+    + '<label>Progress (optional)<input class="edit-input" data-edit-field="progress" value="'+escAttr(it.progress || "")+'" placeholder="29/81"></label>'
+    + '</div>'
+    + '<div style="margin-top:12px"><button type="button" class="toggle-chip" data-item-star aria-pressed="'+(!!it.star)+'">★ Star mark '+(it.star ? 'on ✓' : 'off')+'</button></div>'
+    + cropPanel
+    + '<input type="file" id="editIconFile" accept="image/*" hidden>'
+    + '</div></div></section>';
+
+  var statRows = (it.stats || []).map(function(st, i){
+    var types = STAT_TYPES.indexOf(st.key) === -1 ? [st.key].concat(STAT_TYPES) : STAT_TYPES;
+    var opts = types.map(function(t){
+      return '<option value="'+escAttr(t)+'"'+(t === st.key ? ' selected' : '')+'>'+esc(t)+'</option>';
+    }).join("");
+    return '<div class="stat-edit-row">'
+      + '<select class="edit-select" data-stat-key="'+i+'" aria-label="Stat type">'+opts+'</select>'
+      + '<input class="edit-input" data-stat-value="'+i+'" value="'+escAttr(st.value || "")+'" placeholder="39%" aria-label="Stat value">'
+      + '<button class="row-del" data-del-stat="'+i+'" aria-label="Remove stat row '+escAttr(st.key)+'">×</button>'
+      + (st.bonus ? '<span></span><input class="edit-input bonus-input" data-stat-bonus="'+i+'" value="'+escAttr(st.bonus)+'" placeholder="+bonus" aria-label="Bonus stat"><span></span>' : '')
+      + '</div>';
+  }).join("");
+  var sectionStats = '<div class="item-section"><div class="panel"><h2><span class="section-num">1</span>Item Stats</h2>'
+    + '<div class="stat-edit-rows">'+(statRows || '<p class="muted" style="margin:0">No stats yet. Tap [+] below to add one.</p>')+'</div>'
+    + '<button class="add-row-btn" data-add-stat aria-label="Add a stat row">+ Add Stat</button>'
+    + '</div></div>';
+
+  var section2 = '<div class="item-section"><div class="panel"><h2><span class="section-num">2</span>Passive Skill</h2>'
+    + '<textarea class="edit-textarea" data-edit-field="passive" placeholder="Write the passive description exactly as in the game…" aria-label="Passive skill">'+esc(it.passive || "")+'</textarea>'
+    + '</div></div>';
+
+  var combineRows = (it.combineStats || []).map(function(c, i){
+    var partsText = typeof c.partsText === "string" ? c.partsText : (c.parts || []).join(" + ");
+    return '<div class="dyn-row"><label class="f-field">Combine stat<input class="edit-input" data-combine-key="'+i+'" value="'+escAttr(c.key)+'" placeholder="e.g. Basic Atk Dmg"></label>'
+      + '<label class="f-field">Parts (separate with +)<input class="edit-input" data-combine-parts="'+i+'" value="'+escAttr(partsText)+'" placeholder="20% + 19%"></label>'
+      + '<button type="button" class="row-del" data-del-combine="'+i+'" aria-label="Remove combine stat row">×</button></div>';
+  }).join("");
+  var combineEdit = '<p class="muted" style="margin:14px 0 8px;font-size:13.5px">Combine stat contributions (yellow/green numbers on the item page):</p>'
+    + '<div class="dyn-rows">' + (combineRows || '<p class="muted" style="margin:0">No combine stats yet.</p>') + '</div>'
+    + '<button type="button" class="add-row-btn" data-add-combine>+ Add Combine Stat</button>';
+  var buildBody;
+  if (it.build) {
+    buildBody = '<p class="muted" style="margin:0 0 6px;font-size:13.5px">Change the name, level, and icon of each material on its node. [+ Child] adds a branch, up to 4 per node. The tree can be swiped sideways.</p>'
+      + '<div class="tree-scroll"><div class="build-tree"><ul class="tree">'+editTreeHtml(it.build, "", true)+'</ul></div></div>'
+      + combineEdit;
+  } else {
+    buildBody = '<p class="muted" style="margin:0">No build path yet.</p>'
+      + '<button class="add-row-btn" data-create-build aria-label="Create build path">+ Create Build Path</button>'
+      + combineEdit;
+  }
+  var section3 = '<div class="item-section"><div class="panel"><h2><span class="section-num">3</span>Build Path — Combine Items</h2>'
+    + buildBody + '</div></div>';
+
+  var affilChips = sortedHeroes(HEROES).map(function(h){
+    return toggleChip("affilIds", h.id, h.name, (it.affilIds || []).indexOf(h.id) !== -1, "", h.pixel || h.art);
+  }).join("");
+  var section4 = '<div class="item-section"><div class="panel"><h2><span class="section-num">4</span>Recommended Heroes</h2>'
+    + '<p class="muted" style="margin:0 0 12px;font-size:13.5px">Tap the heroes that fit this item best. Tap again to remove.</p>'
+    + '<div class="toggle-row">' + affilChips + '</div></div></div>';
+
+  var gallery = '<div class="panel"><h2>Gallery</h2><div class="f-grid">'
+    + fUpload("Screenshot / gallery image", "screenshot", it.screenshot, "none", true)
+    + fField("Caption", fText("screenshotCaption", it.screenshotCaption || "", "Screenshot caption"), true)
+    + '</div></div>';
+
+  return editingNote(editIsNew
+      ? "New item — fill the full form, then Save. Its card and item page are created right away."
+      : "Edit mode — everything on this item page can be changed here, including the build path and recommended heroes. Delete (for items removed from the game) is in the bar below.")
+    + section1 + sectionStats + section2 + section3 + section4 + gallery
+    + editBarHtml(editIsNew ? null : it.name);
+}
+
+function pageTierList(){
+  pageTitle = "Tier List";
+  var editor = isEditor();
+  var rows = TIER_ROWS.map(function(r, ri){
+    var heroes = (r.ids || []).map(heroById).filter(function(h){ return h; }).map(function(h){
+      return '<button class="tier-hero '+rarityClass(h.rarity)+'" data-hero="'+h.id+'" title="'+escAttr(h.name)+'" aria-label="View profile of '+escAttr(h.name)+'"><span class="mini">'+thumbHtml(h)+'</span><span class="tier-hero-name" aria-hidden="true">'+esc(h.name)+'</span></button>';
+    }).join("");
+    /* viewer hanya melihat urutan + warna; handle dan tombol geser
+       hanya dirender untuk editor yang sudah login */
+    var controls = editor
+      ? '<div class="tier-row-controls editor-only">'
+        + '<button type="button" class="tier-drag-handle" data-tier-drag="view" data-tier-index="'+ri+'"'
+        + ' aria-label="Drag '+escAttr(r.tier)+' tier to reorder" title="Drag to reorder">⠿</button>'
+        + '<button type="button" class="tier-shift-btn" data-tier-shift="-1" data-tier-index="'+ri+'"'
+        + (ri === 0 ? ' disabled' : '')+' aria-label="Move '+escAttr(r.tier)+' tier up">↑</button>'
+        + '<button type="button" class="tier-shift-btn" data-tier-shift="1" data-tier-index="'+ri+'"'
+        + (ri === TIER_ROWS.length - 1 ? ' disabled' : '')+' aria-label="Move '+escAttr(r.tier)+' tier down">↓</button>'
+        + '</div>'
+      : '';
+    return '<div class="tier-row '+tierClsFor(r.tier, r.cls)+'" data-tier-row><div class="tier-label">'+esc(r.tier)+'</div>'
+      + '<div class="tier-heroes">'+(heroes || '<span class="muted">No heroes in this tier yet</span>')
+      + (r.note ? '<p class="muted tier-note">'+esc(r.note)+'</p>' : '')
+      + '</div>' + controls + '</div>';
+  }).join("");
+  return pageHead("Tier List",
+      'Hero rankings for Gate Defense mode. Tap a hero icon to open their profile.'
+      + (editor ? ' Drag the <b>⠿ handle</b> on a tier row to shift it up or down right here, or tap <b>✎ Edit Tier List</b> to add a tier above/below, edit labels and colors, delete a tier, and move heroes between tiers.' : ''),
+      pageEditBtn("Tier List"))
+    + '<div class="tier-rows">'+rows+'</div>';
+}
+
+function pageBadges(){
+  pageTitle = "Badges";
+  var rows = BADGES.map(function(b){ return badgeAccordion(b, "db-badge"); }).join("");
+  return pageHead("Badges",
+      'Badge choices and their effects. Tap a card to view its effect and the heroes who have it.'
+      + (isEditor() ? ' Tap <b>+ Add Badge</b> for a new badge, or <b>✎ Edit</b> on any card to change its name, icon, effect, and owners — Delete is inside the edit form.' : ''),
+      addBtn("badge", "Badge"))
+    + (rows ? '<div class="acc-grid">'+rows+'</div>'
+      : '<div class="empty-note"><strong>No badges yet</strong>'+(isEditor() ? 'Tap + Add Badge to add the first one.' : 'Editors will fill this in later.')+'</div>');
+}
+
+function pageRunes(){
+  pageTitle = "Runes";
+  var rows = RUNES.map(function(r){ return runeAccordion(r, "db-rune"); }).join("");
+  return pageHead("Runes",
+      'Runes and their effects, with levels as shown in the screenshots. Tap a card to view its effect.'
+      + (isEditor() ? ' Tap <b>+ Add Rune</b> for a new rune, or <b>✎ Edit</b> on any card to change its name, icon, rarity, level, and effect — Delete is inside the edit form.' : ''),
+      addBtn("rune", "Rune"))
+    + (rows ? '<div class="acc-grid">'+rows+'</div>'
+      : '<div class="empty-note"><strong>No runes yet</strong>'+(isEditor() ? 'Tap + Add Rune to add the first one.' : 'Editors will fill this in later.')+'</div>');
+}
+
+function pageFigures(){
+  pageTitle = "Figures";
+  var sections = FIGURE_CATS.map(function(cat){
+    var list = FIGURES.filter(function(f){ return f.cat === cat.key; });
+    return '<div class="db-section-head"><h2>'+esc(cat.label)+'</h2><span class="hint">'+esc(cat.hint)+'</span></div>'
+      + (list.length
+        ? '<div class="acc-grid">'+list.map(function(f){ return figureAccordion(f, "db-figure"); }).join("")+'</div>'
+        : '<div class="empty-note"><strong>No figures in this category yet</strong>'+(isEditor() ? 'Tap + Add Figure above and choose this category.' : 'Editors will fill this in later.')+'</div>');
+  }).join("");
+  return pageHead("Figures",
+      'All Figures in ISEKAI GATE, grouped by kind: Special (Limited), Economy, Stat Up, and Boss Rush Reward. Tap a card to view its effect.'
+      + (isEditor() ? ' Tap <b>+ Add Figure</b> for a new figure, or <b>✎ Edit</b> on any card to change its name, category, icon, effect, level, and rarity — Delete is inside the edit form.' : ''),
+      addBtn("figure", "Figure"))
+    + sections;
+}
+
+function pageEmpty(title){
+  pageTitle = title;
+  return '<h1 class="page-title">'+esc(title)+'</h1><p class="page-sub">The '+esc(title.toLowerCase())+' list in ISEKAI GATE.</p>'
+    + '<div class="empty-note"><strong>No data yet</strong>This list is still empty; editors will fill it in later.</div>';
+}
+
+function pageMode(key){
+  var guide = GUIDES["mode:" + key];
+  if (!guide) return pageEmpty(MODES[key] || "Mode");
+  pageTitle = guide.title;
+  return '<article class="guide-page">'
+    + '<nav class="breadcrumb" aria-label="Breadcrumb"><button data-nav="introduction">Modes</button>'
+    + '<span class="sep">/</span><span>'+esc(guide.title)+'</span>'
+    + pageEditBtn(guide.title + " guide") + '</nav>'
+    + '<h1>'+esc(guide.title)+'</h1>'
+    + '<p class="guide-desc">'+esc(guide.desc || "Not filled yet")+'</p>'
+    + guideSectionsHtml(guide)
+    + '</article>';
+}
+
+
+/* ---------- logika mode edit inline item ---------- */
+function renderKeepScroll(focusSel){
+  var y = window.scrollY;
+  render();
+  window.scrollTo(0, y);
+  if (focusSel) {
+    var el = document.querySelector(focusSel);
+    if (el) { try { el.focus({ preventScroll:true }); } catch (e) { el.focus(); } }
+  }
+}
+function ensureTreeChildren(node){
+  if (!node) return;
+  if (!Array.isArray(node.children)) node.children = [];
+  node.children = node.children.slice(0, MAX_TREE_CHILDREN);
+  node.children.forEach(ensureTreeChildren);
+}
+function nodeByPath(path){
+  if (!editDraft || !editDraft.build) return null;
+  if (path === "") return editDraft.build;
+  var node = editDraft.build;
+  var parts = path.split(",");
+  for (var i = 0; i < parts.length; i++) {
+    if (!node.children || !node.children[Number(parts[i])]) return null;
+    node = node.children[Number(parts[i])];
+  }
+  return node;
+}
+function startItemEdit(){
+  var it = itemById(state.item);
+  if (!it) return;
+  editKind = "item"; editId = it.id; editIsNew = false;
+  editDraft = JSON.parse(JSON.stringify(it));
+  if (!Array.isArray(editDraft.stats)) editDraft.stats = [];
+  if (!Array.isArray(editDraft.combineStats)) editDraft.combineStats = [];
+  editDraft.affilIds = (ITEM_HEROES[it.id] || []).slice();
+  ensureTreeChildren(editDraft.build);
+  cropState = null;
+  state.editing = true;
+  state.page = "item";
+  render();
+  window.scrollTo(0, 0);
+  showToast("Edit mode is on. Name, rarity, price, level, icon, stats, passive, build path, and recommended heroes are all editable here. Delete is in the bar below.");
+}
+function cancelItemEdit(silent){ cancelAnyEdit(silent); }
+function normalizeDraftTree(node){
+  if (!node) return null;
+  node.name = String(node.name || "").trim() || "Not filled yet";
+  node.level = String(node.level || "").trim();
+  node.children = (node.children || []).slice(0, MAX_TREE_CHILDREN);
+  node.children.forEach(normalizeDraftTree);
+  return node;
+}
+function saveItemEditInline(){
+  if (!editDraft) return;
+  editDraft.name = String(editDraft.name || "").trim();
+  if (!editDraft.name) {
+    showToast("Please enter an item name first.");
+    var nameEl = document.getElementById("editItemName");
+    if (nameEl) { nameEl.focus(); nameEl.scrollIntoView({ block:"center" }); }
+    return;
+  }
+  editDraft.level = String(editDraft.level || "").trim();
+  editDraft.price = String(editDraft.price || "").trim();
+  editDraft.passive = String(editDraft.passive || "").trim();
+  editDraft.stats = (editDraft.stats || []).filter(function(st){
+    return String(st.key || "").trim();
+  }).map(function(st){
+    return { key:String(st.key).trim(), value:String(st.value || "").trim(),
+             bonus:String(st.bonus || "").trim(), cls:clsForStat(st.key) };
+  });
+  editDraft.combineStats = (editDraft.combineStats || []).map(function(c){
+    var parts = typeof c.partsText === "string"
+      ? c.partsText.split("+").map(function(x){ return x.trim(); }).filter(Boolean)
+      : (c.parts || []);
+    return { key:String(c.key || "").trim(), parts:parts };
+  }).filter(function(c){ return c.key && c.parts.length; });
+  editDraft.build = normalizeDraftTree(editDraft.build);
+  var affilIds = (editDraft.affilIds || []).filter(function(id){ return heroById(id); });
+  delete editDraft.affilIds;
+  var it = itemById(editDraft.id);
+  var isNew = !it;
+  if (isNew) {
+    it = editDraft;
+    ITEMS.push(it);
+  } else {
+    it.name = editDraft.name;
+    if (ITEM_RARITIES.indexOf(editDraft.rarity) !== -1) it.rarity = editDraft.rarity;
+    it.level = editDraft.level;
+    it.price = editDraft.price;
+    it.star = !!editDraft.star;
+    it.progress = editDraft.progress || "";
+    it.icon = editDraft.icon || "";
+    it.stats = editDraft.stats;
+    it.passive = editDraft.passive;
+    it.combineStats = editDraft.combineStats;
+    it.build = editDraft.build;
+    it.screenshot = editDraft.screenshot || "";
+    it.screenshotCaption = editDraft.screenshotCaption || "";
+  }
+  ITEM_HEROES[it.id] = affilIds;
+  saveItemHeroes();
+  var itemId = it.id, itemName = it.name;
+  finishSave(itemName, function(){ state.item = itemId; state.page = "item"; });
+}
+
+/* crop persegi di tempat: geser dengan pointer, zoom dengan slider */
+function cropMetrics(){
+  var box = document.getElementById("cropBox");
+  if (!box || !cropState) return null;
+  var Vw = box.clientWidth, Vh = box.clientHeight;
+  var base = Math.max(Vw / cropState.natW, Vh / cropState.natH);
+  var scale = base * cropState.zoom;
+  return { V:Vw, Vw:Vw, Vh:Vh, base:base, scale:scale, dispW:cropState.natW * scale, dispH:cropState.natH * scale };
+}
+function layoutCrop(){
+  var img = document.getElementById("cropImg");
+  var m = cropMetrics();
+  if (!img || !m) return;
+  if (cropState.x === null) {
+    cropState.x = (m.Vw - m.dispW) / 2;
+    cropState.y = (m.Vh - m.dispH) / 2;
+  }
+  cropState.x = Math.min(0, Math.max(m.Vw - m.dispW, cropState.x));
+  cropState.y = Math.min(0, Math.max(m.Vh - m.dispH, cropState.y));
+  img.style.width = m.dispW + "px";
+  img.style.height = m.dispH + "px";
+  img.style.transform = "translate(" + cropState.x + "px," + cropState.y + "px)";
+}
+function bindCrop(){
+  var box = document.getElementById("cropBox");
+  var zoom = document.getElementById("cropZoom");
+  if (!box || !cropState) return;
+  layoutCrop();
+  var drag = null;
+  box.addEventListener("pointerdown", function(e){
+    drag = { px:e.clientX, py:e.clientY, x:cropState.x, y:cropState.y };
+    try { box.setPointerCapture(e.pointerId); } catch (err) {}
+    e.preventDefault();
+  });
+  box.addEventListener("pointermove", function(e){
+    if (!drag) return;
+    cropState.x = drag.x + (e.clientX - drag.px);
+    cropState.y = drag.y + (e.clientY - drag.py);
+    layoutCrop();
+  });
+  function endDrag(){ drag = null; }
+  box.addEventListener("pointerup", endDrag);
+  box.addEventListener("pointercancel", endDrag);
+  if (zoom) zoom.addEventListener("input", function(){
+    var m = cropMetrics();
+    if (!m) return;
+    var oldZoom = cropState.zoom;
+    var newZoom = Number(zoom.value) || 1;
+    var cx = m.Vw / 2, cy = m.Vh / 2;
+    cropState.x = cx - (cx - cropState.x) * (newZoom / oldZoom);
+    cropState.y = cy - (cy - cropState.y) * (newZoom / oldZoom);
+    cropState.zoom = newZoom;
+    layoutCrop();
+  });
+}
+function applyCrop(){
+  var m = cropMetrics();
+  if (!m || !editDraft || !cropState) return;
+  var kind = cropState.kind || "icon";
+  var wide = cropState.aspect === "wide";
+  var srcW = m.Vw / m.scale, srcH = m.Vh / m.scale;
+  var outW, outH;
+  if (kind === "splash") {
+    /* Splash art exception: keep the cropped region at natural size
+       (capped at 2400px wide), no forced resize, no WebP. */
+    var cap = Math.min(1, 2400 / srcW);
+    outW = Math.max(1, Math.round(srcW * cap));
+    outH = Math.max(1, Math.round(srcH * cap));
+  } else if (wide) { outW = 960; outH = 600; }
+  else { outW = 256; outH = 256; }
+  var canvas = document.createElement("canvas");
+  canvas.width = outW; canvas.height = outH;
+  var ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#141a2a";
+  ctx.fillRect(0, 0, outW, outH);
+  ctx.drawImage(cropState.img,
+    -cropState.x / m.scale, -cropState.y / m.scale, srcW, srcH,
+    0, 0, outW, outH);
+  var target = cropState.targetPath || "icon";
+  var originalBytes = cropState.originalBytes || 0;
+  canvasToUpload(canvas, kind, originalBytes, function(previewUrl, outBytes, isWebp){
+    if (!editDraft) return;
+    setPath(editDraft, target, previewUrl);
+    if (target === "icon" && editDraft.build) editDraft.build.icon = previewUrl;
+    if (target === "build.icon") editDraft.icon = previewUrl;
+    cropState = null;
+    renderKeepScroll();
+    showToast(kind === "splash"
+      ? "Splash art in place at original quality (" + fmtBytes(outBytes) + "). Tap Save below to save it."
+      : "Converted to " + (isWebp ? "WebP" : "image") + ": " + fmtBytes(originalBytes) + " → " + fmtBytes(outBytes) + ". Tap Save below to save it.");
+  });
+}
+
+/* ---------- editor menyeluruh: form inline untuk semua konten ---------- */
+var editKind = null;      /* guide | hero | item | figure | badge | rune | tier */
+var editId = null;
+var editIsNew = false;
+var editReturnPage = "introduction";
+var confirmCallback = null;
+var pendingUpload = null;
+
+function cloneData(x){ return JSON.parse(JSON.stringify(x)); }
+function slugify(name){
+  return String(name || "content").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "content";
+}
+function newId(name){ return slugify(name) + "-" + Date.now().toString(36); }
+function getPath(obj, path){
+  if (!path) return obj;
+  var parts = path.split(".");
+  var cur = obj;
+  for (var i = 0; i < parts.length; i++) {
+    if (cur == null) return undefined;
+    cur = cur[parts[i]];
+  }
+  return cur;
+}
+function setPath(obj, path, value){
+  var parts = path.split(".");
+  var cur = obj;
+  for (var i = 0; i < parts.length - 1; i++) {
+    if (cur[parts[i]] == null) cur[parts[i]] = /^\d+$/.test(parts[i + 1]) ? [] : {};
+    cur = cur[parts[i]];
+  }
+  cur[parts[parts.length - 1]] = value;
+}
+
+/* ----- helper form ----- */
+function fField(label, inner, full){
+  return '<label class="f-field'+(full ? ' full' : '')+'">'+esc(label)+inner+'</label>';
+}
+function fText(path, value, placeholder){
+  return '<input class="edit-input" data-bind="'+path+'" value="'+escAttr(value == null ? "" : value)+'"'
+    + (placeholder ? ' placeholder="'+escAttr(placeholder)+'"' : '')+'>';
+}
+function fArea(path, value, placeholder){
+  return '<textarea class="edit-textarea" data-bind="'+path+'"'
+    + (placeholder ? ' placeholder="'+escAttr(placeholder)+'"' : '')+'>'+esc(value == null ? "" : value)+'</textarea>';
+}
+function fSelect(path, value, options){
+  return '<select class="edit-select" data-bind="'+path+'">'
+    + options.map(function(o){
+        var v = Array.isArray(o) ? o[0] : o, l = Array.isArray(o) ? o[1] : o;
+        return '<option value="'+escAttr(v)+'"'+(String(v) === String(value == null ? "" : value) ? ' selected' : '')+'>'+esc(l)+'</option>';
+      }).join("") + '</select>';
+}
+/* Upload kinds drive the image rules: splash art keeps its original
+   quality (admin-generated, never force-converted); every other editor
+   upload is converted to WebP in the browser before it goes anywhere —
+   icons/pixel art max 256x256, gallery/screenshots max 1600px wide —
+   so a lazy editor cannot stuff a multi-MB PNG into the wiki. */
+function uploadKindFor(path, aspect){
+  if (path === "art") return "splash";
+  if (aspect === "none") return "gallery";
+  return "icon";
+}
+function fUpload(label, path, value, aspect, wide){
+  var kind = uploadKindFor(path, aspect);
+  var hint = kind === "splash"
+    ? "Splash art keeps its original quality — no WebP conversion."
+    : kind === "gallery"
+      ? "Auto-converted to WebP, max 1600px wide. Max file 10 MB."
+      : "Auto-converted to WebP, max 256×256. Max file 10 MB.";
+  return '<div class="f-field full">'+esc(label)
+    + '<div class="upload-row" style="margin-top:6px">'
+    + '<span class="upload-preview'+(wide ? ' wide' : '')+'">'
+    + (value ? '<img src="'+escAttr(value)+'" alt="">' : 'No image yet') + '</span>'
+    + '<button type="button" class="upload-btn" data-upload-path="'+path+'" data-upload-aspect="'+(aspect || "square")+'" data-upload-kind="'+kind+'">✎ Upload'+(aspect === "none" ? '' : ' & Crop')+'</button>'
+    + (value ? '<button type="button" class="clear-img-btn" data-clear-path="'+path+'">Remove image</button>' : '')
+    + '</div><p class="muted" style="margin:4px 0 0;font-size:12px">'+hint+'</p></div>';
+}
+var MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+function fmtBytes(n){
+  if (!n && n !== 0) return "?";
+  if (n < 1024) return n + " B";
+  if (n < 1024 * 1024) return Math.round(n / 1024) + " KB";
+  return (n / (1024 * 1024)).toFixed(1) + " MB";
+}
+/* Convert a canvas to the upload payload. Non-splash kinds become a WebP
+   File (kept in window.__wikiPendingUploads for the future backend upload
+   endpoint) plus a preview value for the current local-save flow. Splash
+   art is exported at natural crop size, high quality, never WebP. */
+function canvasToUpload(canvas, kind, originalBytes, cb){
+  var isSplash = kind === "splash";
+  var type = isSplash ? "image/jpeg" : "image/webp";
+  var quality = isSplash ? 0.95 : (kind === "gallery" ? 0.8 : 0.9);
+  function done(blob){
+    if (!blob) { showToast("That image could not be converted; try another file."); return; }
+    var ext = blob.type === "image/webp" ? "webp" : (blob.type === "image/png" ? "png" : "jpg");
+    var file = null;
+    try { file = new File([blob], "wiki-" + kind + "." + ext, { type: blob.type }); } catch (e) {}
+    if (file) {
+      window.__wikiPendingUploads = window.__wikiPendingUploads || {};
+      window.__wikiPendingUploads[kind + ":" + Date.now()] = file;
+    }
+    var reader = new FileReader();
+    reader.onload = function(){
+      cb(reader.result, blob.size, blob.type === "image/webp");
+    };
+    reader.onerror = function(){ showToast("That image could not be read; try another file."); };
+    reader.readAsDataURL(blob);
+  }
+  if (canvas.toBlob) canvas.toBlob(done, type, quality);
+  else showToast("This browser cannot convert images; try a newer browser.");
+}
+function toggleChip(arrayPath, value, label, pressed, cls, img){
+  return '<button type="button" class="toggle-chip'+(cls ? ' '+cls : '')+'" data-toggle-array="'+arrayPath+'" '
+    + 'data-toggle-value="'+escAttr(value)+'" aria-pressed="'+(!!pressed)+'">'
+    + (img ? '<span class="mini-dot"><img src="'+escAttr(img)+'" alt="" loading="lazy"></span>' : '')
+    + esc(label) + (pressed ? ' ✓' : '') + '</button>';
+}
+function rowDelBtn(arrayPath, index, label){
+  return '<button type="button" class="row-del" data-arr-del="'+arrayPath+'" data-arr-index="'+index+'" '
+    + 'aria-label="Remove '+escAttr(label || "row")+'">×</button>';
+}
+function addRowBtn(arrayPath, template, label){
+  return '<button type="button" class="add-row-btn" data-arr-add="'+arrayPath+'" data-arr-template="'+template+'">+ '+esc(label)+'</button>';
+}
