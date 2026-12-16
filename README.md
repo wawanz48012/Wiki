@@ -6,16 +6,17 @@ tampilan mobile-first: sidebar desktop / drawer mobile, tanpa tree.
 ## Stack
 
 - **Hosting:** Vercel (target `isekai-gate.vercel.app`)
-- **CMS:** Google Sheet, ditulis lewat Apps Script Web App (menyusul)
+- **Database:** Supabase PostgreSQL, schema terpisah `isekai_gate`
 - **Gambar:** Cloudinary cloud `fk0u6wco`. Repo ini hanya berisi kode/teks
   dan URL gambar — **tidak ada file media biner dan tidak ada base64 gambar
   di repo**.
-- **Edit:** dua versi UI. Viewer (belum login) hanya membaca. Editor
-  (login Discord, akun apa pun, tidak wajib member server) melihat tombol
-  Edit / + Add / Delete untuk semua konten: Introduction, hero, item,
-  figure, badge, rune, tier list, dan mode. Endpoint simpan juga menolak
-  tanpa sesi sah dan mencatat ID + username Discord di log edit.
-- **Backup:** salinan Sheet di Drive pribadi admin.
+- **Edit:** dua versi UI. Viewer (belum login) hanya membaca. Admin/editor
+  login lokal ID + password bcrypt cost 10. Sementara 1 akun admin dan
+  1 akun editor. Discord belum dipakai.
+- **Database:** schema `isekai_gate` dengan tabel `users`, `content`,
+  `edit_log`. Baris user: id 1 username `admin` role `admin`, id 2
+  username `editor` role `editor`. `password_hash` sengaja kosong,
+  diisi manual oleh admin dengan hash bcrypt cost 10.
 
 ## Aturan upload gambar editor
 
@@ -41,12 +42,11 @@ assets/styles.css   tema gelap, viewer vs editor UI, tier list MC–T5
 assets/data.js      IMAGE_URLS (Cloudinary) + data wiki: Introduction,
                     22 hero, 67 item, figure, badge, rune, tier list, mode
 assets/app.js       router, render halaman, editor inline, crop,
-                    konversi WebP, login Discord
-api/auth/discord.js mulai OAuth Discord
-api/auth/callback.js tukar code, buat sesi
+                    konversi WebP, login lokal
+api/auth/login.js   login lokal ID + password bcrypt
 api/me.js           status login
 api/logout.js
-api/edit.js         simpan edit ke Sheet (wajib sesi Discord)
+api/content.js      CRUD konten + edit_log (wajib sesi admin/editor)
 lib/session.js      cookie sesi bertanda tangan HMAC
 ```
 
@@ -54,23 +54,8 @@ lib/session.js      cookie sesi bertanda tangan HMAC
 
 | Nama | Isi |
 |---|---|
-| `DISCORD_CLIENT_ID` | Client ID aplikasi Discord |
-| `DISCORD_CLIENT_SECRET` | Client Secret aplikasi Discord |
+| `DATABASE_URL` | Connection string PostgreSQL Supabase |
 | `SESSION_SECRET` | String acak panjang untuk tanda tangan cookie |
-| `SHEET_WEBHOOK_URL` | URL Apps Script Web App yang menulis ke Google Sheet |
-
-Redirect URI di aplikasi Discord:
-`https://isekai-gate.vercel.app/api/auth/callback`
-
-## Google Sheet (rencana tab)
-
-- `heroes` — slug, name, rarity, tier, image_url, description,
-  basic_attack, dash, ultimate, badges, build_ba, build_dash, build_ult, skins
-- `items`, `runes`, `badges` — slug, name, rarity, image_url, description
-- `tier_lists` — mode, tier, hero_slug
-- `modes` — slug, name, description
-- `edit_log` — edited_at, editor_id, editor_username, page, title,
-  description, image_url
 
 ## Status
 
@@ -80,8 +65,7 @@ ke biru gelap padam, ikon kotak ala TierMaker, baris bisa digeser editor),
 editor dua versi UI, konversi WebP kecuali splash art. Semua 143 gambar
 frontend sudah di Cloudinary dan dirujuk lewat URL di `assets/data.js`.
 
-Belum tersambung: database baru + penyimpanan edit ke backend (edit masih
-tersimpan lokal di browser), upload hasil konversi ke Cloudinary lewat
-backend, search, dan edit history. Login Discord memakai `api/` bila
-terdeploy di Vercel; di preview statis tombol login masuk editor preview
-lokal.
+Database schema dan baris admin/editor sudah disiapkan. Belum tersambung:
+deploy Vercel + environment variable, pengisian password_hash manual,
+penyimpanan edit frontend ke `api/content.js`, dan upload hasil konversi
+ke Cloudinary lewat backend.

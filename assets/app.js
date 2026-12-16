@@ -1371,7 +1371,7 @@ function beginEdit(kind, id, draft, isNew){
   window.scrollTo(0, 0);
 }
 function startEntityEdit(kind, id){
-  if (!isEditor()) { showToast("Log in with Discord to edit this content."); return; }
+  if (!isEditor()) { showToast("Log in to edit this content."); return; }
   if (state.editing) { showToast("Finish editing first — tap Save or Cancel below."); return; }
   if (kind === "guide") {
     if (!GUIDES[id]) return;
@@ -1403,7 +1403,7 @@ function startEntityEdit(kind, id){
   showToast("Edit mode: change everything in place, then Save. Delete is in the bar below.");
 }
 function startAddEntity(kind){
-  if (!isEditor()) { showToast("Log in with Discord to add content."); return; }
+  if (!isEditor()) { showToast("Log in to add content."); return; }
   if (state.editing) { showToast("Finish editing first — tap Save or Cancel below."); return; }
   if (kind === "item") {
     var item = { id:newId("item"), name:"", rarity:"Legendary", level:"", price:"", star:false,
@@ -2571,9 +2571,18 @@ function setEditorMode(on, username){
   render();
 }
 document.getElementById("loginBtn").addEventListener("click", function(){
-  if (backendAuth) { window.location.href = "/api/auth/discord"; return; }
-  setEditorMode(true);
-  showToast("Editor mode on (Discord login preview). Every page now shows Edit / + Add controls — all wiki content can be edited, added, or deleted.");
+  document.getElementById("loginError").textContent = "";
+  document.getElementById("loginBack").classList.add("open");
+  document.getElementById("loginId").focus();
+});
+document.getElementById("loginCancel").addEventListener("click", function(){ document.getElementById("loginBack").classList.remove("open"); });
+document.getElementById("loginSubmit").addEventListener("click", function(){
+  var username = document.getElementById("loginId").value.trim();
+  var password = document.getElementById("loginPassword").value;
+  fetch("/api/auth/login", { method:"POST", credentials:"same-origin", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ username:username, password:password }) })
+    .then(function(r){ return r.json().then(function(d){ if (!r.ok) throw new Error(d.error || "Login failed"); return d; }); })
+    .then(function(d){ backendAuth = true; document.getElementById("loginBack").classList.remove("open"); document.getElementById("loginPassword").value=""; setEditorMode(true, d.user.username); showToast("Logged in as " + d.user.username + " (" + d.user.role + ")."); })
+    .catch(function(e){ document.getElementById("loginError").textContent = e.message; });
 });
 function checkBackendSession(){
   if (!window.fetch || location.protocol === "file:") return;
@@ -2609,7 +2618,7 @@ var modalEditTarget = null;
 /* pintu edit utama: tombol Edit besar kanan atas konten, titik tiga tetap jalan */
 function openPageEdit(){
   kebabMenu.classList.remove("open");
-  if (!isEditor()) { showToast("Log in with Discord to edit this page."); return; }
+  if (!isEditor()) { showToast("Log in to edit this page."); return; }
   if (state.editing) { showToast("Edit mode is already active on this page."); return; }
   if (state.page === "introduction") { startEntityEdit("guide", "introduction"); return; }
   if (state.page.indexOf("mode:") === 0) { startEntityEdit("guide", state.page); return; }
