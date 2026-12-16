@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://isekai-gate.vercel.app/sitemap.xml
