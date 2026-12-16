@@ -638,14 +638,14 @@ function pageEditForm(){
 }
 
 /* ---------- routing ----------
-   Hash routing adalah sumber kebenaran halaman: refresh memulihkan halaman
-   dari URL, dan tombol kembali HP/browser menelusuri riwayat yang sama.
+   Path routing adalah sumber kebenaran halaman: refresh memulihkan halaman
+   dari URL bersih, dan tombol kembali HP/browser menelusuri riwayat yang sama.
    Bentuk kanonis:
-     #/introduction            #/heroes             #/heroes/<hero-id>
-     #/items                   #/items/<item-id>    #/runes #/badges #/figures
-     #/tier-list               #/modes/<mode>       #/about/<page>
-   Alias lama (mis. #heroes, #tierlist, #mode:gate-defense) tetap diterima
-   lalu diganti ke bentuk kanonis tanpa menambah entri riwayat. */
+     /introduction             /heroes              /heroes/<hero-id>
+     /items                    /items/<item-id>     /runes /badges /figures
+     /tier-list                /modes/<mode>        /about/<page>
+   URL hash lama (mis. #/heroes/arian, #heroes, #mode:gate-defense) tetap
+   diterima lalu dinormalkan ke path bersih tanpa menambah entri riwayat. */
 var ROUTE_PAGES = {
   "introduction":"introduction", "heroes":"heroes", "items":"items",
   "runes":"runes", "badges":"badges", "figures":"figures",
@@ -657,13 +657,13 @@ var applyingRoute = false;
 var replaceNextRouteSync = false;
 
 function routeForTarget(page, heroId, itemId){
-  if (page === "profile") return heroId ? "#/heroes/" + encodeURIComponent(heroId) : "#/heroes";
-  if (page === "item") return itemId ? "#/items/" + encodeURIComponent(itemId) : "#/items";
-  if (page === "tierlist") return "#/tier-list";
-  if (page && page.indexOf("mode:") === 0) return "#/modes/" + encodeURIComponent(page.slice(5));
-  if (page && page.indexOf("about:") === 0) return "#/about/" + encodeURIComponent(page.slice(6));
-  if (ROUTE_PAGES[page]) return "#/" + page;
-  return "#/introduction";
+  if (page === "profile") return heroId ? "/heroes/" + encodeURIComponent(heroId) : "/heroes";
+  if (page === "item") return itemId ? "/items/" + encodeURIComponent(itemId) : "/items";
+  if (page === "tierlist") return "/tier-list";
+  if (page && page.indexOf("mode:") === 0) return "/modes/" + encodeURIComponent(page.slice(5));
+  if (page && page.indexOf("about:") === 0) return "/about/" + encodeURIComponent(page.slice(6));
+  if (ROUTE_PAGES[page]) return "/" + page;
+  return "/introduction";
 }
 function routeForState(){
   return routeForTarget(state.page, state.hero, state.item);
@@ -671,9 +671,9 @@ function routeForState(){
 function decodeRoutePart(part){
   try { return decodeURIComponent(part); } catch (e) { return part; }
 }
-function parseRoute(hash){
-  var raw = String(hash || "").replace(/^#\/?/, "").replace(/\/+$/, "");
-  if (!raw) return { page:"introduction", hero:null, item:null, route:"#/introduction" };
+function parseRoute(input){
+  var raw = String(input || "").replace(/^#\/?/, "").replace(/^\/+/, "").replace(/\/+$/, "");
+  if (!raw) return { page:"introduction", hero:null, item:null, route:"/introduction" };
   var parts = raw.split("/").filter(function(x){ return x !== ""; }).map(decodeRoutePart);
   var head = parts[0] || "";
   var target = null;
@@ -696,21 +696,29 @@ function parseRoute(hash){
   } else if (parts.length === 1 && ROUTE_PAGES[head]) {
     target = { page:ROUTE_PAGES[head], hero:null, item:null };
   }
-  if (!target) return { page:"introduction", hero:null, item:null, route:"#/introduction", invalid:true };
+  if (!target) return { page:"introduction", hero:null, item:null, route:"/introduction", invalid:true };
   if ((target.page.indexOf("mode:") === 0 || target.page.indexOf("about:") === 0) && !GUIDES[target.page]) {
-    return { page:"introduction", hero:null, item:null, route:"#/introduction", invalid:true };
+    return { page:"introduction", hero:null, item:null, route:"/introduction", invalid:true };
   }
   target.route = routeForTarget(target.page, target.hero, target.item);
   return target;
 }
 function parentRouteFor(target){
   if (!target || target.page === "introduction") return null;
-  if (target.page === "profile") return parseRoute("#/heroes");
-  if (target.page === "item") return parseRoute("#/items");
-  return parseRoute("#/introduction");
+  if (target.page === "profile") return parseRoute("/heroes");
+  if (target.page === "item") return parseRoute("/items");
+  return parseRoute("/introduction");
 }
 function routeUrl(route){
-  return location.pathname + location.search + route;
+  return route + location.search;
+}
+function currentLocationTarget(){
+  /* Hash lama menang atas path agar tautan lama tetap membuka halaman yang
+     dimaksud, lalu init/popstate/hashchange menormalkannya ke path bersih. */
+  return parseRoute(location.hash ? location.hash : location.pathname);
+}
+function locationNeedsNormalization(target){
+  return !!location.hash || location.pathname !== target.route;
 }
 function makeRouteState(target, index, prevRoute, scrollY){
   return { wikiRoute:true, route:target.route, page:target.page,
@@ -721,8 +729,7 @@ function writeRouteHistory(method, target, index, prevRoute, scrollY){
   try {
     history[method](makeRouteState(target, index, prevRoute, scrollY), "", routeUrl(target.route));
   } catch (e) {
-    /* file:// / browser lama: hash tetap ditulis agar refresh bisa memulihkan */
-    if (method === "pushState") location.hash = target.route;
+    if (method === "pushState") location.assign(routeUrl(target.route));
     else location.replace(routeUrl(target.route));
   }
   currentRoute = target.route;
@@ -764,7 +771,7 @@ function syncRouteAfterRender(){
   if (applyingRoute || state.editing || !currentRoute) return;
   var target = parseRoute(routeForState());
   if (target.route === currentRoute) {
-    if (location.hash !== target.route) {
+    if (locationNeedsNormalization(target)) {
       var st = history.state && history.state.wikiRoute ? history.state
         : makeRouteState(target, currentRouteIndex, null, window.scrollY || 0);
       try { history.replaceState(st, "", routeUrl(target.route)); } catch (e) {}
@@ -783,30 +790,32 @@ function syncRouteAfterRender(){
 function validateCurrentRouteAfterStoreLoad(){
   if (state.editing) return;
   var fallback = null;
-  if (state.page === "profile" && state.hero && !heroById(state.hero)) fallback = parseRoute("#/heroes");
-  if (state.page === "item" && state.item && !itemById(state.item)) fallback = parseRoute("#/items");
+  if (state.page === "profile" && state.hero && !heroById(state.hero)) fallback = parseRoute("/heroes");
+  if (state.page === "item" && state.item && !itemById(state.item)) fallback = parseRoute("/items");
   if (!fallback) return;
   var prev = history.state && history.state.wikiRoute ? history.state.prevRoute : null;
   writeRouteHistory("replaceState", fallback, currentRouteIndex, prev, 0);
   applyRouteTarget(fallback, 0);
 }
 function initRouter(){
-  var target = parseRoute(location.hash);
+  var target = currentLocationTarget();
   var saved = history.state && history.state.wikiRoute ? history.state : null;
-  if (saved && saved.route === target.route) {
-    /* Refresh: entri riwayat sudah milik router, jangan seed parent lagi. */
+  var savedTarget = saved && saved.route ? parseRoute(saved.route) : null;
+  if (savedTarget && savedTarget.route === target.route) {
+    /* Refresh (termasuk entri hash lama): riwayat sudah milik router,
+       jangan seed parent lagi; cukup normalkan URL ke path bersih. */
     currentRoute = target.route;
     currentRouteIndex = Number(saved.index) || 0;
-    if (location.hash !== target.route) {
-      try { history.replaceState(saved, "", routeUrl(target.route)); } catch (e) {}
+    if (locationNeedsNormalization(target)) {
+      try { history.replaceState(makeRouteState(target, currentRouteIndex, saved.prevRoute, saved.scrollY || 0), "", routeUrl(target.route)); } catch (e) {}
     }
     applyRouteTarget(target, saved.scrollY || 0);
     return;
   }
   var parent = parentRouteFor(target);
   if (parent) {
-    /* Direct link / refresh dari URL lama: tanam parent dulu, lalu halaman
-       ini, supaya tombol kembali HP dari profil hero mendarat di Heroes
+    /* Direct link / URL hash lama: tanam parent dulu, lalu halaman ini,
+       supaya tombol kembali HP dari profil hero mendarat di Heroes
        (dan profil item di Items), bukan keluar wiki. */
     writeRouteHistory("replaceState", parent, 0, null, 0);
     writeRouteHistory("pushState", target, 1, parent.route, 0);
@@ -816,7 +825,7 @@ function initRouter(){
   applyRouteTarget(target, 0);
 }
 window.addEventListener("popstate", function(e){
-  var target = parseRoute(location.hash);
+  var target = currentLocationTarget();
   if (state.editing) {
     if (target.route === currentRoute) return; /* pantulan dari guard di bawah */
     showToast("Finish editing first — tap Save or Cancel below.");
@@ -834,8 +843,10 @@ window.addEventListener("popstate", function(e){
   var saved = e.state && e.state.wikiRoute ? e.state : null;
   currentRoute = target.route;
   currentRouteIndex = saved && typeof saved.index === "number" ? saved.index : currentRouteIndex;
-  if (location.hash !== target.route) {
-    var st = saved || makeRouteState(target, currentRouteIndex, null, 0);
+  if (locationNeedsNormalization(target)) {
+    var st = saved && parseRoute(saved.route || "").route === target.route
+      ? makeRouteState(target, currentRouteIndex, saved.prevRoute, saved.scrollY || 0)
+      : makeRouteState(target, currentRouteIndex, null, 0);
     try { history.replaceState(st, "", routeUrl(target.route)); } catch (err) {}
   }
   applyRouteTarget(target, saved ? (saved.scrollY || 0) : 0);
@@ -851,12 +862,47 @@ window.addEventListener("hashchange", function(){
       window.scrollY || 0);
     return;
   }
-  /* Hash diubah manual / anchor: browser sudah membuat entri riwayatnya,
-     router tinggal mengadopsi entri itu dengan metadata yang konsisten. */
+  /* Hash lama diubah manual: browser sudah membuat entri riwayatnya,
+     router mengadopsi entri itu lalu menormalkannya ke path bersih. */
   var prevRoute = currentRoute;
   writeRouteHistory("replaceState", target, currentRouteIndex + 1, prevRoute, 0);
   applyRouteTarget(target, 0);
 });
+
+function setMeta(selector, attr, value){
+  var el = document.head.querySelector(selector);
+  if (!el) {
+    el = document.createElement(selector.indexOf("link") === 0 ? "link" : "meta");
+    if (selector.indexOf("name=") !== -1) el.setAttribute("name", selector.split('"')[1]);
+    if (selector.indexOf("property=") !== -1) el.setAttribute("property", selector.split('"')[1]);
+    if (selector.indexOf("rel=") !== -1) el.setAttribute("rel", selector.split('"')[1]);
+    document.head.appendChild(el);
+  }
+  el.setAttribute(attr, value);
+}
+function updatePageMeta(){
+  var title = document.title;
+  var desc = "ISEKAI GATE Wiki — fan wiki: heroes, items, figures, badges, runes, tier list, and modes.";
+  var hero = state.page === "profile" ? heroById(state.hero) : null;
+  var item = state.page === "item" ? itemById(state.item) : null;
+  var guide = state.page === "introduction" ? GUIDES.introduction : GUIDES[state.page];
+  if (hero) desc = hero.lede || ("Best " + hero.name + " build and guide for ISEKAI GATE — stats, skills, badges, runes, items, and gameplay.");
+  else if (item) desc = item.passive || (item.name + " item guide for ISEKAI GATE — stats, passive skill, build path, and recommended heroes.");
+  else if (guide && guide.desc) desc = guide.desc;
+  else if (state.page === "heroes") desc = "All heroes in ISEKAI GATE — builds, guides, stats, skills, badges, and runes.";
+  else if (state.page === "items") desc = "All items in ISEKAI GATE — stats, passive skills, build paths, and recommended heroes.";
+  else if (state.page === "tierlist") desc = "ISEKAI GATE hero tier list — hero rankings by tier.";
+  else if (state.page === "runes") desc = "All runes in ISEKAI GATE — effects, levels, and rarity.";
+  else if (state.page === "badges") desc = "All badges in ISEKAI GATE — effects and the heroes that own them.";
+  else if (state.page === "figures") desc = "All figures in ISEKAI GATE — categories and effects.";
+  var canonical = location.origin + routeForState();
+  setMeta('meta[name="description"]', "content", desc);
+  setMeta('link[rel="canonical"]', "href", canonical);
+  setMeta('meta[property="og:title"]', "content", title);
+  setMeta('meta[property="og:description"]', "content", desc);
+  setMeta('meta[property="og:url"]', "content", canonical);
+  setMeta('meta[property="og:type"]', "content", "website");
+}
 
 function render(){
   var html;
@@ -875,6 +921,7 @@ function render(){
   else html = pageIntroduction();
   view.innerHTML = html;
   document.title = pageTitle ? pageTitle + " — ISEKAI GATE Wiki" : "ISEKAI GATE Wiki";
+  updatePageMeta();
 
   document.querySelectorAll(".nav-item").forEach(function(el){
     var key = el.getAttribute("data-nav");
