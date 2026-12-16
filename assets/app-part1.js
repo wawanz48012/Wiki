@@ -514,6 +514,7 @@ function pageIntroduction(){
     + '<h1>'+esc(guide.title)+'</h1>'
     + '<p class="guide-desc">'+esc(guide.desc)+'</p>'
     + (guide.updated ? '<p class="guide-updated">Last updated: <b>'+esc(guide.updated)+'</b></p>' : '')
+    + (guide.cover ? '<img class="guide-cover" src="'+escAttr(guide.cover)+'" alt="">' : '')
     + guideSectionsHtml(guide)
     + '</article>';
 }

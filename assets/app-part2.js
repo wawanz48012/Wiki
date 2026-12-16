@@ -183,6 +183,7 @@ function saveAnyEdit(){
     if (!requireName(draft.title, "guide title")) return;
     draft.title = draft.title.trim();
     draft.desc = String(draft.desc || "").trim();
+    draft.cover = String(draft.cover || "").trim();
     draft.sections = (draft.sections || []).map(function(sec){
       sec.title = String(sec.title || "").trim() || "New Section";
       sec.blocks = (sec.blocks || []).map(function(b){
@@ -389,6 +390,7 @@ function pageGuideEdit(){
         + fField("Guide title", fText("title", d.title, "Guide title"), true)
         + fField("Description", fArea("desc", d.desc, "Short description under the title"), true)
         + fField("Last updated (optional)", fText("updated", d.updated || "", "e.g. December 16, 2026"))
+        + fUpload("Cover image (shown above the first section)", "cover", d.cover || "", "none", true)
         + '</div>')
     + editPanel("Sections", "Add a section, or add paragraphs, bullets, and tables inside a section.",
         '<div class="dyn-rows">' + sections + '</div>'

@@ -786,3 +786,5 @@ body.logged-in .panel-edit-btn{display:inline-flex}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.acc-item.open .acc-panel{animation:none}}
 
 .brand-logo{width:34px;height:34px;object-fit:contain;image-rendering:pixelated;flex:none}
+
+.guide-cover{display:block;width:100%;height:auto;border-radius:14px;margin:18px 0 6px}
