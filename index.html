@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ISEKAI GATE Wiki</title>
+<meta name="description" content="Fan wiki non-profit ISEKAI GATE: hero, item, rune, badge, tier list, dan mode.">
+<link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="menuBtn" class="icon-btn" aria-label="Menu" aria-expanded="false" aria-controls="sidebar">☰</button>
+  <a class="brand" href="#/">ISEKAI GATE <span>Wiki</span></a>
+  <div class="topbar-actions">
+    <span id="userChip" class="user-chip" hidden></span>
+    <a id="loginBtn" class="login-btn" href="/api/auth/discord">Login Discord</a>
+    <button id="logoutBtn" class="login-btn" hidden>Logout</button>
+    <!-- Ikon titik tiga transparan: hanya dirender setelah login Discord -->
+    <div id="editWrap" class="edit-wrap" hidden>
+      <button id="editMenuBtn" class="dots-btn" aria-label="Menu edit" aria-haspopup="menu" aria-expanded="false">⋮</button>
+      <div id="editMenu" class="edit-menu" role="menu" hidden>
+        <button id="editBtn" role="menuitem">Edit halaman ini</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div id="backdrop" class="backdrop" hidden></div>
+
+<div class="layout">
+  <aside id="sidebar" class="sidebar" aria-label="Navigasi wiki">
+    <nav id="nav"></nav>
+    <p class="side-note">Fan wiki non-profit.<br>Bukan afiliasi developer.</p>
+  </aside>
+  <main id="app" class="main" tabindex="-1"></main>
+</div>
+
+<dialog id="editDialog" class="edit-dialog" aria-labelledby="editTitle">
+  <form id="editForm" method="dialog">
+    <h2 id="editTitle">Edit halaman</h2>
+    <p class="muted" id="editTarget"></p>
+    <label>Judul / nama
+      <input name="title" required maxlength="120">
+    </label>
+    <label>Deskripsi
+      <textarea name="description" rows="6" maxlength="4000"></textarea>
+    </label>
+    <label>URL gambar (Cloudinary)
+      <input name="image_url" type="url" placeholder="https://res.cloudinary.com/...">
+    </label>
+    <p class="muted small">Edit tercatat dengan akun Discord kamu di log edit.</p>
+    <p id="editStatus" class="edit-status" role="status"></p>
+    <div class="dialog-actions">
+      <button type="button" id="editCancel">Batal</button>
+      <button type="submit" class="primary">Simpan</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="/assets/data.js"></script>
+<script src="/assets/app.js"></script>
+</body>
+</html>
