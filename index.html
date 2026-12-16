@@ -1,62 +1,208 @@
 <!doctype html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="ISEKAI GATE Wiki — fan wiki: heroes, items, figures, badges, runes, tier list, and modes.">
+<link rel="icon" href="data:,">
 <title>ISEKAI GATE Wiki</title>
-<meta name="description" content="Fan wiki non-profit ISEKAI GATE: hero, item, rune, badge, tier list, dan mode.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/styles.css">
 </head>
 <body>
 <header class="topbar">
-  <button id="menuBtn" class="icon-btn" aria-label="Menu" aria-expanded="false" aria-controls="sidebar">☰</button>
-  <a class="brand" href="#/">ISEKAI GATE <span>Wiki</span></a>
-  <div class="topbar-actions">
-    <span id="userChip" class="user-chip" hidden></span>
-    <a id="loginBtn" class="login-btn" href="/api/auth/discord">Login Discord</a>
-    <button id="logoutBtn" class="login-btn" hidden>Logout</button>
-    <!-- Ikon titik tiga transparan: hanya dirender setelah login Discord -->
-    <div id="editWrap" class="edit-wrap" hidden>
-      <button id="editMenuBtn" class="dots-btn" aria-label="Menu edit" aria-haspopup="menu" aria-expanded="false">⋮</button>
-      <div id="editMenu" class="edit-menu" role="menu" hidden>
-        <button id="editBtn" role="menuitem">Edit halaman ini</button>
-      </div>
+  <button class="icon-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+  </button>
+  <button class="brand" data-nav="introduction" aria-label="ISEKAI GATE Wiki — Introduction"><span class="gate" aria-hidden="true"></span>ISEKAI&nbsp;<em>GATE</em>&nbsp;Wiki</button>
+  <div class="topbar-spacer"></div>
+  <button class="login-btn" id="loginBtn">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.93-1.51 13.78 13.78 0 0 0-.64 1.28 18.27 18.27 0 0 0-5.5 0 13.78 13.78 0 0 0-.64-1.28h-.05A19.74 19.74 0 0 0 3.64 4.37C.53 9.05-.32 13.58.1 18.06a19.9 19.9 0 0 0 6.04 3.03c.49-.66.93-1.37 1.3-2.1a12.9 12.9 0 0 1-2.05-.98c.17-.12.34-.25.5-.38a14.2 14.2 0 0 0 12.22 0c.16.13.33.26.5.38-.65.38-1.34.71-2.05.98.37.73.81 1.44 1.3 2.1a19.84 19.84 0 0 0 6.04-3.03c.5-5.18-.84-9.68-3.58-13.69ZM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42s.95-2.42 2.16-2.42c1.21 0 2.18 1.1 2.16 2.42 0 1.34-.95 2.42-2.16 2.42Zm7.97 0c-1.18 0-2.15-1.08-2.15-2.42s.95-2.42 2.15-2.42c1.22 0 2.18 1.1 2.16 2.42 0 1.34-.94 2.42-2.16 2.42Z"/></svg>
+    <span class="login-text">Log in with Discord</span><span class="login-text-short">Log in</span>
+  </button>
+  <span class="user-chip"><span class="ava" aria-hidden="true">E</span><span class="uname">Editor</span></span>
+  <div class="kebab-wrap">
+    <button class="kebab" id="kebabBtn" aria-label="Page menu" aria-haspopup="true" aria-expanded="false">⋮</button>
+    <div class="kebab-menu" id="kebabMenu" role="menu">
+      <button id="editBtn" role="menuitem">✎&nbsp; Edit this page</button>
+      <button id="logoutBtn" role="menuitem">Log out</button>
     </div>
   </div>
 </header>
+<div class="editor-mode-bar" role="status"><span class="dot" aria-hidden="true"></span><span>Editor mode</span><span class="hint">Use Edit / + Add on any content — everything on this wiki can be edited.</span></div>
 
-<div id="backdrop" class="backdrop" hidden></div>
+<div class="scrim" id="scrim"></div>
 
-<div class="layout">
-  <aside id="sidebar" class="sidebar" aria-label="Navigasi wiki">
-    <nav id="nav"></nav>
-    <p class="side-note">Fan wiki non-profit.<br>Bukan afiliasi developer.</p>
-  </aside>
-  <main id="app" class="main" tabindex="-1"></main>
+<nav class="sidebar" id="sidebar" aria-label="Wiki navigation">
+  <div class="nav-group">GUIDES</div>
+  <button class="nav-item" data-nav="introduction"><svg viewBox="0 0 24 24"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.7A1.7 1.7 0 0 0 5 19.7Z"/><path d="M5 19.5V4.5M19 18H6.7A1.7 1.7 0 0 0 5 19.7V21h14Z"/></svg>Introduction</button>
+
+  <div class="nav-group">DATABASE</div>
+  <button class="nav-item" data-nav="heroes"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.4-3.2 4-4.6 7-4.6s5.6 1.4 7 4.6"/></svg>Heroes</button>
+  <button class="nav-item" data-nav="items"><svg viewBox="0 0 24 24"><path d="M12 3.5 20 8v8l-8 4.5L4 16V8Z"/><path d="M4 8l8 4.5L20 8M12 12.5V20"/></svg>Items</button>
+  <button class="nav-item" data-nav="runes"><svg viewBox="0 0 24 24"><path d="M12 3l5.5 6L12 21 6.5 9Z"/><path d="M6.5 9h11M12 3 9.5 9 12 21l2.5-12L12 3"/></svg>Runes</button>
+  <button class="nav-item" data-nav="badges"><svg viewBox="0 0 24 24"><circle cx="12" cy="10" r="5.5"/><path d="M8.8 14.5 7 21l5-2.6L17 21l-1.8-6.5"/></svg>Badges</button>
+  <button class="nav-item" data-nav="figures"><svg viewBox="0 0 24 24"><circle cx="12" cy="6.5" r="3"/><path d="M12 9.5v4M7.5 20.5h9M9 20.5l1-7h4l1 7"/></svg>Figures</button>
+
+  <div class="nav-group">TIER LISTS</div>
+  <button class="nav-item" data-nav="tierlist"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Tier List</button>
+
+  <div class="nav-group">MODES</div>
+  <button class="nav-item" data-nav="mode:gate-defense"><svg viewBox="0 0 24 24"><path d="M12 3.5 5 6v5.5c0 4.4 3 7.4 7 9 4-1.6 7-4.6 7-9V6Z"/></svg>Gate Defense</button>
+  <button class="nav-item" data-nav="mode:pinata-party"><svg viewBox="0 0 24 24"><path d="M12 3v3"/><path d="M6 21h12l-1.5-9a5 5 0 0 0-9 0Z"/><path d="M4.5 15.5h15"/></svg>Pinata Party</button>
+  <button class="nav-item" data-nav="mode:boss-rush"><svg viewBox="0 0 24 24"><path d="M5 20 17.5 7.5M14 4l6 6-3.5.5L16 14l-2-2 .5-3.5Z"/><path d="M4 14l6 6-2.5.5L7 23l-3.5-3.5L4 17Z" transform="translate(0,-3)"/></svg>Boss Rush</button>
+  <button class="nav-item" data-nav="mode:rift-raid"><svg viewBox="0 0 24 24"><path d="M13 2.5 5 13.5h5L9.5 21.5 19 10h-5.5Z"/></svg>Rift Raid</button>
+</nav>
+
+<main id="view" tabindex="-1"></main>
+<footer>ISEKAI GATE Wiki — hero, item, figure, and mode data is added gradually by community editors.</footer>
+
+<div class="modal-back" id="modalBack">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h2 id="modalTitle">Edit this page</h2>
+    <p class="sub" id="modalSub">Saved in this preview's local browser.</p>
+    <label for="editTitle" id="editTitleLabel">Page title</label>
+    <input id="editTitle" type="text">
+    <div id="editRarityRow" hidden>
+      <label for="editRarity">Rarity</label>
+      <select id="editRarity">
+        <option value="Legendary">Legendary</option>
+        <option value="Epic">Epic</option>
+        <option value="Rare">Rare</option>
+        <option value="Player (MC)">Player (MC)</option>
+      </select>
+    </div>
+    <label for="editBody" id="editBodyLabel">Content / description</label>
+    <textarea id="editBody"></textarea>
+    <div class="modal-actions">
+      <button class="btn" id="cancelEdit">Cancel</button>
+      <button class="btn primary" id="saveEdit">Save</button>
+    </div>
+  </div>
+</div>
+<div class="modal-back" id="addHeroBack">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="addHeroTitle">
+    <h2 id="addHeroTitle">Add New Hero</h2>
+    <p class="sub">Its card and guide profile page are created right away. In this preview, it is saved in your local browser.</p>
+    <form id="addHeroForm" novalidate>
+      <div class="form-grid">
+        <div class="full">
+          <label for="newHeroName">Hero name</label>
+          <input id="newHeroName" type="text" placeholder="e.g. Liora" autocomplete="off">
+        </div>
+        <div>
+          <label for="newHeroRarity">Rarity</label>
+          <select id="newHeroRarity">
+            <option value="Epic">Epic</option>
+            <option value="Rare">Rare</option>
+            <option value="Legendary">Legendary</option>
+            <option value="Player (MC)">Player (MC)</option>
+          </select>
+        </div>
+        <div>
+          <label for="newHeroTier">Tier (optional)</label>
+          <input id="newHeroTier" type="text" placeholder="e.g. T1" autocomplete="off">
+        </div>
+        <div class="full">
+          <label for="newHeroRole">Role</label>
+          <input id="newHeroRole" type="text" placeholder="e.g. Damage Dealer" autocomplete="off">
+        </div>
+        <div>
+          <label for="newHeroType">Type</label>
+          <select id="newHeroType">
+            <option value="Burst">Burst</option>
+            <option value="DPS">DPS</option>
+            <option value="Cover">Cover</option>
+            <option value="Sustain">Sustain</option>
+          </select>
+        </div>
+        <div>
+          <label for="newHeroFocus">Skill focus</label>
+          <select id="newHeroFocus">
+            <option value="Basic Attack">Basic Attack</option>
+            <option value="Dash">Dash</option>
+            <option value="Ultimate">Ultimate</option>
+          </select>
+        </div>
+      </div>
+      <p class="form-error" id="addHeroError" role="alert">Please enter a hero name first.</p>
+      <div class="modal-actions">
+        <button class="btn" type="button" id="cancelAddHero">Cancel</button>
+        <button class="btn primary" type="submit">Save Hero</button>
+      </div>
+    </form>
+  </div>
 </div>
 
-<dialog id="editDialog" class="edit-dialog" aria-labelledby="editTitle">
-  <form id="editForm" method="dialog">
-    <h2 id="editTitle">Edit halaman</h2>
-    <p class="muted" id="editTarget"></p>
-    <label>Judul / nama
-      <input name="title" required maxlength="120">
-    </label>
-    <label>Deskripsi
-      <textarea name="description" rows="6" maxlength="4000"></textarea>
-    </label>
-    <label>URL gambar (Cloudinary)
-      <input name="image_url" type="url" placeholder="https://res.cloudinary.com/...">
-    </label>
-    <p class="muted small">Edit tercatat dengan akun Discord kamu di log edit.</p>
-    <p id="editStatus" class="edit-status" role="status"></p>
-    <div class="dialog-actions">
-      <button type="button" id="editCancel">Batal</button>
-      <button type="submit" class="primary">Simpan</button>
+<div class="modal-back" id="addItemBack">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="addItemTitle">
+    <h2 id="addItemTitle">Add New Item</h2>
+    <p class="sub">Its card and 3-section item page are created right away. In this preview, it is saved in your local browser.</p>
+    <form id="addItemForm" novalidate>
+      <div class="form-grid">
+        <div class="full">
+          <label for="newItemName">Item name</label>
+          <input id="newItemName" type="text" placeholder="e.g. Fangtian Halberd" autocomplete="off">
+        </div>
+        <div>
+          <label for="newItemRarity">Rarity</label>
+          <select id="newItemRarity">
+            <option value="Legendary">Legendary</option>
+            <option value="Epic">Epic</option>
+            <option value="Rare">Rare</option>
+            <option value="Normal">Normal</option>
+          </select>
+        </div>
+        <div>
+          <label for="newItemLevel">Level</label>
+          <input id="newItemLevel" type="text" placeholder="e.g. +15 Max Level" autocomplete="off">
+        </div>
+        <div>
+          <label for="newItemPrice">Price</label>
+          <input id="newItemPrice" type="text" inputmode="numeric" placeholder="e.g. 1900" autocomplete="off">
+        </div>
+        <div class="full">
+          <label for="newItemStats">Stats (one per line, format Name: value)</label>
+          <textarea id="newItemStats" placeholder="Basic Atk Dmg: 39%&#10;Dash Dmg: 195%" style="min-height:84px"></textarea>
+        </div>
+        <div class="full">
+          <label for="newItemPassive">Passive skill</label>
+          <textarea id="newItemPassive" placeholder="Item passive description…" style="min-height:84px"></textarea>
+        </div>
+      </div>
+      <p class="form-error" id="addItemError" role="alert">Please enter an item name first.</p>
+      <div class="modal-actions">
+        <button class="btn" type="button" id="cancelAddItem">Cancel</button>
+        <button class="btn primary" type="submit">Save Item</button>
+      </div>
+    </form>
+  </div>
+</div>
+<div class="modal-back" id="pickHeroBack">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pickHeroTitle">
+    <h2 id="pickHeroTitle">Choose a Hero</h2>
+    <p class="sub" id="pickHeroSub">Tap the profile icon of the hero that fits this item best.</p>
+    <div class="pick-hero-grid" id="pickHeroGrid"></div>
+    <div class="modal-actions">
+      <button class="btn primary" type="button" id="donePickHero">Done</button>
     </div>
-  </form>
-</dialog>
-
+  </div>
+</div>
+<div class="modal-back" id="confirmBack">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <h2 id="confirmTitle">Delete this content?</h2>
+    <p class="sub" id="confirmText">This cannot be undone in this preview.</p>
+    <div class="modal-actions">
+      <button class="btn" type="button" id="confirmCancel">Cancel</button>
+      <button class="btn" type="button" id="confirmYes" style="background:#b91c1c;border-color:#f87171;color:#fff;font-weight:800">Delete</button>
+    </div>
+  </div>
+</div>
+<input type="file" id="genericUpload" accept="image/*" hidden>
+<div class="toast" id="toast" role="status"></div>
 <script src="/assets/data.js"></script>
 <script src="/assets/app.js"></script>
 </body>

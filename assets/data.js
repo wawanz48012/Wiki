@@ -1,46 +1,829 @@
-// Data contoh kerangka. Nanti diganti hasil baca Google Sheet (CMS).
-// Kolom Sheet mengikuti bentuk objek di bawah ini.
-window.WIKI_DATA = {
-  heroes: [
-    { slug: "arian", name: "Arian", rarity: "Epic", tier: "T3", image_url: "",
-      description: "Belum diisi.",
-      basic_attack: "Belum diisi.", dash: "Belum diisi.", ultimate: "Belum diisi.",
-      badges: [], builds: { ba: "Belum diisi.", dash: "Belum diisi.", ult: "Belum diisi." }, skins: [] },
-    { slug: "sion", name: "Sion", rarity: "Epic", tier: "T0.5", image_url: "",
-      description: "Belum diisi.",
-      basic_attack: "Belum diisi.", dash: "Belum diisi.", ultimate: "Belum diisi.",
-      badges: [], builds: { ba: "Belum diisi.", dash: "Belum diisi.", ult: "Belum diisi." }, skins: [] },
-    { slug: "tanya", name: "Tanya", rarity: "Legend", tier: "T0", image_url: "",
-      description: "Belum diisi.",
-      basic_attack: "Belum diisi.", dash: "Belum diisi.", ultimate: "Belum diisi.",
-      badges: [], builds: { ba: "Belum diisi.", dash: "Belum diisi.", ult: "Belum diisi." }, skins: [] },
-    { slug: "narae", name: "Narae", rarity: "Legend", tier: "T0", image_url: "",
-      description: "Belum diisi.",
-      basic_attack: "Belum diisi.", dash: "Belum diisi.", ultimate: "Belum diisi.",
-      badges: [], builds: { ba: "Belum diisi.", dash: "Belum diisi.", ult: "Belum diisi." }, skins: [] },
-    { slug: "carrot", name: "Carrot", rarity: "Epic", tier: "T3", image_url: "",
-      description: "Belum diisi.",
-      basic_attack: "Belum diisi.", dash: "Belum diisi.", ultimate: "Belum diisi.",
-      badges: [], builds: { ba: "Belum diisi.", dash: "Belum diisi.", ult: "Belum diisi." }, skins: [] },
-    { slug: "bardrey", name: "Bardrey", rarity: "Epic", tier: "T3", image_url: "",
-      description: "Belum diisi.",
-      basic_attack: "Belum diisi.", dash: "Belum diisi.", ultimate: "Belum diisi.",
-      badges: [], builds: { ba: "Belum diisi.", dash: "Belum diisi.", ult: "Belum diisi." }, skins: [] }
-  ],
-  items: [],
-  runes: [],
-  badges: [],
-  tier_lists: [
-    { slug: "gate-defense", name: "Gate Defense", rows: [
-      { tier: "T0", heroes: ["tanya", "narae"] },
-      { tier: "T0.5", heroes: ["sion"] },
-      { tier: "T3", heroes: ["arian", "carrot", "bardrey"] }
-    ] }
-  ],
-  modes: [
-    { slug: "gate-defense", name: "Gate Defense", description: "Belum diisi." },
-    { slug: "pinata-party", name: "Pinata Party", description: "Belum diisi." },
-    { slug: "boss-rush", name: "Boss Rush", description: "Belum diisi." },
-    { slug: "rift-raid", name: "Rift Raid", description: "Belum diisi." }
-  ]
+/* ISEKAI GATE Wiki — frontend data (snapshot from the Space preview).
+   Images are hosted on Cloudinary (cloud fk0u6wco); this repo stores only
+   URLs, never image binaries or embedded base64. Keys keep the old local
+   file names so saved local edits migrate cleanly. */
+var IMAGE_URLS = {
+  "arian-art.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797398875/isekai-gate/heroes/arian/art.jpg",
+  "arian-pixel.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797389499/isekai-gate/heroes/arian/pixel.jpg",
+  "badge-archmage.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417740/isekai-gate/badges/archmage.jpg",
+  "badge-chain-slash.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417766/isekai-gate/frontend/badge-chain-slash.jpg",
+  "badge-eternity.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417766/isekai-gate/frontend/badge-eternity.jpg",
+  "badge-hostile-intent.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417766/isekai-gate/frontend/badge-hostile-intent.jpg",
+  "badge-thunderclap-flash.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417766/isekai-gate/frontend/badge-thunderclap-flash.jpg",
+  "fangtian-build-14.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417767/isekai-gate/frontend/fangtian-build-14.jpg",
+  "fangtian-build-base1.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417767/isekai-gate/frontend/fangtian-build-base1.jpg",
+  "fangtian-build-base2.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417767/isekai-gate/frontend/fangtian-build-base2.jpg",
+  "fangtian-build-base3.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417767/isekai-gate/frontend/fangtian-build-base3.jpg",
+  "fangtian-build-base4.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417768/isekai-gate/frontend/fangtian-build-base4.jpg",
+  "fangtian-build-mid1.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417768/isekai-gate/frontend/fangtian-build-mid1.jpg",
+  "fangtian-build-mid2.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417768/isekai-gate/frontend/fangtian-build-mid2.jpg",
+  "fangtian-halberd-icon.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417768/isekai-gate/frontend/fangtian-halberd-icon.jpg",
+  "fangtian-screenshot.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797390430/isekai-gate/items/fangtian-halberd/screenshot.jpg",
+  "figure-aram-rangers-blue.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417769/isekai-gate/frontend/figure-aram-rangers-blue.jpg",
+  "figure-aram-rangers-green.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417769/isekai-gate/frontend/figure-aram-rangers-green.jpg",
+  "figure-aram-rangers-purple.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417769/isekai-gate/frontend/figure-aram-rangers-purple.jpg",
+  "figure-aram-rangers-red.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417770/isekai-gate/frontend/figure-aram-rangers-red.jpg",
+  "figure-aram-rangers-yellow.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417770/isekai-gate/frontend/figure-aram-rangers-yellow.jpg",
+  "figure-bandage.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417771/isekai-gate/frontend/figure-bandage.jpg",
+  "figure-bounty-hunter.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417771/isekai-gate/frontend/figure-bounty-hunter.jpg",
+  "figure-champion-belt.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417771/isekai-gate/frontend/figure-champion-belt.jpg",
+  "figure-cheerleader.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417772/isekai-gate/frontend/figure-cheerleader.jpg",
+  "figure-chicken.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417772/isekai-gate/frontend/figure-chicken.jpg",
+  "figure-cleaner.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417772/isekai-gate/frontend/figure-cleaner.jpg",
+  "figure-defense-soldier.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417772/isekai-gate/frontend/figure-defense-soldier.jpg",
+  "figure-delivery.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417773/isekai-gate/frontend/figure-delivery.jpg",
+  "figure-field-shovel.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417773/isekai-gate/frontend/figure-field-shovel.jpg",
+  "figure-goddess-of-blessings.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417773/isekai-gate/frontend/figure-goddess-of-blessings.jpg",
+  "figure-goddess-of-greed.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417773/isekai-gate/frontend/figure-goddess-of-greed.jpg",
+  "figure-goddess-of-war.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417774/isekai-gate/frontend/figure-goddess-of-war.jpg",
+  "figure-golden-spoon.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417774/isekai-gate/frontend/figure-golden-spoon.jpg",
+  "figure-hero-landing.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417775/isekai-gate/frontend/figure-hero-landing.jpg",
+  "figure-hero.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417775/isekai-gate/frontend/figure-hero.jpg",
+  "figure-mathematician.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417775/isekai-gate/frontend/figure-mathematician.jpg",
+  "figure-mr-ho.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417775/isekai-gate/frontend/figure-mr-ho.jpg",
+  "figure-ninja.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417776/isekai-gate/frontend/figure-ninja.jpg",
+  "figure-pickaxe.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417776/isekai-gate/frontend/figure-pickaxe.jpg",
+  "figure-scientist.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417776/isekai-gate/frontend/figure-scientist.jpg",
+  "figure-security-guard.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417776/isekai-gate/frontend/figure-security-guard.jpg",
+  "figure-skateboard.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417777/isekai-gate/frontend/figure-skateboard.jpg",
+  "figure-surfing-joe.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417777/isekai-gate/frontend/figure-surfing-joe.jpg",
+  "figure-vault-keeper.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417777/isekai-gate/frontend/figure-vault-keeper.jpg",
+  "item-epic-01.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417777/isekai-gate/frontend/item-epic-01.jpg",
+  "item-epic-02.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417778/isekai-gate/frontend/item-epic-02.jpg",
+  "item-epic-03.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417778/isekai-gate/frontend/item-epic-03.jpg",
+  "item-epic-04.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417778/isekai-gate/frontend/item-epic-04.jpg",
+  "item-epic-05.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417778/isekai-gate/frontend/item-epic-05.jpg",
+  "item-epic-06.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417779/isekai-gate/frontend/item-epic-06.jpg",
+  "item-legendary-01.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417779/isekai-gate/frontend/item-legendary-01.jpg",
+  "item-legendary-02.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417779/isekai-gate/frontend/item-legendary-02.jpg",
+  "item-legendary-03.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417780/isekai-gate/frontend/item-legendary-03.jpg",
+  "item-legendary-04.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417780/isekai-gate/frontend/item-legendary-04.jpg",
+  "item-legendary-05.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417780/isekai-gate/frontend/item-legendary-05.jpg",
+  "item-legendary-06.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417780/isekai-gate/frontend/item-legendary-06.jpg",
+  "item-legendary-07.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417781/isekai-gate/frontend/item-legendary-07.jpg",
+  "item-legendary-08.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417781/isekai-gate/frontend/item-legendary-08.jpg",
+  "item-legendary-09.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417781/isekai-gate/frontend/item-legendary-09.jpg",
+  "item-legendary-10.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417781/isekai-gate/frontend/item-legendary-10.jpg",
+  "item-legendary-11.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417782/isekai-gate/frontend/item-legendary-11.jpg",
+  "item-legendary-12.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417782/isekai-gate/frontend/item-legendary-12.jpg",
+  "item-legendary-13.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417782/isekai-gate/frontend/item-legendary-13.jpg",
+  "item-legendary-14.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417783/isekai-gate/frontend/item-legendary-14.jpg",
+  "item-legendary-15.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417783/isekai-gate/frontend/item-legendary-15.jpg",
+  "item-legendary-16.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417784/isekai-gate/frontend/item-legendary-16.jpg",
+  "item-legendary-17.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417784/isekai-gate/frontend/item-legendary-17.jpg",
+  "item-legendary-18.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417784/isekai-gate/frontend/item-legendary-18.jpg",
+  "item-legendary-19.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417784/isekai-gate/frontend/item-legendary-19.jpg",
+  "item-legendary-20.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417785/isekai-gate/frontend/item-legendary-20.jpg",
+  "item-legendary-21.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417785/isekai-gate/frontend/item-legendary-21.jpg",
+  "item-legendary-22.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417785/isekai-gate/frontend/item-legendary-22.jpg",
+  "item-legendary-23.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417785/isekai-gate/frontend/item-legendary-23.jpg",
+  "item-legendary-24.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417786/isekai-gate/frontend/item-legendary-24.jpg",
+  "item-legendary-25.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417786/isekai-gate/frontend/item-legendary-25.jpg",
+  "item-legendary-26.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417786/isekai-gate/frontend/item-legendary-26.jpg",
+  "item-legendary-27.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417786/isekai-gate/frontend/item-legendary-27.jpg",
+  "item-legendary-28.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417787/isekai-gate/frontend/item-legendary-28.jpg",
+  "item-legendary-29.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417787/isekai-gate/frontend/item-legendary-29.jpg",
+  "item-legendary-30.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417787/isekai-gate/frontend/item-legendary-30.jpg",
+  "item-legendary-31.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417787/isekai-gate/frontend/item-legendary-31.jpg",
+  "item-legendary-32.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417788/isekai-gate/frontend/item-legendary-32.jpg",
+  "item-legendary-33.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417788/isekai-gate/frontend/item-legendary-33.jpg",
+  "item-legendary-34.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417789/isekai-gate/frontend/item-legendary-34.jpg",
+  "item-legendary-35.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417789/isekai-gate/frontend/item-legendary-35.jpg",
+  "item-legendary-36.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417790/isekai-gate/frontend/item-legendary-36.jpg",
+  "item-legendary-37.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417790/isekai-gate/frontend/item-legendary-37.jpg",
+  "item-legendary-38.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417790/isekai-gate/frontend/item-legendary-38.jpg",
+  "item-legendary-39.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417790/isekai-gate/frontend/item-legendary-39.jpg",
+  "item-legendary-40.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417791/isekai-gate/frontend/item-legendary-40.jpg",
+  "item-normal-01.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417791/isekai-gate/frontend/item-normal-01.jpg",
+  "item-normal-02.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417791/isekai-gate/frontend/item-normal-02.jpg",
+  "item-normal-03.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417791/isekai-gate/frontend/item-normal-03.jpg",
+  "item-normal-04.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417792/isekai-gate/frontend/item-normal-04.jpg",
+  "item-normal-05.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417792/isekai-gate/frontend/item-normal-05.jpg",
+  "item-normal-06.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417792/isekai-gate/frontend/item-normal-06.jpg",
+  "item-piggy-bank.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417792/isekai-gate/frontend/item-piggy-bank.jpg",
+  "item-rare-01.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417793/isekai-gate/frontend/item-rare-01.jpg",
+  "item-rare-02.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417793/isekai-gate/frontend/item-rare-02.jpg",
+  "item-rare-03.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417793/isekai-gate/frontend/item-rare-03.jpg",
+  "item-rare-04.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417793/isekai-gate/frontend/item-rare-04.jpg",
+  "item-rare-05.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417794/isekai-gate/frontend/item-rare-05.jpg",
+  "item-rare-06.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417794/isekai-gate/frontend/item-rare-06.jpg",
+  "item-rare-07.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417794/isekai-gate/frontend/item-rare-07.jpg",
+  "item-rare-08.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417794/isekai-gate/frontend/item-rare-08.jpg",
+  "item-rare-09.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417795/isekai-gate/frontend/item-rare-09.jpg",
+  "item-rare-10.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417795/isekai-gate/frontend/item-rare-10.jpg",
+  "item-rare-11.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417796/isekai-gate/frontend/item-rare-11.jpg",
+  "item-rare-12.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417796/isekai-gate/frontend/item-rare-12.jpg",
+  "narae-art.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797398876/isekai-gate/heroes/narae/art.jpg",
+  "rune-mastery.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417796/isekai-gate/frontend/rune-mastery.jpg",
+  "sion-art.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797388097/isekai-gate/heroes/sion/art.jpg",
+  "sion-hero-info.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797388094/isekai-gate/heroes/sion/hero-info.jpg",
+  "sion-pixel.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797388095/isekai-gate/heroes/sion/pixel.jpg",
+  "sion-shot-badge-eternity.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417796/isekai-gate/frontend/sion-shot-badge-eternity.jpg",
+  "sion-shot-rune-mastery.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417797/isekai-gate/frontend/sion-shot-rune-mastery.jpg",
+  "sion-shot-runes.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417797/isekai-gate/frontend/sion-shot-runes.jpg",
+  "sion-shot-skills.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417797/isekai-gate/frontend/sion-shot-skills.jpg",
+  "sion-shot-skin-hero.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417798/isekai-gate/frontend/sion-shot-skin-hero.jpg",
+  "sion-shot-skin-weapon.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417798/isekai-gate/frontend/sion-shot-skin-weapon.jpg",
+  "sion-skin-blue-sea.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417799/isekai-gate/frontend/sion-skin-blue-sea.jpg",
+  "sion-skin-cherry-blossom.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417799/isekai-gate/frontend/sion-skin-cherry-blossom.jpg",
+  "sion-skin-commander.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417799/isekai-gate/frontend/sion-skin-commander.jpg",
+  "sion-skin-default.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417799/isekai-gate/frontend/sion-skin-default.jpg",
+  "sion-skin-general.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417800/isekai-gate/frontend/sion-skin-general.jpg",
+  "sion-weapon-amethyst-blade.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417800/isekai-gate/frontend/sion-weapon-amethyst-blade.jpg",
+  "sion-weapon-blue-moon.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417800/isekai-gate/frontend/sion-weapon-blue-moon.jpg",
+  "sion-weapon-cherry-blossom-sword.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417800/isekai-gate/frontend/sion-weapon-cherry-blossom-sword.jpg",
+  "sion-weapon-katana.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417801/isekai-gate/frontend/sion-weapon-katana.jpg",
+  "sion-weapon-light-purple-parasol.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417801/isekai-gate/frontend/sion-weapon-light-purple-parasol.jpg",
+  "sion-weapon-red-lotus.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417801/isekai-gate/frontend/sion-weapon-red-lotus.jpg",
+  "tanya-art.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797398877/isekai-gate/heroes/tanya/art.jpg",
+  "tippi-art.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797398879/isekai-gate/heroes/tippi/art.jpg",
+  "war-gods-blade-build-11.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417802/isekai-gate/frontend/war-gods-blade-build-11.jpg",
+  "war-gods-blade-build-base1.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417802/isekai-gate/frontend/war-gods-blade-build-base1.jpg",
+  "war-gods-blade-build-base2.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417802/isekai-gate/frontend/war-gods-blade-build-base2.jpg",
+  "war-gods-blade-build-base3.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417802/isekai-gate/frontend/war-gods-blade-build-base3.jpg",
+  "war-gods-blade-build-center.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417803/isekai-gate/frontend/war-gods-blade-build-center.jpg",
+  "war-gods-blade-build-left.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417803/isekai-gate/frontend/war-gods-blade-build-left.jpg",
+  "war-gods-blade-build-right.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417803/isekai-gate/frontend/war-gods-blade-build-right.jpg",
+  "war-gods-blade-icon.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797417804/isekai-gate/frontend/war-gods-blade-icon.jpg",
+  "war-gods-blade-screenshot.jpg": "https://res.cloudinary.com/fk0u6wco/image/upload/v1797390730/isekai-gate/items/war-gods-blade/screenshot.jpg"
 };
+
+var HEROES = [
+  { id:"tanya",   name:"Tanya",   rarity:"Legendary", tier:"T0", notFilled:true,
+    art:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797398877/isekai-gate/heroes/tanya/art.jpg", artPos:"61% 0%", thumbPos:"61% 18%", galleryArt:true },
+  { id:"narae",   name:"Narae",   rarity:"Legendary", tier:"T0", notFilled:true,
+    art:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797398876/isekai-gate/heroes/narae/art.jpg", artPos:"68% 0%", thumbPos:"68% 18%", galleryArt:true },
+  { id:"sion",    name:"Sion",    rarity:"Epic",   tier:"T0.5",
+    guideTags:[{label:"Epic",cls:"epic"},{label:"Ulti",cls:"ulti"},{label:"Burst",cls:"burst"}],
+    role:"Damage Dealer", type:"Burst Damage",
+    level:100, hp:"1650", atk:"225", speed:"Normal",
+    skills:{ ba:{name:"Katana", value:"225"}, dash:{name:"Lightning", value:"450"}, ult:{name:"Infinite", value:"337,5"} },
+    badges:[{name:"Eternity"},{name:"Archmage"},{name:"Hostile Intent", green:true}],
+    skillDetails:[
+      { cls:"ba", kind:"Basic Attack", name:"Katana", pct:"100%",
+        desc:"Swing a katana to deal damage to enemies in front.",
+        meta:[["Cooldown","0,8"]] },
+      { cls:"dash", kind:"Dash", name:"Lightning", pct:"200%",
+        desc:"Slash a straight line fast with a super-speed quick draw.",
+        meta:[["Cooldown","0,8"],["Stacks / Charge Time","2 / 7,0"]] },
+      { cls:"ult", kind:"Ultimate", name:"Infinite", pct:"150%",
+        desc:"Attack a straight line many times in a row. Each time you attack, you find the nearest enemy again.",
+        meta:[["Stacks / Charge Time","4 / 6,0"]] }
+    ],
+    badgeChoices:["chain-slash","thunderclap-and-flash","archmage","hostile-intent","eternity"],
+    skinsHero:[
+      { name:"Sion", note:"Default Skin", equipped:true, icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417799/isekai-gate/frontend/sion-skin-default.jpg" },
+      { name:"Cherry Blossom Sion", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417799/isekai-gate/frontend/sion-skin-cherry-blossom.jpg" },
+      { name:"Commander Sion", price:"3000", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417799/isekai-gate/frontend/sion-skin-commander.jpg" },
+      { name:"General Sion", price:"3000", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417800/isekai-gate/frontend/sion-skin-general.jpg" },
+      { name:"Blue Sea Sion", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417799/isekai-gate/frontend/sion-skin-blue-sea.jpg" }
+    ],
+    skinsWeapon:[
+      { name:"Katana", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417801/isekai-gate/frontend/sion-weapon-katana.jpg" },
+      { name:"Cherry Blossom Sword", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417800/isekai-gate/frontend/sion-weapon-cherry-blossom-sword.jpg" },
+      { name:"Blue Moon", price:"3000", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417800/isekai-gate/frontend/sion-weapon-blue-moon.jpg" },
+      { name:"Red Lotus", price:"3000", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417801/isekai-gate/frontend/sion-weapon-red-lotus.jpg" },
+      { name:"Amethyst Blade", equipped:true, icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417800/isekai-gate/frontend/sion-weapon-amethyst-blade.jpg" },
+      { name:"Light Purple Parasol", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417801/isekai-gate/frontend/sion-weapon-light-purple-parasol.jpg" }
+    ],
+    runeRec:["mastery","left-handed","monster-hunter","boss-hunter"],
+    shots:[
+      { src:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417797/isekai-gate/frontend/sion-shot-skills.jpg", caption:"Sion skills — Katana, Lightning, Infinite (Lv.100)" },
+      { src:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417798/isekai-gate/frontend/sion-shot-skin-hero.jpg", caption:"Sion hero skins" },
+      { src:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417798/isekai-gate/frontend/sion-shot-skin-weapon.jpg", caption:"Sion weapon skins — Amethyst Blade equipped" },
+      { src:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417796/isekai-gate/frontend/sion-shot-badge-eternity.jpg", caption:"Sion badges — Eternity equipped" },
+      { src:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417797/isekai-gate/frontend/sion-shot-runes.jpg", caption:"Sion equipped runes" },
+      { src:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417797/isekai-gate/frontend/sion-shot-rune-mastery.jpg", caption:"Mastery rune details Lv.11/20" }
+    ],
+    art:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797388097/isekai-gate/heroes/sion/art.jpg", pixel:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797388095/isekai-gate/heroes/sion/pixel.jpg", pixelPos:"50% 40%", info:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797388094/isekai-gate/heroes/sion/hero-info.jpg" },
+  { id:"tippi",   name:"Tippi",   rarity:"Epic", tier:"T0.5", notFilled:true,
+    art:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797398879/isekai-gate/heroes/tippi/art.jpg", artPos:"62% 0%", thumbPos:"62% 22%", galleryArt:true },
+  { id:"arian",   name:"Arian",   rarity:"Epic",   tier:"T3",
+    guideTags:[{label:"Epic",cls:"epic"},{label:"Basic Attack",cls:"ba"},{label:"DPS",cls:"dps"}],
+    role:"Damage Dealer", type:"DPS",
+    art:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797398875/isekai-gate/heroes/arian/art.jpg", artPos:"58% 0%", thumbPos:"58% 18%", galleryArt:true,
+    pixel:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797389499/isekai-gate/heroes/arian/pixel.jpg", pixelPos:"50% 30%" },
+  { id:"carrot",  name:"Carrot",  rarity:"Epic",   tier:"T3", notFilled:true },
+  { id:"bardrey", name:"Bardrey", rarity:"Rare",   tier:"T3", notFilled:true },
+  /* roster lengkap dari screenshot menu Hero; rarity dari warna frame.
+     Detail hero baru sengaja kosong (notFilled) untuk diisi editor —
+     role, type, tier, stat, skill, badge, dan rune tidak dikarang.
+     Ikon memakai inisial: crop kepala dari screenshot tidak bersih
+     (medal/badge menimpa rambut dan ada angka level pribadi). */
+  { id:"rumi",    name:"Rumi",    rarity:"Epic",        notFilled:true },
+  { id:"miko",    name:"Miko",    rarity:"Rare",        notFilled:true },
+  { id:"fla",     name:"Fla",     rarity:"Epic",        notFilled:true },
+  { id:"mel",     name:"Mel",     rarity:"Epic",        notFilled:true },
+  { id:"summer",  name:"Summer",  rarity:"Epic",        notFilled:true },
+  { id:"windel",  name:"Windel",  rarity:"Rare",        notFilled:true },
+  { id:"kanon",   name:"Kanon",   rarity:"Legendary",   notFilled:true },
+  { id:"olivia",  name:"Olivia",  rarity:"Epic",        notFilled:true },
+  { id:"rai",     name:"Rai",     rarity:"Rare",        notFilled:true },
+  { id:"sheffer", name:"Sheffer", rarity:"Rare",        notFilled:true },
+  { id:"zuo-ryu", name:"Zuo Ryu", rarity:"Legendary",   notFilled:true },
+  { id:"player",  name:"Player",  rarity:"Player (MC)", tier:"MC", notFilled:true },
+  { id:"gun-e",   name:"Gun.E",   rarity:"Epic",        notFilled:true },
+  { id:"hez",     name:"Hez",     rarity:"Legendary",   notFilled:true },
+  { id:"feiling", name:"Feiling", rarity:"Epic",        notFilled:true }
+];
+var MODES = {
+  "gate-defense":"Gate Defense",
+  "pinata-party":"Pinata Party",
+  "boss-rush":"Boss Rush",
+  "rift-raid":"Rift Raid"
+};
+/* badge pilihan Sion dari screenshot; equipped = yang dipakai Sion */
+var BADGES = [
+  { id:"chain-slash", name:"Chain Slash", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417766/isekai-gate/frontend/badge-chain-slash.jpg",
+    desc:"Every 4th Basic Attack: attack 2 times." },
+  { id:"thunderclap-and-flash", name:"Thunderclap and Flash", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417766/isekai-gate/frontend/badge-thunderclap-flash.jpg",
+    desc:"When you Dash, you attack with lightning and deal 30% extra damage along the path." },
+  { id:"archmage", name:"Archmage", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417740/isekai-gate/badges/archmage.jpg", sionEquipped:true,
+    desc:"Ult Stacks +2" },
+  { id:"hostile-intent", name:"Hostile Intent", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417766/isekai-gate/frontend/badge-hostile-intent.jpg", sionEquipped:true,
+    desc:"When you defeat an enemy with Dash, Dash Cooldown -30%" },
+  { id:"eternity", name:"Eternity", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417766/isekai-gate/frontend/badge-eternity.jpg", sionEquipped:true,
+    desc:"Defeat an enemy with Ult: use Ult 1 more time(s) (max 3)" }
+];
+/* rune equipped Sion dari screenshot; efek Boss Hunter dari koreksi user */
+var RUNES = [
+  { id:"mastery", name:"Mastery", level:"Lv.11", rarity:"Legendary", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417796/isekai-gate/frontend/rune-mastery.jpg", sionEquipped:true,
+    desc:"Mastery Lv.11/20 — Basic Attack Damage -33(+6,6)%, Dash Damage -33(+6,6)%, Ult CRIT Chance 33(+6,6)%, Ult CRIT Hit Damage 33(+6,6)% increase",
+    total:"Equipped effect shown: Basic Attack Damage -65,74%, Dash Damage -65,74%, Ult CRIT Chance 65,74%, Ult CRIT Hit Damage 65,74% increase" },
+  { id:"left-handed", name:"Left-Handed", level:"Lv.11", sionEquipped:true,
+    desc:"Enhance the adjacent rune on the left by 33%" },
+  { id:"monster-hunter", name:"Monster Hunter", level:"Lv.6", sionEquipped:true,
+    desc:"Ult Damage to normal monsters +21%" },
+  { id:"boss-hunter", name:"Boss Hunter", level:"Lv.6", sionEquipped:true,
+    desc:"Ult Damage to boss +21%" }
+];
+
+/* figure dari screenshot menu Figure; efek Economy diisi editor sendiri */
+var FIGURE_CATS = [
+  { key:"special", label:"Special — Limited", hint:"Unique effects, obtained from the Figure gacha." },
+  { key:"economy", label:"Economy", hint:"Effects are filled in by editors." },
+  { key:"stat", label:"Stat Up", hint:"Figures that raise your hero's stats." },
+  { key:"boss", label:"Boss Rush Reward", hint:"The Boss Rush reward Figure changes every time the mode resets; older Boss Rush Figures then enter the Figure gacha pool." }
+];
+var FIGURES = [
+  { id:"goddess-of-blessings", name:"Goddess of Blessings", cat:"special", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417773/isekai-gate/frontend/figure-goddess-of-blessings.jpg",
+    desc:"At the start of the game, gain a bonus level up." },
+  { id:"goddess-of-war", name:"Goddess of War", cat:"special", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417774/isekai-gate/frontend/figure-goddess-of-war.jpg",
+    desc:"Adds a random item option to the bonus level up choices." },
+  { id:"goddess-of-greed", name:"Goddess of Greed", cat:"special", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417773/isekai-gate/frontend/figure-goddess-of-greed.jpg",
+    desc:"Adds a Silver option to the bonus level up choices." },
+  { id:"aram-rangers-blue", name:"Aram Rangers Blue", cat:"special", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417769/isekai-gate/frontend/figure-aram-rangers-blue.jpg",
+    desc:"Clear wave 1 and defeat its boss to drop a random item." },
+  { id:"aram-rangers-purple", name:"Aram Rangers Purple", cat:"special", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417769/isekai-gate/frontend/figure-aram-rangers-purple.jpg",
+    desc:"Clear wave 2 and defeat its boss to drop a random item." },
+  { id:"aram-rangers-red", name:"Aram Rangers Red", cat:"special", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417770/isekai-gate/frontend/figure-aram-rangers-red.jpg",
+    desc:"Clear wave 3 and defeat its boss to drop a random item." },
+  { id:"aram-rangers-green", name:"Aram Rangers Green", cat:"special", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417769/isekai-gate/frontend/figure-aram-rangers-green.jpg",
+    desc:"Clear wave 4 and defeat its boss to drop a random item." },
+  { id:"aram-rangers-yellow", name:"Aram Rangers Yellow", cat:"special", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417770/isekai-gate/frontend/figure-aram-rangers-yellow.jpg",
+    desc:"Clear wave 5 and defeat its boss to drop a random item." },
+  { id:"golden-spoon", name:"Golden Spoon", cat:"economy", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417774/isekai-gate/frontend/figure-golden-spoon.jpg", desc:"Not filled yet" },
+  { id:"cleaner", name:"Cleaner", cat:"economy", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417772/isekai-gate/frontend/figure-cleaner.jpg", desc:"Not filled yet" },
+  { id:"hero-figure", name:"Hero", cat:"economy", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417775/isekai-gate/frontend/figure-hero.jpg", desc:"Not filled yet" },
+  { id:"field-shovel", name:"Field Shovel", cat:"economy", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417773/isekai-gate/frontend/figure-field-shovel.jpg", desc:"Not filled yet" },
+  { id:"bounty-hunter", name:"Bounty Hunter", cat:"economy", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417771/isekai-gate/frontend/figure-bounty-hunter.jpg", desc:"Not filled yet" },
+  { id:"champion-belt", name:"Champion Belt", cat:"economy", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417771/isekai-gate/frontend/figure-champion-belt.jpg", desc:"Not filled yet" },
+  { id:"vault-keeper", name:"Vault Keeper", cat:"economy", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417777/isekai-gate/frontend/figure-vault-keeper.jpg", desc:"Not filled yet" },
+  { id:"security-guard", name:"Security Guard", cat:"economy", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417776/isekai-gate/frontend/figure-security-guard.jpg", desc:"Not filled yet" },
+  { id:"defense-soldier", name:"Defense Soldier", cat:"economy", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417772/isekai-gate/frontend/figure-defense-soldier.jpg", desc:"Not filled yet" },
+  { id:"delivery", name:"Delivery", cat:"economy", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417773/isekai-gate/frontend/figure-delivery.jpg", desc:"Not filled yet" },
+  { id:"pickaxe", name:"Pickaxe", cat:"economy", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417776/isekai-gate/frontend/figure-pickaxe.jpg", desc:"Not filled yet" },
+  { id:"bandage", name:"Bandage", cat:"stat", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417771/isekai-gate/frontend/figure-bandage.jpg",
+    desc:"Out of combat, recover +1.1% of Max HP per second (base recovery is 2% per second)." },
+  { id:"cheerleader", name:"Cheerleader", cat:"stat", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417772/isekai-gate/frontend/figure-cheerleader.jpg",
+    desc:"While not in combat near the Gate, recover 2.75% of Max HP per second (base Gate recovery is 7% per second)." },
+  { id:"skateboard", name:"Skateboard", cat:"stat", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417777/isekai-gate/frontend/figure-skateboard.jpg", desc:"Not filled yet" },
+  { id:"chicken", name:"Chicken", cat:"stat", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417772/isekai-gate/frontend/figure-chicken.jpg", desc:"Not filled yet" },
+  { id:"hero-landing", name:"Hero Landing", cat:"stat", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417775/isekai-gate/frontend/figure-hero-landing.jpg", desc:"Not filled yet" },
+  { id:"scientist", name:"Scientist", cat:"stat", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417776/isekai-gate/frontend/figure-scientist.jpg",
+    desc:"CRIT Chance +3.5%." },
+  { id:"mathematician", name:"Mathematician", cat:"stat", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417775/isekai-gate/frontend/figure-mathematician.jpg",
+    desc:"CRIT Damage Amount +32.5% (base CRIT Damage is 150%)." },
+  { id:"ninja", name:"Ninja", cat:"stat", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417776/isekai-gate/frontend/figure-ninja.jpg",
+    desc:"Dodge Chance +3%." },
+  { id:"mr-ho", name:"Mr.HO", cat:"boss", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417775/isekai-gate/frontend/figure-mr-ho.jpg",
+    desc:"Raises the chance for a bonus level up to upgrade to 1–3 stars; higher stars give a bigger bonus. The chance is 5% at Lv.1 and rises to 25% at Lv.5." },
+  { id:"surfing-joe", name:"Surfing Joe", cat:"boss", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417777/isekai-gate/frontend/figure-surfing-joe.jpg",
+    desc:"Grants damage immunity for 0.2–1 second (Lv.1–5)." }
+];
+/* 8 tingkat: MC di atas T0, warna heat-1 (paling menyala) sampai
+   heat-8 (biru gelap padam). Hero yang sudah ada dipertahankan apa adanya,
+   Player masuk tier MC, tingkat baru mulai kosong untuk diisi editor. */
+var TIER_ROWS = [
+  { tier:"MC",   cls:"heat-1", ids:["player"] },
+  { tier:"T0",   cls:"heat-2", ids:["tanya","narae"] },
+  { tier:"T0.5", cls:"heat-3", ids:["sion","tippi"] },
+  { tier:"T1",   cls:"heat-4", ids:[] },
+  { tier:"T2",   cls:"heat-5", ids:[] },
+  { tier:"T3",   cls:"heat-6", ids:["arian","carrot","bardrey"] },
+  { tier:"T4",   cls:"heat-7", ids:[] },
+  { tier:"T5",   cls:"heat-8", ids:[] }
+];
+
+/* hero tambahan dari tombol [+] — tersimpan di browser lokal preview ini */
+var CUSTOM_KEY = "isekai-gate-custom-heroes-v1";
+function cleanText(s){ return String(s == null ? "" : s).replace(/[<>&"]/g, "").trim(); }
+function loadCustomHeroes(){
+  try {
+    var raw = localStorage.getItem(CUSTOM_KEY);
+    if (!raw) return [];
+    var list = JSON.parse(raw);
+    if (!Array.isArray(list)) return [];
+    return list.filter(function(h){ return h && cleanText(h.name); }).map(function(h){
+      return {
+        id: cleanText(h.id) || ("custom-" + cleanText(h.name).toLowerCase().replace(/[^a-z0-9]+/g, "-")),
+        name: cleanText(h.name),
+        rarity: cleanText(h.rarity) || "Epic",
+        tier: cleanText(h.tier),
+        role: cleanText(h.role),
+        type: cleanText(h.type),
+        guideTags: Array.isArray(h.guideTags) ? h.guideTags.filter(function(t){ return t && cleanText(t.label); }).map(function(t){
+          return { label: cleanText(t.label), cls: cleanText(t.cls).replace(/[^a-z-]/g, "") };
+        }) : [],
+        custom: true
+      };
+    });
+  } catch (e) { return []; }
+}
+function saveCustomHeroes(){
+  try {
+    localStorage.setItem(CUSTOM_KEY, JSON.stringify(HEROES.filter(function(h){ return h.custom; })));
+  } catch (e) { /* penyimpanan lokal tidak tersedia; hero tetap tampil selama sesi ini */ }
+}
+HEROES = HEROES.concat(loadCustomHeroes());
+
+
+var ITEMS = [
+  { id:"fangtian-halberd", name:"Fangtian Halberd", rarity:"Legendary", star:true,
+    level:"+15 Max Level", price:"1900",
+    icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417768/isekai-gate/frontend/fangtian-halberd-icon.jpg", screenshot:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797390430/isekai-gate/items/fangtian-halberd/screenshot.jpg",
+    stats:[
+      { key:"Basic Atk Dmg", value:"39%", cls:"stat-ba" },
+      { key:"Dash Dmg", value:"195%", cls:"stat-dash" },
+      { key:"Dash Haste", value:"57,6%", cls:"stat-dash" }
+    ],
+    passive:"After Dash, Move Speed +30% for 3s and deal area damage in a wider area around you equal to 160% of Basic Attack Damage Amount",
+    combineStats:[
+      { key:"Basic Atk Dmg", parts:["20%","19%"] },
+      { key:"Dash Dmg", parts:["100%","95%"] },
+      { key:"Dash Haste", parts:["30%","27,6%"] }
+    ],
+    /* pohon bersarang: tiap node boleh punya anak berapa pun, maksimal 4 */
+    build:{ name:"Fangtian Halberd", level:"+14", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417767/isekai-gate/frontend/fangtian-build-14.jpg", children:[
+      { name:"Not filled yet", level:"+12", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417768/isekai-gate/frontend/fangtian-build-mid1.jpg", children:[
+        { name:"Not filled yet", level:"+15", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417767/isekai-gate/frontend/fangtian-build-base1.jpg" },
+        { name:"Not filled yet", level:"+12", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417767/isekai-gate/frontend/fangtian-build-base2.jpg" }
+      ] },
+      { name:"Not filled yet", level:"+12", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417768/isekai-gate/frontend/fangtian-build-mid2.jpg", children:[
+        { name:"Not filled yet", level:"+15", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417767/isekai-gate/frontend/fangtian-build-base3.jpg" },
+        { name:"Not filled yet", level:"+15", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417768/isekai-gate/frontend/fangtian-build-base4.jpg" }
+      ] }
+    ] } },
+  { id:"war-gods-blade", name:"War God's Blade", rarity:"Legendary", star:true,
+    level:"+14", price:"1900", progress:"29/81",
+    icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417804/isekai-gate/frontend/war-gods-blade-icon.jpg", screenshot:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797390730/isekai-gate/items/war-gods-blade/screenshot.jpg",
+    stats:[
+      { key:"Basic Atk Dmg", value:"37,6%", bonus:"0,8%", cls:"stat-ba" },
+      { key:"Atk Speed", value:"55,2%", bonus:"1,2%" },
+      { key:"Dash Dmg", value:"94%", bonus:"2%", cls:"stat-dash" },
+      { key:"Ult Dmg", value:"131,6%", bonus:"2,8%", cls:"stat-ult" },
+      { key:"CRIT Rate", value:"20%" }
+    ],
+    passive:"For each Basic Attack: Move Speed +4%, CRIT Damage Amount +3% (Up to 25 times)",
+    combineStats:[
+      { key:"Basic Atk Dmg", parts:["19,2%","18,4%","0,8%"] },
+      { key:"Atk Speed", parts:["28,8%","26,4%","1,2%"] },
+      { key:"Dash Dmg", parts:["48%","46%","2%"] },
+      { key:"Ult Dmg", parts:["67,2%","64,4%","2,8%"] }
+    ],
+    /* 3 cabang, cabang tengah bercabang lagi jadi 3 bahan */
+    build:{ name:"War God's Blade", level:"+11", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417802/isekai-gate/frontend/war-gods-blade-build-11.jpg", children:[
+      { name:"Not filled yet", level:"+13", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417803/isekai-gate/frontend/war-gods-blade-build-left.jpg" },
+      { name:"Not filled yet", level:"+15", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417803/isekai-gate/frontend/war-gods-blade-build-center.jpg", children:[
+        { name:"Not filled yet", level:"+15", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417802/isekai-gate/frontend/war-gods-blade-build-base1.jpg" },
+        { name:"Not filled yet", level:"+15", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417802/isekai-gate/frontend/war-gods-blade-build-base2.jpg" },
+        { name:"Not filled yet", level:"+15", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417802/isekai-gate/frontend/war-gods-blade-build-base3.jpg" }
+      ] },
+      { name:"Not filled yet", level:"+13", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417803/isekai-gate/frontend/war-gods-blade-build-right.jpg" }
+    ] } }
+];
+
+
+/* Daftar item dari screenshot Items: ikon terlihat utuh per rarity,
+   nama/stat/passive masih polosan untuk diisi editor. Fangtian Halberd
+   dan War God's Blade memakai data yang sudah ada di posisi ikonnya,
+   tidak diduplikat. Piggy Bank (Epic) dari screenshot detailnya. */
+function blankItem(id, rarity){
+  return { id:id, name:"Not filled yet", rarity:rarity,
+    icon:IMAGE_URLS["item-"+id+".jpg"] || "", stats:[], passive:"" };
+}
+function blankItemRange(prefix, from, to, rarity){
+  var list = [];
+  for (var i=from;i<=to;i++) list.push(blankItem(prefix+"-"+(i<10?"0":"")+i, rarity));
+  return list;
+}
+var NAMED_ITEMS = {};
+ITEMS.forEach(function(it){ NAMED_ITEMS[it.id] = it; });
+ITEMS = [].concat(
+  blankItemRange("legendary", 1, 31, "Legendary"),
+  [NAMED_ITEMS["war-gods-blade"]],
+  blankItemRange("legendary", 32, 35, "Legendary"),
+  [NAMED_ITEMS["fangtian-halberd"]],
+  blankItemRange("legendary", 36, 40, "Legendary"),
+  [{ id:"piggy-bank", name:"Piggy Bank", rarity:"Epic", price:"500",
+     icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417792/isekai-gate/frontend/item-piggy-bank.jpg", stats:[],
+     passive:"After buying the Piggy Bank, gain 800 Silver after 80 kills" }],
+  blankItemRange("epic", 1, 6, "Epic"),
+  blankItemRange("rare", 1, 12, "Rare"),
+  blankItemRange("normal", 1, 6, "Normal")
+);
+
+/* Sanitise image sources from local edits. Images live on Cloudinary and
+   only their URLs are stored in this repo — never binary files and never
+   embedded base64 payloads. A runtime data:/blob: value can only come from
+   an editor upload in this browser (already converted to WebP, except
+   splash art) while the backend upload endpoint is not connected yet.
+   Old preview paths like "assets/item-....jpg" migrate via IMAGE_URLS. */
+function cleanIconSrc(v){
+  v = String(v == null ? "" : v).trim();
+  if (/^https:\/\//.test(v)) return v;
+  if (v.indexOf("data:") === 0 || v.indexOf("blob:") === 0) return v;
+  var m = v.match(/^assets\/([A-Za-z0-9._-]+)$/);
+  if (m && IMAGE_URLS[m[1]]) return IMAGE_URLS[m[1]];
+  return "";
+}
+function cleanTree(node, depth){
+  if (!node || typeof node !== "object" || depth > 6) return null;
+  var kids = Array.isArray(node.children) ? node.children.slice(0, 4) : [];
+  return {
+    name: cleanText(node.name) || "Not filled yet",
+    level: cleanText(node.level),
+    icon: cleanIconSrc(node.icon),
+    children: kids.map(function(k){ return cleanTree(k, depth + 1); }).filter(function(k){ return k; })
+  };
+}
+function cleanStats(list){
+  if (!Array.isArray(list)) return [];
+  return list.filter(function(st){ return st && cleanText(st.key); }).map(function(st){
+    return { key: cleanText(st.key), value: cleanText(st.value), bonus: cleanText(st.bonus), cls: clsForStat(st.key) };
+  });
+}
+function cleanCombine(list){
+  if (!Array.isArray(list)) return [];
+  return list.filter(function(c){ return c && cleanText(c.key) && Array.isArray(c.parts); }).map(function(c){
+    return { key: cleanText(c.key), parts: c.parts.map(cleanText).filter(function(x){ return x; }) };
+  }).filter(function(c){ return c.parts.length; });
+}
+function clsForStat(key){
+  key = String(key || "").toLowerCase();
+  if (key.indexOf("basic") !== -1) return "stat-ba";
+  if (key.indexOf("dash") !== -1) return "stat-dash";
+  if (key.indexOf("ult") !== -1) return "stat-ult";
+  return "";
+}
+
+/* item tambahan dari tombol [+] di Items — tersimpan di browser lokal preview ini */
+var CUSTOM_ITEM_KEY = "isekai-gate-custom-items-v1";
+function loadCustomItems(){
+  try {
+    var raw = localStorage.getItem(CUSTOM_ITEM_KEY);
+    if (!raw) return [];
+    var list = JSON.parse(raw);
+    if (!Array.isArray(list)) return [];
+    return list.filter(function(it){ return it && cleanText(it.name); }).map(function(it){
+      return {
+        id: cleanText(it.id) || ("custom-item-" + cleanText(it.name).toLowerCase().replace(/[^a-z0-9]+/g, "-")),
+        name: cleanText(it.name),
+        rarity: cleanText(it.rarity) || "Normal",
+        level: cleanText(it.level),
+        price: cleanText(it.price),
+        star: !!it.star,
+        progress: cleanText(it.progress),
+        icon: cleanIconSrc(it.icon),
+        screenshot: cleanIconSrc(it.screenshot),
+        stats: cleanStats(it.stats),
+        passive: String(it.passive == null ? "" : it.passive).trim().slice(0, 1200),
+        combineStats: cleanCombine(it.combineStats),
+        build: cleanTree(it.build, 0),
+        custom: true
+      };
+    });
+  } catch (e) { return []; }
+}
+function saveCustomItems(){
+  try {
+    localStorage.setItem(CUSTOM_ITEM_KEY, JSON.stringify(ITEMS.filter(function(it){ return it.custom; })));
+  } catch (e) { /* penyimpanan lokal tidak tersedia; item tetap tampil selama sesi ini */ }
+}
+ITEMS = ITEMS.concat(loadCustomItems());
+
+/* afiliasi hero per item dari tombol [+] bagian 4 — tersimpan lokal per item di preview ini */
+var AFFIL_KEY = "isekai-gate-item-heroes-v1";
+function loadItemHeroes(){
+  try {
+    var raw = localStorage.getItem(AFFIL_KEY);
+    if (!raw) return {};
+    var map = JSON.parse(raw);
+    if (!map || typeof map !== "object" || Array.isArray(map)) return {};
+    var clean = {};
+    Object.keys(map).forEach(function(itemId){
+      if (Array.isArray(map[itemId])) {
+        clean[cleanText(itemId)] = map[itemId].map(cleanText).filter(function(id, i, arr){
+          return id && arr.indexOf(id) === i;
+        });
+      }
+    });
+    return clean;
+  } catch (e) { return {}; }
+}
+var ITEM_HEROES = loadItemHeroes();
+function saveItemHeroes(){
+  try {
+    localStorage.setItem(AFFIL_KEY, JSON.stringify(ITEM_HEROES));
+  } catch (e) { /* penyimpanan lokal tidak tersedia; pilihan tetap tampil selama sesi ini */ }
+}
+function affiliatedHeroes(itemId){
+  return (ITEM_HEROES[itemId] || []).map(heroById).filter(function(h){ return h; });
+}
+
+
+/* hasil edit inline per item — tersimpan lokal per item di preview ini;
+   versi Vercel nanti ikonnya upload Cloudinary dan datanya ke Sheet */
+var ITEM_EDIT_KEY = "isekai-gate-item-edits-v1";
+function loadItemEdits(){
+  try {
+    var raw = localStorage.getItem(ITEM_EDIT_KEY);
+    if (!raw) return {};
+    var map = JSON.parse(raw);
+    return (map && typeof map === "object" && !Array.isArray(map)) ? map : {};
+  } catch (e) { return {}; }
+}
+var ITEM_EDITS = loadItemEdits();
+ITEMS.forEach(function(it){
+  var ed = ITEM_EDITS[it.id];
+  if (!ed || typeof ed !== "object") return;
+  if (cleanText(ed.name)) it.name = cleanText(ed.name);
+  if (["Legendary","Epic","Rare","Normal"].indexOf(ed.rarity) !== -1) it.rarity = ed.rarity;
+  it.level = cleanText(ed.level);
+  it.price = cleanText(ed.price);
+  if (cleanIconSrc(ed.icon)) it.icon = cleanIconSrc(ed.icon);
+  it.stats = cleanStats(ed.stats);
+  it.passive = String(ed.passive == null ? "" : ed.passive).trim().slice(0, 1200);
+  if (Array.isArray(ed.combineStats)) it.combineStats = cleanCombine(ed.combineStats);
+  it.build = cleanTree(ed.build, 0);
+});
+function saveItemEdit(it){
+  ITEM_EDITS[it.id] = {
+    name: it.name, rarity: it.rarity, level: it.level, price: it.price, icon: cleanIconSrc(it.icon),
+    stats: it.stats, passive: it.passive,
+    combineStats: it.combineStats || [], build: it.build || null
+  };
+  try {
+    localStorage.setItem(ITEM_EDIT_KEY, JSON.stringify(ITEM_EDITS));
+    return true;
+  } catch (e) { return false; }
+}
+
+/* hasil edit tombol Edit di halaman hero & guide — tersimpan lokal di preview ini */
+var HERO_EDIT_KEY = "isekai-gate-hero-edits-v1";
+var GUIDE_EDIT_KEY = "isekai-gate-guide-edits-v1";
+function loadEditMap(key){
+  try {
+    var raw = localStorage.getItem(key);
+    if (!raw) return {};
+    var map = JSON.parse(raw);
+    return (map && typeof map === "object" && !Array.isArray(map)) ? map : {};
+  } catch (e) { return {}; }
+}
+var HERO_EDITS = loadEditMap(HERO_EDIT_KEY);
+var GUIDE_EDITS = loadEditMap(GUIDE_EDIT_KEY);
+function applyHeroEdit(h, ed){
+  if (cleanText(ed.name)) h.name = cleanText(ed.name);
+  if (["Legendary","Epic","Rare","Player (MC)"].indexOf(ed.rarity) !== -1) {
+    h.rarity = ed.rarity;
+    if (Array.isArray(h.guideTags)) h.guideTags = h.guideTags.map(function(t){
+      return ["legendary","epic","rare","player"].indexOf(t.cls) !== -1
+        ? { label: ed.rarity, cls: rarityClass(ed.rarity) } : t;
+    });
+  }
+  if (typeof ed.role === "string") h.role = cleanText(ed.role);
+}
+HEROES.forEach(function(h){
+  var ed = HERO_EDITS[h.id];
+  if (ed && typeof ed === "object") applyHeroEdit(h, ed);
+});
+function saveEditMap(key, map){
+  try { localStorage.setItem(key, JSON.stringify(map)); return true; }
+  catch (e) { return false; }
+}
+
+/* ---------- konten guide terstruktur: tiap bagian/paragraf/bullet/tabel
+   bisa diedit editor di lembar halaman. **teks** = tebal,
+   [[epic:Epic]] = swatch warna + label. ---------- */
+function gSec(title, blocks){ return { title:title, blocks:blocks }; }
+function gP(text){ return { t:"p", text:text }; }
+function gH(text){ return { t:"h3", text:text }; }
+function gUl(items){ return { t:"ul", items:items }; }
+function gTable(head, rows){ return { t:"table", head:head, rows:rows }; }
+function gLinks(items){ return { t:"links", items:items.map(function(x){ return { label:x[0], page:x[1] }; }) }; }
+function gCallout(text){ return { t:"callout", text:text }; }
+
+var GUIDES = {
+  introduction: {
+    title:"Introduction to the Game",
+    desc:"Everything a new player needs to know about ISEKAI GATE: game modes, Gate Defense, heroes and their stats, currency, character progression, and how combat works.",
+    updated:"December 16, 2026",
+    sections:[
+      gSec("Overview", [
+        gP("**ISEKAI GATE** is built around **Gate Defense**, the standard game mode: a team of heroes holds the Gate against waves of monsters. This introduction focuses on Gate Defense, since it is where heroes, items, badges, runes, and figures all come together."),
+        gTable(["Mode","What it is"], [
+          ["Gate Defense","The standard mode. Three players defend the Gate through alternating farming and defense waves."],
+          ["Pinata Party","A side mode with limited weekly entries."],
+          ["Boss Rush","A side mode with limited weekly entries. Its reward Figure changes every time the mode resets."],
+          ["Rift Raid","An endgame rank challenge with no rewards — played for rank."]
+        ])
+      ]),
+      gSec("Gate Defense", [
+        gH("Team Setup"),
+        gUl([
+          "Gate Defense is played by **3 players**. You can form your own party or use matchmaking and let the system build the party.",
+          "Each player brings **1 hero**. Duplicate heroes are allowed — the team composition is completely free.",
+          "If nobody joins matchmaking within **20 seconds**, you are paired with **2 bots**.",
+          "Players can still join a match in progress during **wave 1 and wave 2**."
+        ]),
+        gH("Difficulty"),
+        gTable(["Difficulty","Notes"], [
+          ["Normal","The entry difficulty."],
+          ["Hard","A step up from Normal."],
+          ["Impossible","A secret tunnel appears in defense wave 4."],
+          ["Nightmare","The highest difficulty. A secret tunnel appears in defense wave 4."]
+        ]),
+        gH("The Secret Tunnel and Secret Boss"),
+        gP("On **Impossible** and **Nightmare**, a **secret tunnel** appears during **defense wave 4**. One player can enter it to fight the **secret boss** while the other two keep defending the Gate. Once the defense-wave boss is defeated, the two defenders can also come and help with the secret boss."),
+        gP("Defeating the secret boss rewards an item — for example **The Z Claw** (All Damage Amount Dealt +20%) — along with Silver, extra EXP, and bonus Gold for the match."),
+        gTable(["Nightmare, 6 stamina, all clear","Gold","Hero Mastery"], [
+          ["Without defeating the secret boss","750","1,550"],
+          ["With the secret boss defeated","900","2,550"]
+        ])
+      ]),
+      gSec("Heroes", [
+        gP("Every hero has a **rarity**, a **type**, and three skills: **Basic Attack**, **Dash**, and **Ultimate**. Colors are used consistently across the game and this wiki."),
+        gH("Rarity"),
+        gTable(["Rarity","Color"], [
+          ["[[epic:Epic]]","Orange"],
+          ["[[rare:Rare]]","Blue"],
+          ["[[legendary:Legendary]]","Pale glowing purple"],
+          ["[[player:Player (MC)]]","Brown"]
+        ]),
+        gH("Type"),
+        gTable(["Type","Color"], [
+          ["[[burst:Burst]]","Magenta pink"],
+          ["[[dps:DPS]]","Red-orange"],
+          ["[[cover:Cover]]","Gold"],
+          ["[[sustain:Sustain]]","Teal"]
+        ]),
+        gH("Skills"),
+        gTable(["Skill","Color"], [
+          ["[[ba:Basic Attack]]","Red"],
+          ["[[dash:Dash]]","Green"],
+          ["[[ult:Ultimate]]","Blue"]
+        ]),
+        gLinks([["Browse Heroes →","heroes"],["Tier List →","tierlist"]])
+      ]),
+      gSec("Hero Stats", [
+        gP("These are the base stats every hero is built from. Leveling up raises Base HP and Base ATK; badges, runes, items, and figures add on top of them."),
+        gTable(["Stat","Notes"], [
+          ["Base Attack","The hero's base attack power. Skill damage is based on it."],
+          ["Base HP","The hero's base health."],
+          ["Base Speed","Shown as a label only: Slow, Normal, Fast, or Very Fast."],
+          ["Crit Chance","Base 2.25%."],
+          ["Crit Damage","Base 150%."],
+          ["Haste","Base 100%. Higher Haste reduces skill cooldowns."],
+          ["Evasion","Chance to evade enemy attacks."],
+          ["Base Healing","Out of combat, recover 2% of Max HP per second."],
+          ["Healing at Gate","While not in combat near the Gate, recover 7% of Max HP per second."]
+        ])
+      ]),
+      gSec("Currency", [
+        gTable(["Currency","Used for","Where it comes from"], [
+          ["Gold","Upgrading heroes and items.","The Pass, ISEKAI Summon, and quests."],
+          ["Gems","Spending in the Shop.","Summon rewards, or bought with cash."],
+          ["Seal","Costumes.","The Pass."],
+          ["Figure Ticket","Figure Draw (Figure gacha).","The Shop and the Pass."],
+          ["Silver","Buying items during a match.","Earned in-match by killing monsters and defending the Gate."],
+          ["EXP Book","Leveling up heroes, together with Gold.","Sometimes sold in the Shop for Gold; also from gacha, as a fallback when you pull a hero you already own, and from events."]
+        ]),
+        gH("Stamina"),
+        gP("Stamina is spent to claim the **Gold and summon scroll rewards** after finishing a match. You can keep playing without stamina, but then you receive no Gold and no scrolls. Rewards scale with the stamina spent:"),
+        gTable(["Stamina spent","Reward"], [
+          ["6 stamina","100% of the reward"],
+          ["4 stamina","66% of the reward"],
+          ["2 stamina","33% of the reward"]
+        ]),
+        gUl([
+          "Stamina refills by **2 every 90 minutes**.",
+          "The free-to-play stamina pool caps at **30**.",
+          "The **ARAM Pass** (battle pass) raises the stamina pool cap, speeds up regeneration, and removes ads. There are 5 optional ad placements; Pass owners can claim those rewards without watching the ads."
+        ]),
+        gH("Hero Mastery"),
+        gP("**Hero Mastery** is a per-hero reward track: the more you play a hero, the more mastery they earn and the more rewards unlock along the track. Your account profile also shows your **3 heroes with the highest mastery**, so other players can see which heroes you main.")
+      ]),
+      gSec("Character Progression", [
+        gP("There are five ways to raise a hero: **Level Up**, **Runes**, **Badges**, **Item Enhance**, and **Figures**."),
+        gH("1. Level Up"),
+        gP("Leveling up a hero with EXP Books and Gold raises their **Base HP** and **Base ATK**. It also unlocks rune slots (see below)."),
+        gH("2. Runes"),
+        gP("Rune slots unlock at hero level **10, 20, 40, 50, 70, 80, and 100** — **7 slots** in total. The **color of each tile** affects the bonus stats produced by the rune placed on it. You can reroll tile colors, and lock tiles so their color stays while the rest reroll:"),
+        gTable(["Tile color reroll","Cost"], [
+          ["Normal roll (no locks)","500 Gold"],
+          ["Lock 1 tile","1,500 Gold"],
+          ["Lock 2 tiles","4,500 Gold"],
+          ["Lock 3 tiles (maximum)","13,500 Gold"]
+        ]),
+        gH("3. Badges"),
+        gP("Badges can be **bought with Gold** or obtained from the **gacha**. If the gacha gives you a duplicate badge, it falls back into **Gold equal to that badge's price**."),
+        gH("4. Item Enhance"),
+        gP("Items start at **+0** and can be enhanced up to **+15**; every plus raises the item's stats. The enhancement material comes from playing **Gate Defense**."),
+        gH("5. Figures"),
+        gP("Figures come in four kinds:"),
+        gTable(["Figure kind","What it does"], [
+          ["Special (Limited)","Unique effects, obtained from the Figure gacha — the three Goddesses and the five Aram Rangers."],
+          ["Economy","Figures that help your in-match economy, from Golden Spoon to Pickaxe."],
+          ["Stat Up","Figures that raise hero stats, such as Scientist (CRIT Chance) and Ninja (Dodge Chance)."],
+          ["Boss Rush Reward","Reward Figures from Boss Rush, such as Mr.HO and Surfing Joe. They rotate when the mode resets, and older ones enter the Figure gacha pool."]
+        ]),
+        gLinks([["Runes →","runes"],["Badges →","badges"],["Items →","items"],["Figures →","figures"]])
+      ]),
+      gSec("Combat", [
+        gP("Combat is **fully manual**: you move with a **joystick**, and Basic Attack, Dash, and Ultimate are all triggered by hand. There is no auto-play."),
+        gH("Wave Structure"),
+        gP("One Gate Defense match runs **6 rounds** of a farming wave followed by a defense wave — **12 waves** in total."),
+        gTable(["Wave","What happens"], [
+          ["Farming wave","Farm monsters and Silver. If you die, you auto-respawn — unlimited times."],
+          ["Defense wave","Defend the Gate. If you die, you stay dead for the rest of the wave; if your teammates clear it, you revive and return for the next farming wave."]
+        ]),
+        gH("The Gate"),
+        gP("The Gate has its own **HP**. If the Gate's HP reaches **0, the game is over** — protecting it during defense waves matters more than chasing kills."),
+        gH("Bonus Level Up"),
+        gP("Leveling up during a match lets you pick a **bonus level up** choice:"),
+        gUl(["Basic Attack Damage Up","Dash Damage Up","Ultimate Damage Up","HP Up"]),
+        gP("Some Figures change these choices — Goddess of Blessings grants a bonus level up at the start of the game, Goddess of War adds a random item option, and Goddess of Greed adds a Silver option."),
+        gCallout("**Silver and the in-match Shop:** Silver earned from killing monsters and defending the Gate is spent during the match to buy items, so farming well in the early waves sets up your build for the later defense waves.")
+      ])
+    ]
+  },
+  "mode:gate-defense": {
+    title:"Gate Defense",
+    desc:"The standard mode of ISEKAI GATE: 3 players defend the Gate through alternating farming and defense waves.",
+    sections:[
+      gSec("About Gate Defense", [
+        gP("**Gate Defense** is played by **3 players**, in a party you form yourself or through matchmaking. Each player brings **1 hero**, and duplicate heroes are allowed."),
+        gUl([
+          "One match runs **6 rounds** of a farming wave followed by a defense wave — **12 waves** in total.",
+          "Farming wave: if you die, you auto-respawn, unlimited times.",
+          "Defense wave: if you die, you stay dead for the rest of the wave; clear it with your teammates and you revive for the next farming wave.",
+          "The Gate has its own **HP** — if it reaches **0, the game is over**."
+        ])
+      ]),
+      gSec("Difficulty", [
+        gTable(["Difficulty","Notes"], [
+          ["Normal","The entry difficulty."],
+          ["Hard","A step up from Normal."],
+          ["Impossible","A secret tunnel appears in defense wave 4."],
+          ["Nightmare","The highest difficulty. A secret tunnel appears in defense wave 4."]
+        ]),
+        gP("On **Impossible** and **Nightmare**, one player can enter the **secret tunnel** in defense wave 4 to fight the **secret boss** while the other two defend the Gate.")
+      ])
+    ]
+  },
+  "mode:pinata-party": {
+    title:"Pinata Party", desc:"Not filled yet",
+    sections:[ gSec("About Pinata Party", [ gP("Not filled yet") ]) ]
+  },
+  "mode:boss-rush": {
+    title:"Boss Rush", desc:"Not filled yet",
+    sections:[ gSec("About Boss Rush", [
+      gP("Not filled yet"),
+      gP("The Boss Rush reward Figure changes every time the mode resets; older Boss Rush Figures then enter the Figure gacha pool.")
+    ]) ]
+  },
+  "mode:rift-raid": {
+    title:"Rift Raid", desc:"Not filled yet",
+    sections:[ gSec("About Rift Raid", [
+      gP("An endgame rank challenge with no rewards — played for rank.")
+    ]) ]
+  }
+};
+/* edit judul/deskripsi versi lama tetap dipakai */
+Object.keys(GUIDE_EDITS).forEach(function(key){
+  var ed = GUIDE_EDITS[key];
+  if (GUIDES[key] && ed && typeof ed === "object") {
+    if (cleanText(ed.title)) GUIDES[key].title = cleanText(ed.title);
+    if (typeof ed.desc === "string" && cleanText(ed.desc)) GUIDES[key].desc = cleanText(ed.desc);
+  }
+});
