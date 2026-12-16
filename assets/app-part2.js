@@ -1534,4 +1534,5 @@ pickHeroBack.addEventListener("click", function(e){ if (e.target === pickHeroBac
 
 restoreEditorPreview();
 render();
+loadStoreFromBackend();
 checkBackendSession();

@@ -188,39 +188,90 @@ function loadStore(){
 }
 function validList(list){ return Array.isArray(list) && list.every(function(x){ return x && typeof x === "object" && x.id && x.name; }); }
 var WIKI_STORE = loadStore();
-if (WIKI_STORE) {
-  if (validList(WIKI_STORE.heroes)) HEROES = WIKI_STORE.heroes.map(normalizeHero);
-  if (validList(WIKI_STORE.items)) ITEMS = WIKI_STORE.items;
-  if (validList(WIKI_STORE.figures)) FIGURES = WIKI_STORE.figures.map(normalizeFigure);
-  if (validList(WIKI_STORE.badges)) BADGES = WIKI_STORE.badges.map(normalizeBadge);
-  if (validList(WIKI_STORE.runes)) RUNES = WIKI_STORE.runes.map(normalizeRune);
-  if (Array.isArray(WIKI_STORE.tierRows)) {
-    var loadedTiers = WIKI_STORE.tierRows.filter(function(r){
+function applyWikiStore(store){
+  if (!store || typeof store !== "object") return false;
+  if (validList(store.heroes)) HEROES = store.heroes.map(normalizeHero);
+  if (validList(store.items)) ITEMS = store.items;
+  if (validList(store.figures)) FIGURES = store.figures.map(normalizeFigure);
+  if (validList(store.badges)) BADGES = store.badges.map(normalizeBadge);
+  if (validList(store.runes)) RUNES = store.runes.map(normalizeRune);
+  if (Array.isArray(store.tierRows)) {
+    var loadedTiers = store.tierRows.filter(function(r){
       return r && typeof r === "object" && typeof r.tier === "string";
     }).map(normalizeTierRow);
-    TIER_ROWS = Number(WIKI_STORE.tierVersion) >= 2 ? loadedTiers : migrateTierRows(loadedTiers);
+    TIER_ROWS = Number(store.tierVersion) >= 2 ? loadedTiers : migrateTierRows(loadedTiers);
   }
-  if (WIKI_STORE.guides && typeof WIKI_STORE.guides === "object") {
+  if (store.guides && typeof store.guides === "object") {
     Object.keys(GUIDES).forEach(function(key){
-      var g = WIKI_STORE.guides[key];
+      var g = store.guides[key];
       if (g && typeof g === "object" && Array.isArray(g.sections)) GUIDES[key] = g;
     });
   }
+  if (store.itemHeroes && typeof store.itemHeroes === "object" && !Array.isArray(store.itemHeroes)) {
+    ITEM_HEROES = store.itemHeroes;
+  }
+  syncTierHeroLabels();
+  return true;
 }
+if (WIKI_STORE) applyWikiStore(WIKI_STORE);
 syncTierHeroLabels();
+function wikiStoreSnapshot(){
+  return {
+    heroes:HEROES, items:ITEMS, figures:FIGURES, badges:BADGES, runes:RUNES,
+    tierRows:TIER_ROWS, tierVersion:2, guides:GUIDES, itemHeroes:ITEM_HEROES
+  };
+}
+var backendSaveTimer = null;
+var backendSaveInFlight = false;
+var backendSaveQueued = false;
+function saveStoreToBackend(){
+  if (!window.fetch || location.protocol === "file:" || !document.body.classList.contains("logged-in")) return;
+  if (backendSaveInFlight) { backendSaveQueued = true; return; }
+  backendSaveInFlight = true;
+  fetch("/api/content", {
+    method:"PUT", credentials:"same-origin",
+    headers:{ "Content-Type":"application/json" },
+    body:JSON.stringify({ type:"guide", slug:"wiki-store", data:wikiStoreSnapshot() })
+  }).then(function(r){
+    if (!r.ok) throw new Error("backend save failed");
+  }).catch(function(){
+    if (typeof showToast === "function") showToast("Saved locally, but the backend save failed. Check your login and connection, then save again.");
+  }).then(function(){
+    backendSaveInFlight = false;
+    if (backendSaveQueued) { backendSaveQueued = false; saveStoreToBackend(); }
+  });
+}
+function scheduleBackendSave(){
+  if (backendSaveTimer) clearTimeout(backendSaveTimer);
+  backendSaveTimer = setTimeout(saveStoreToBackend, 350);
+}
+function loadStoreFromBackend(){
+  if (!window.fetch || location.protocol === "file:") return;
+  fetch("/api/content?type=guide", { credentials:"same-origin" })
+    .then(function(r){ if (!r.ok) throw new Error("no backend content"); return r.json(); })
+    .then(function(d){
+      var rows = (d && d.content) || [];
+      var row = null;
+      for (var i = 0; i < rows.length; i++) if (rows[i].slug === "wiki-store") row = rows[i];
+      if (row && applyWikiStore(row.data)) {
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(row.data)); } catch (e) {}
+        if (typeof render === "function") render();
+      }
+    })
+    .catch(function(){ /* fallback: local store / bundled data already applied */ });
+}
 function persistStore(){
-  try {
-    localStorage.setItem(STORE_KEY, JSON.stringify({
-      heroes:HEROES, items:ITEMS, figures:FIGURES, badges:BADGES, runes:RUNES,
-      tierRows:TIER_ROWS, tierVersion:2, guides:GUIDES
-    }));
-    return true;
-  } catch (e) { return false; }
+  var snapshot = wikiStoreSnapshot();
+  var ok = true;
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(snapshot)); }
+  catch (e) { ok = false; }
+  scheduleBackendSave();
+  return ok;
 }
 function savedToast(name, saved){
   showToast(saved
-    ? name + " saved in this preview's local browser."
-    : name + " is shown for this session, but local storage is full so it could not be saved permanently in this preview.");
+    ? name + " saved."
+    : name + " is shown for this session, but local storage is full; backend save was still attempted.");
 }
 
 var view = document.getElementById("view");
@@ -1253,16 +1304,22 @@ function canvasToUpload(canvas, kind, originalBytes, cb){
   var quality = isSplash ? 0.95 : (kind === "gallery" ? 0.8 : 0.9);
   function done(blob){
     if (!blob) { showToast("That image could not be converted; try another file."); return; }
-    var ext = blob.type === "image/webp" ? "webp" : (blob.type === "image/png" ? "png" : "jpg");
-    var file = null;
-    try { file = new File([blob], "wiki-" + kind + "." + ext, { type: blob.type }); } catch (e) {}
-    if (file) {
-      window.__wikiPendingUploads = window.__wikiPendingUploads || {};
-      window.__wikiPendingUploads[kind + ":" + Date.now()] = file;
-    }
+    if (blob.size > MAX_UPLOAD_BYTES) { showToast("That converted image is over 10 MB; shrink it first."); return; }
     var reader = new FileReader();
     reader.onload = function(){
-      cb(reader.result, blob.size, blob.type === "image/webp");
+      var dataUrl = String(reader.result || "");
+      var base64 = dataUrl.split(",")[1] || "";
+      fetch("/api/upload", {
+        method:"POST", credentials:"same-origin",
+        headers:{ "Content-Type":"application/json" },
+        body:JSON.stringify({ kind:kind, contentType:blob.type, dataBase64:base64 })
+      }).then(function(r){
+        return r.json().then(function(d){ if (!r.ok) throw new Error(d.error || "Upload failed"); return d; });
+      }).then(function(d){
+        cb(d.secure_url, blob.size, blob.type === "image/webp");
+      }).catch(function(e){
+        showToast("Image upload failed: " + e.message + " Log in as editor and try again.");
+      });
     };
     reader.onerror = function(){ showToast("That image could not be read; try another file."); };
     reader.readAsDataURL(blob);

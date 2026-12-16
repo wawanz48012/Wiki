@@ -546,6 +546,7 @@ function saveItemHeroes(){
   try {
     localStorage.setItem(AFFIL_KEY, JSON.stringify(ITEM_HEROES));
   } catch (e) { /* penyimpanan lokal tidak tersedia; pilihan tetap tampil selama sesi ini */ }
+  if (typeof persistStore === "function") persistStore();
 }
 function affiliatedHeroes(itemId){
   return (ITEM_HEROES[itemId] || []).map(heroById).filter(function(h){ return h; });
