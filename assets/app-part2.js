@@ -349,7 +349,8 @@ function guideBlockEdit(secIdx, block, blockIdx){
     var pageOptions = [["introduction","Introduction"],["heroes","Heroes"],["items","Items"],["runes","Runes"],
       ["badges","Badges"],["figures","Figures"],["tierlist","Tier List"],
       ["mode:gate-defense","Gate Defense"],["mode:pinata-party","Pinata Party"],
-      ["mode:boss-rush","Boss Rush"],["mode:rift-raid","Rift Raid"]];
+      ["mode:boss-rush","Boss Rush"],["mode:rift-raid","Rift Raid"],
+      ["about:patch-notes","Patch Notes"],["about:updates","Updates"],["about:events","Events"],["about:this-wiki","About This Wiki"]];
     body = '<div class="dyn-rows">' + (block.items || []).map(function(l, i){
       return '<div class="dyn-row">' + fField("Button label", fText(base + ".items." + i + ".label", l.label, "e.g. Browse Heroes →"))
         + fField("Opens page", fSelect(base + ".items." + i + ".page", l.page, pageOptions))
@@ -646,12 +647,13 @@ function render(){
   else if (state.page === "badges") html = pageBadges();
   else if (state.page === "figures") html = pageFigures();
   else if (state.page.indexOf("mode:") === 0) html = pageMode(state.page.slice(5));
+  else if (state.page.indexOf("about:") === 0) html = pageAbout(state.page.slice(6));
   else html = pageIntroduction();
   view.innerHTML = html;
 
   document.querySelectorAll(".nav-item").forEach(function(el){
     var key = el.getAttribute("data-nav");
-    if (key && key.indexOf("mode:") === 0 && GUIDES[key]) {
+    if (key && (key.indexOf("mode:") === 0 || key.indexOf("about:") === 0) && GUIDES[key]) {
       var label = GUIDES[key].title;
       var svg = el.querySelector("svg");
       el.textContent = "";
@@ -1340,7 +1342,7 @@ function openPageEdit(){
   if (!isEditor()) { showToast("Log in to edit this page."); return; }
   if (state.editing) { showToast("Edit mode is already active on this page."); return; }
   if (state.page === "introduction") { startEntityEdit("guide", "introduction"); return; }
-  if (state.page.indexOf("mode:") === 0) { startEntityEdit("guide", state.page); return; }
+  if (state.page.indexOf("mode:") === 0 || state.page.indexOf("about:") === 0) { startEntityEdit("guide", state.page); return; }
   if (state.page === "profile" && state.hero) { startEntityEdit("hero", state.hero); return; }
   if (state.page === "item" && state.item) { editReturnPage = "item"; startItemEdit(); return; }
   if (state.page === "tierlist") { startEntityEdit("tier", "tierlist"); return; }

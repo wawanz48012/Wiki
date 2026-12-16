@@ -1014,6 +1014,22 @@ function pageMode(key){
 }
 
 
+function pageAbout(key){
+  var guide = GUIDES["about:" + key];
+  if (!guide) return pageEmpty("About");
+  pageTitle = guide.title;
+  return '<article class="guide-page">'
+    + '<nav class="breadcrumb" aria-label="Breadcrumb"><span>About</span>'
+    + '<span class="sep">/</span><span>'+esc(guide.title)+'</span>'
+    + pageEditBtn(guide.title) + '</nav>'
+    + '<h1>'+esc(guide.title)+'</h1>'
+    + '<p class="guide-desc">'+esc(guide.desc || "")+'</p>'
+    + (guide.updated ? '<p class="guide-updated">Last updated: <b>'+esc(guide.updated)+'</b></p>' : '')
+    + (guide.cover ? '<img class="guide-cover" src="'+escAttr(guide.cover)+'" alt="">' : '')
+    + guideSectionsHtml(guide)
+    + '</article>';
+}
+
 /* ---------- logika mode edit inline item ---------- */
 function renderKeepScroll(focusSel){
   var y = window.scrollY;
