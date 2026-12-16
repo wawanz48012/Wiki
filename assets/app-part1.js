@@ -473,6 +473,7 @@ function guideBlockHtml(block){
 function guideSectionsHtml(guide){
   return (guide.sections || []).map(function(sec){
     return '<section class="guide-sec"><h2>'+esc(sec.title)+'</h2>'
+      + (sec.image ? '<img class="guide-sec-image" src="'+escAttr(sec.image)+'" alt="">' : '')
       + (sec.blocks || []).map(guideBlockHtml).join("") + '</section>';
   }).join("");
 }

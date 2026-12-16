@@ -186,6 +186,7 @@ function saveAnyEdit(){
     draft.cover = String(draft.cover || "").trim();
     draft.sections = (draft.sections || []).map(function(sec){
       sec.title = String(sec.title || "").trim() || "New Section";
+      sec.image = String(sec.image || "").trim();
       sec.blocks = (sec.blocks || []).map(function(b){
         if (b.t === "ul") b.items = (b.items || []).map(function(x){ return String(x).trim(); }).filter(Boolean);
         else if (b.t === "table") {
@@ -379,6 +380,7 @@ function pageGuideEdit(){
       + '<button type="button" class="mini-btn" data-arr-move="sections" data-arr-index="'+si+'" data-arr-dir="-1" aria-label="Move section up">↑</button>'
       + '<button type="button" class="mini-btn" data-arr-move="sections" data-arr-index="'+si+'" data-arr-dir="1" aria-label="Move section down">↓</button>'
       + '<button type="button" class="mini-btn del" data-guide-del-section="'+si+'">Delete Section</button></div>'
+      + fUpload("Section image (optional, shown under the heading)", "sections." + si + ".image", sec.image || "", "none", true)
       + (sec.blocks || []).map(function(b, bi){ return guideBlockEdit(si, b, bi); }).join("")
       + '<div class="add-block-row">' + addBlocks + '</div>'
       + '</div>';
@@ -686,7 +688,7 @@ function templateFor(key, arrayPath){
   if (key === "statRow") return { key:"", value:"" };
   if (key === "skin") return { name:"", price:"", note:"", equipped:false, icon:"" };
   if (key === "galleryItem") return { src:"", caption:"" };
-  if (key === "section") return { title:"New Section", blocks:[{ t:"p", text:"" }] };
+  if (key === "section") return { title:"New Section", image:"", blocks:[{ t:"p", text:"" }] };
   if (key === "link") return { label:"", page:"heroes" };
   if (key === "tierRow") {
     var lastRow = editDraft && Array.isArray(editDraft.rows) && editDraft.rows.length
