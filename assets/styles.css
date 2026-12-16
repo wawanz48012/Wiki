@@ -789,3 +789,7 @@ body.logged-in .panel-edit-btn{display:inline-flex}
 
 .guide-cover{display:block;width:100%;height:auto;border-radius:14px;margin:18px 0 6px}
 .guide-sec-image{display:block;width:100%;height:auto;border-radius:14px;margin:14px 0 18px}
+
+.guide-block-image{margin:16px 0}
+.guide-block-image img{display:block;width:100%;height:auto;border-radius:14px}
+.guide-block-image figcaption{margin-top:8px;font-size:13px;color:var(--muted);text-align:center}

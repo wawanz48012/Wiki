@@ -315,7 +315,7 @@ function deleteEntity(kind, id){
 }
 
 /* ----- form: guide (Introduction & tiap mode) ----- */
-var BLOCK_LABELS = { p:"Paragraph", h3:"Subheading", ul:"Bullet List", table:"Table", links:"Link Buttons", callout:"Callout" };
+var BLOCK_LABELS = { p:"Paragraph", h3:"Subheading", ul:"Bullet List", table:"Table", links:"Link Buttons", callout:"Callout", image:"Image" };
 function guideBlockEdit(secIdx, block, blockIdx){
   var base = "sections." + secIdx + ".blocks." + blockIdx;
   var body = "";
@@ -356,6 +356,9 @@ function guideBlockEdit(secIdx, block, blockIdx){
         + fField("Opens page", fSelect(base + ".items." + i + ".page", l.page, pageOptions))
         + rowDelBtn(base + ".items", i, "link button") + '</div>';
     }).join("") + '</div>' + addRowBtn(base + ".items", "link", "Add Link Button");
+  } else if (block.t === "image") {
+    body = fUpload("Image", base + ".src", block.src || "", "none", true)
+      + fField("Caption (optional)", fText(base + ".caption", block.caption || "", "Short caption under the image"), true);
   } else if (block.t === "h3") {
     body = fField("Subheading", fText(base + ".text", block.text, "Subheading text"), true);
   } else {
@@ -373,7 +376,7 @@ function pageGuideEdit(){
   var d = editDraft;
   pageTitle = "Edit " + d.title;
   var sections = (d.sections || []).map(function(sec, si){
-    var addBlocks = ["p","h3","ul","table","callout","links"].map(function(t){
+    var addBlocks = ["p","h3","ul","table","callout","links","image"].map(function(t){
       return '<button type="button" class="mini-btn" data-guide-add-block="'+si+'" data-block-type="'+t+'">+ '+BLOCK_LABELS[t]+'</button>';
     }).join("");
     return '<div class="guide-edit-sec">'
@@ -711,6 +714,7 @@ function blockTemplate(type){
   if (type === "ul") return { t:"ul", items:[""] };
   if (type === "table") return { t:"table", head:["Column 1","Column 2"], rows:[["",""]] };
   if (type === "links") return { t:"links", items:[{ label:"", page:"heroes" }] };
+  if (type === "image") return { t:"image", src:"", caption:"" };
   return { t:type, text:"" };
 }
 function handleEditorClick(e){

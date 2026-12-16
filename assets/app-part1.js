@@ -468,6 +468,11 @@ function guideBlockHtml(block){
     + (block.items || []).map(function(l){
         return '<button data-nav="'+escAttr(l.page)+'">'+esc(l.label)+'</button>'; }).join("") + '</div>';
   if (block.t === "callout") return '<div class="callout">'+guideText(block.text)+'</div>';
+  if (block.t === "image") {
+    if (!block.src) return '';
+    return '<figure class="guide-block-image"><img src="'+escAttr(block.src)+'" alt="'+escAttr(block.caption || "")+'">'
+      + (block.caption ? '<figcaption>'+guideText(block.caption)+'</figcaption>' : '') + '</figure>';
+  }
   return '<p>'+guideText(block.text)+'</p>';
 }
 function guideSectionsHtml(guide){
