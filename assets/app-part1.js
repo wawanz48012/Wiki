@@ -224,16 +224,135 @@ function wikiStoreSnapshot(){
 var backendSaveTimer = null;
 var backendSaveInFlight = false;
 var backendSaveQueued = false;
+var backendStoreLoaded = false;
+/* Optimistic concurrency: version + snapshot terakhir yang sinkron dengan
+   backend. Simpan dari sesi basi ditolak server (409), lalu dicoba merge
+   per entitas (hero/item/dll per id); bila entitas yang sama diubah dua
+   sesi, store terbaru dimuat ulang dan editor diminta mengulang editnya,
+   bukan menimpa diam-diam. */
+var STORE_VERSION_KEY = "isekai-gate-wiki-store-version";
+var wikiStoreVersion = null;
+try { var _v = parseInt(localStorage.getItem(STORE_VERSION_KEY), 10); if (!isNaN(_v)) wikiStoreVersion = _v; } catch (e) {}
+var wikiStoreBase = WIKI_STORE ? JSON.parse(JSON.stringify(WIKI_STORE)) : null;
+function rememberSyncedStore(version, snapshot){
+  wikiStoreVersion = version;
+  wikiStoreBase = snapshot ? JSON.parse(JSON.stringify(snapshot)) : null;
+  try {
+    if (version === null || version === undefined) localStorage.removeItem(STORE_VERSION_KEY);
+    else localStorage.setItem(STORE_VERSION_KEY, String(version));
+  } catch (e) {}
+}
+function storeEq(a, b){ return JSON.stringify(a === undefined ? null : a) === JSON.stringify(b === undefined ? null : b); }
+function mergeStoreList(baseList, localList, remoteList){
+  function byId(list){ var m = {}; (list || []).forEach(function(x){ if (x && x.id) m[x.id] = x; }); return m; }
+  var base = byId(baseList), local = byId(localList), remote = byId(remoteList);
+  var ids = {};
+  [base, local, remote].forEach(function(m){ Object.keys(m).forEach(function(id){ ids[id] = true; }); });
+  var chosen = {};
+  for (var id in ids) {
+    if (storeEq(local[id], base[id])) chosen[id] = remote[id];
+    else if (storeEq(remote[id], base[id])) chosen[id] = local[id];
+    else if (storeEq(local[id], remote[id])) chosen[id] = local[id];
+    else return null; /* entitas sama diubah dua sesi */
+  }
+  var orderSource = storeEq((localList||[]).map(function(x){return x.id;}), (baseList||[]).map(function(x){return x.id;})) ? remoteList : localList;
+  var out = [], seen = {};
+  (orderSource || []).forEach(function(x){ if (x && chosen[x.id] !== undefined && !seen[x.id]) { out.push(chosen[x.id]); seen[x.id] = true; } });
+  Object.keys(chosen).forEach(function(id){ if (chosen[id] !== undefined && !seen[id]) out.push(chosen[id]); });
+  return out;
+}
+function mergeWikiStores(base, local, remote){
+  if (!base || !local || !remote) return null;
+  var merged = JSON.parse(JSON.stringify(remote));
+  var lists = ["heroes","items","figures","badges","runes"];
+  for (var i = 0; i < lists.length; i++) {
+    var m = mergeStoreList(base[lists[i]], local[lists[i]], remote[lists[i]]);
+    if (!m) return null;
+    merged[lists[i]] = m;
+  }
+  var guides = {};
+  var gkeys = {};
+  [base.guides, local.guides, remote.guides].forEach(function(g){ Object.keys(g || {}).forEach(function(k){ gkeys[k] = true; }); });
+  for (var k in gkeys) {
+    var bg = base.guides && base.guides[k], lg = local.guides && local.guides[k], rg = remote.guides && remote.guides[k];
+    if (storeEq(lg, bg)) guides[k] = rg;
+    else if (storeEq(rg, bg)) guides[k] = lg;
+    else if (storeEq(lg, rg)) guides[k] = lg;
+    else return null;
+  }
+  merged.guides = guides;
+  var wholes = ["tierRows","itemHeroes"];
+  for (var j = 0; j < wholes.length; j++) {
+    var key = wholes[j];
+    if (storeEq(local[key], base[key])) merged[key] = remote[key];
+    else if (storeEq(remote[key], base[key])) merged[key] = local[key];
+    else if (!storeEq(local[key], remote[key])) return null;
+  }
+  merged.tierVersion = 2;
+  delete merged._version;
+  return merged;
+}
+function fetchLatestStore(){
+  return fetch("/api/content?type=guide", { credentials:"same-origin", cache:"no-store" })
+    .then(function(r){ if (!r.ok) throw new Error("no backend content"); return r.json(); })
+    .then(function(d){
+      var rows = (d && d.content) || [], row = null;
+      for (var i = 0; i < rows.length; i++) if (rows[i].slug === "wiki-store") row = rows[i];
+      return row;
+    });
+}
+function applyRemoteStore(row){
+  if (!row || !applyWikiStore(row.data)) return false;
+  var version = Number.isInteger(row.data && row.data._version) ? row.data._version : 0;
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(wikiStoreSnapshot())); } catch (e) {}
+  rememberSyncedStore(version, wikiStoreSnapshot());
+  if (typeof render === "function") render();
+  return true;
+}
+function putStore(snapshot, version){
+  return fetch("/api/content", {
+    method:"PUT", credentials:"same-origin", cache:"no-store",
+    headers:{ "Content-Type":"application/json" },
+    body:JSON.stringify({ type:"guide", slug:"wiki-store", data:snapshot, base_version:version })
+  });
+}
+function handleStoreConflict(localSnapshot){
+  return fetchLatestStore().then(function(row){
+    if (!row) throw new Error("no remote store");
+    var remoteVersion = Number.isInteger(row.data && row.data._version) ? row.data._version : 0;
+    var merged = mergeWikiStores(wikiStoreBase, localSnapshot, row.data);
+    if (merged && applyWikiStore(merged)) {
+      var mergedSnapshot = wikiStoreSnapshot();
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(mergedSnapshot)); } catch (e) {}
+      if (typeof render === "function") render();
+      return putStore(mergedSnapshot, remoteVersion).then(function(r){
+        if (r.status === 409) {
+          return fetchLatestStore().then(function(latest){
+            applyRemoteStore(latest);
+            if (typeof showToast === "function") showToast("Another editor saved again first. The latest version was reloaded; please redo your last edit.");
+          });
+        }
+        if (!r.ok) throw new Error("backend save failed");
+        return r.json().then(function(d){
+          rememberSyncedStore(d.version, mergedSnapshot);
+          if (typeof showToast === "function") showToast("Another editor saved first. Your changes were merged with theirs and saved.");
+        });
+      });
+    }
+    applyRemoteStore(row);
+    if (typeof showToast === "function") showToast("Another editor changed the same content first. The latest version was reloaded; please redo your last edit so nothing is overwritten.");
+  });
+}
 function saveStoreToBackend(){
   if (!window.fetch || location.protocol === "file:" || !document.body.classList.contains("logged-in")) return;
+  if (!backendStoreLoaded) { scheduleBackendSave(); return; }
   if (backendSaveInFlight) { backendSaveQueued = true; return; }
   backendSaveInFlight = true;
-  fetch("/api/content", {
-    method:"PUT", credentials:"same-origin",
-    headers:{ "Content-Type":"application/json" },
-    body:JSON.stringify({ type:"guide", slug:"wiki-store", data:wikiStoreSnapshot() })
-  }).then(function(r){
+  var snapshot = wikiStoreSnapshot();
+  putStore(snapshot, wikiStoreVersion).then(function(r){
+    if (r.status === 409) return handleStoreConflict(snapshot);
     if (!r.ok) throw new Error("backend save failed");
+    return r.json().then(function(d){ rememberSyncedStore(d.version, snapshot); });
   }).catch(function(){
     if (typeof showToast === "function") showToast("Saved locally, but the backend save failed. Check your login and connection, then save again.");
   }).then(function(){
@@ -246,19 +365,13 @@ function scheduleBackendSave(){
   backendSaveTimer = setTimeout(saveStoreToBackend, 350);
 }
 function loadStoreFromBackend(){
-  if (!window.fetch || location.protocol === "file:") return;
-  fetch("/api/content?type=guide", { credentials:"same-origin" })
-    .then(function(r){ if (!r.ok) throw new Error("no backend content"); return r.json(); })
-    .then(function(d){
-      var rows = (d && d.content) || [];
-      var row = null;
-      for (var i = 0; i < rows.length; i++) if (rows[i].slug === "wiki-store") row = rows[i];
-      if (row && applyWikiStore(row.data)) {
-        try { localStorage.setItem(STORE_KEY, JSON.stringify(row.data)); } catch (e) {}
-        if (typeof render === "function") render();
-      }
+  if (!window.fetch || location.protocol === "file:") { backendStoreLoaded = true; return; }
+  fetchLatestStore()
+    .then(function(row){
+      backendStoreLoaded = true;
+      if (row) applyRemoteStore(row);
     })
-    .catch(function(){ /* fallback: local store / bundled data already applied */ });
+    .catch(function(){ backendStoreLoaded = true; /* fallback: local store / bundled data already applied */ });
 }
 function persistStore(){
   var snapshot = wikiStoreSnapshot();
