@@ -1293,18 +1293,32 @@ function setEditorMode(on, username){
   kebabMenu.classList.remove("open");
   render();
 }
+function setLoginPasswordVisible(visible){
+  var input = document.getElementById("loginPassword");
+  var toggle = document.getElementById("loginPasswordToggle");
+  input.type = visible ? "text" : "password";
+  toggle.setAttribute("aria-pressed", String(visible));
+  toggle.setAttribute("aria-label", visible ? "Hide password" : "Show password");
+  toggle.title = visible ? "Hide password" : "Show password";
+}
+document.getElementById("loginPasswordToggle").addEventListener("click", function(){
+  var input = document.getElementById("loginPassword");
+  setLoginPasswordVisible(input.type === "password");
+  input.focus();
+});
 document.getElementById("loginBtn").addEventListener("click", function(){
   document.getElementById("loginError").textContent = "";
+  setLoginPasswordVisible(false);
   document.getElementById("loginBack").classList.add("open");
   document.getElementById("loginId").focus();
 });
-document.getElementById("loginCancel").addEventListener("click", function(){ document.getElementById("loginBack").classList.remove("open"); });
+document.getElementById("loginCancel").addEventListener("click", function(){ setLoginPasswordVisible(false); document.getElementById("loginBack").classList.remove("open"); });
 document.getElementById("loginSubmit").addEventListener("click", function(){
   var username = document.getElementById("loginId").value.trim();
   var password = document.getElementById("loginPassword").value;
   fetch("/api/auth/login", { method:"POST", credentials:"same-origin", cache:"no-store", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ username:username, password:password }) })
     .then(function(r){ return r.json().then(function(d){ if (!r.ok) throw new Error(d.error || "Login failed"); return d; }); })
-    .then(function(d){ backendAuth = true; document.getElementById("loginBack").classList.remove("open"); document.getElementById("loginPassword").value=""; setEditorMode(true, d.user.username); showToast("Logged in as " + d.user.username + " (" + d.user.role + ")."); })
+    .then(function(d){ backendAuth = true; document.getElementById("loginBack").classList.remove("open"); document.getElementById("loginPassword").value=""; setLoginPasswordVisible(false); setEditorMode(true, d.user.username); showToast("Logged in as " + d.user.username + " (" + d.user.role + ")."); })
     .catch(function(e){ document.getElementById("loginError").textContent = e.message; });
 });
 function checkBackendSession(){

@@ -578,6 +578,14 @@ body.tier-dragging-body{-webkit-user-select:none;user-select:none}
 .modal .sub{color:var(--muted);font-size:13.5px;margin:0 0 16px}
 .modal label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:14px 0 6px}
 .modal input,.modal textarea,.modal select{width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:11px 13px;font:inherit;min-height:46px}
+.password-field{position:relative}
+.password-field input{padding-right:52px}
+.password-toggle{position:absolute;top:50%;right:6px;transform:translateY(-50%);width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:var(--muted);cursor:pointer}
+.password-toggle:hover,.password-toggle:focus-visible{color:var(--text);background:rgba(255,255,255,.08);outline:none}
+.password-toggle svg{width:22px;height:22px}
+.password-toggle .eye-closed{display:none}
+.password-toggle[aria-pressed="true"] .eye-open{display:none}
+.password-toggle[aria-pressed="true"] .eye-closed{display:block}
 .modal textarea{min-height:110px;resize:vertical}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
 .form-grid .full{grid-column:1/-1}
