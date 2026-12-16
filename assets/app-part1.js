@@ -307,6 +307,7 @@ function applyRemoteStore(row){
   try { localStorage.setItem(STORE_KEY, JSON.stringify(wikiStoreSnapshot())); } catch (e) {}
   rememberSyncedStore(version, wikiStoreSnapshot());
   if (typeof render === "function") render();
+  if (typeof validateCurrentRouteAfterStoreLoad === "function") validateCurrentRouteAfterStoreLoad();
   return true;
 }
 function putStore(snapshot, version){

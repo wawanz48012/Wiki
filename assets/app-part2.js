@@ -308,6 +308,7 @@ function deleteEntity(kind, id){
       editDraft = null; editKind = null; editId = null; editIsNew = false;
       cropState = null;
       state.page = listPageFor(kind);
+      replaceNextRouteSync = true; /* back tidak boleh menghidupkan entitas terhapus */
       render();
       window.scrollTo(0, 0);
       savedToast(name + " deleted", saved);
@@ -636,7 +637,227 @@ function pageEditForm(){
   return pageEmpty("Edit");
 }
 
-/* ---------- routing ---------- */
+/* ---------- routing ----------
+   Hash routing adalah sumber kebenaran halaman: refresh memulihkan halaman
+   dari URL, dan tombol kembali HP/browser menelusuri riwayat yang sama.
+   Bentuk kanonis:
+     #/introduction            #/heroes             #/heroes/<hero-id>
+     #/items                   #/items/<item-id>    #/runes #/badges #/figures
+     #/tier-list               #/modes/<mode>       #/about/<page>
+   Alias lama (mis. #heroes, #tierlist, #mode:gate-defense) tetap diterima
+   lalu diganti ke bentuk kanonis tanpa menambah entri riwayat. */
+var ROUTE_PAGES = {
+  "introduction":"introduction", "heroes":"heroes", "items":"items",
+  "runes":"runes", "badges":"badges", "figures":"figures",
+  "tierlist":"tierlist", "tier-list":"tierlist", "tier_list":"tierlist"
+};
+var currentRoute = null;
+var currentRouteIndex = 0;
+var applyingRoute = false;
+var replaceNextRouteSync = false;
+
+function routeForTarget(page, heroId, itemId){
+  if (page === "profile") return heroId ? "#/heroes/" + encodeURIComponent(heroId) : "#/heroes";
+  if (page === "item") return itemId ? "#/items/" + encodeURIComponent(itemId) : "#/items";
+  if (page === "tierlist") return "#/tier-list";
+  if (page && page.indexOf("mode:") === 0) return "#/modes/" + encodeURIComponent(page.slice(5));
+  if (page && page.indexOf("about:") === 0) return "#/about/" + encodeURIComponent(page.slice(6));
+  if (ROUTE_PAGES[page]) return "#/" + page;
+  return "#/introduction";
+}
+function routeForState(){
+  return routeForTarget(state.page, state.hero, state.item);
+}
+function decodeRoutePart(part){
+  try { return decodeURIComponent(part); } catch (e) { return part; }
+}
+function parseRoute(hash){
+  var raw = String(hash || "").replace(/^#\/?/, "").replace(/\/+$/, "");
+  if (!raw) return { page:"introduction", hero:null, item:null, route:"#/introduction" };
+  var parts = raw.split("/").filter(function(x){ return x !== ""; }).map(decodeRoutePart);
+  var head = parts[0] || "";
+  var target = null;
+  if (head.indexOf("mode:") === 0 && parts.length === 1) {
+    target = { page:head, hero:null, item:null };
+  } else if (head.indexOf("about:") === 0 && parts.length === 1) {
+    target = { page:head, hero:null, item:null };
+  } else if ((head === "heroes" || head === "hero" || head === "profile") && parts.length >= 2) {
+    target = { page:"profile", hero:parts.slice(1).join("/"), item:null };
+  } else if ((head === "items" || head === "item") && parts.length >= 2) {
+    target = { page:"item", hero:null, item:parts.slice(1).join("/") };
+  } else if ((head === "modes" || head === "mode") && parts.length >= 2) {
+    target = { page:"mode:" + parts.slice(1).join("/"), hero:null, item:null };
+  } else if (head === "about" && parts.length >= 2) {
+    target = { page:"about:" + parts.slice(1).join("/"), hero:null, item:null };
+  } else if ((head === "guides" || head === "guide") && parts.length >= 2) {
+    if (parts[1] === "introduction") target = { page:"introduction", hero:null, item:null };
+    else if (GUIDES["mode:" + parts[1]]) target = { page:"mode:" + parts[1], hero:null, item:null };
+    else if (GUIDES["about:" + parts[1]]) target = { page:"about:" + parts[1], hero:null, item:null };
+  } else if (parts.length === 1 && ROUTE_PAGES[head]) {
+    target = { page:ROUTE_PAGES[head], hero:null, item:null };
+  }
+  if (!target) return { page:"introduction", hero:null, item:null, route:"#/introduction", invalid:true };
+  if ((target.page.indexOf("mode:") === 0 || target.page.indexOf("about:") === 0) && !GUIDES[target.page]) {
+    return { page:"introduction", hero:null, item:null, route:"#/introduction", invalid:true };
+  }
+  target.route = routeForTarget(target.page, target.hero, target.item);
+  return target;
+}
+function parentRouteFor(target){
+  if (!target || target.page === "introduction") return null;
+  if (target.page === "profile") return parseRoute("#/heroes");
+  if (target.page === "item") return parseRoute("#/items");
+  return parseRoute("#/introduction");
+}
+function routeUrl(route){
+  return location.pathname + location.search + route;
+}
+function makeRouteState(target, index, prevRoute, scrollY){
+  return { wikiRoute:true, route:target.route, page:target.page,
+    hero:target.hero || null, item:target.item || null,
+    index:index, prevRoute:prevRoute || null, scrollY:scrollY || 0 };
+}
+function writeRouteHistory(method, target, index, prevRoute, scrollY){
+  try {
+    history[method](makeRouteState(target, index, prevRoute, scrollY), "", routeUrl(target.route));
+  } catch (e) {
+    /* file:// / browser lama: hash tetap ditulis agar refresh bisa memulihkan */
+    if (method === "pushState") location.hash = target.route;
+    else location.replace(routeUrl(target.route));
+  }
+  currentRoute = target.route;
+  currentRouteIndex = index;
+}
+function rememberCurrentScroll(){
+  if (!currentRoute || !history.state || !history.state.wikiRoute) return;
+  var st = history.state;
+  st.scrollY = window.scrollY || 0;
+  try { history.replaceState(st, "", routeUrl(currentRoute)); } catch (e) {}
+}
+function applyRouteTarget(target, scrollY){
+  applyingRoute = true;
+  state.page = target.page;
+  if (target.page === "profile") {
+    if (state.hero !== target.hero) { state.tab = "ba"; state.skinTab = "hero"; }
+    state.hero = target.hero;
+  }
+  if (target.page === "item") state.item = target.item;
+  closeDrawer();
+  render();
+  applyingRoute = false;
+  window.scrollTo(0, scrollY || 0);
+}
+function pushRouteTarget(target){
+  if (target.route === currentRoute) {
+    applyRouteTarget(target, 0);
+    return;
+  }
+  rememberCurrentScroll();
+  writeRouteHistory("pushState", target, currentRouteIndex + 1, currentRoute, 0);
+  applyRouteTarget(target, 0);
+}
+/* Transisi lama yang langsung mengubah state.page lalu render() (simpan,
+   hapus, tambah) ikut masuk riwayat dari sini. Saat editing URL tidak
+   digeser: draft belum tersimpan dan refresh tidak boleh menunjuk entitas
+   yang belum ada. */
+function syncRouteAfterRender(){
+  if (applyingRoute || state.editing || !currentRoute) return;
+  var target = parseRoute(routeForState());
+  if (target.route === currentRoute) {
+    if (location.hash !== target.route) {
+      var st = history.state && history.state.wikiRoute ? history.state
+        : makeRouteState(target, currentRouteIndex, null, window.scrollY || 0);
+      try { history.replaceState(st, "", routeUrl(target.route)); } catch (e) {}
+    }
+    return;
+  }
+  if (replaceNextRouteSync) {
+    replaceNextRouteSync = false;
+    var prev = history.state && history.state.wikiRoute ? history.state.prevRoute : null;
+    writeRouteHistory("replaceState", target, currentRouteIndex, prev, 0);
+    return;
+  }
+  rememberCurrentScroll();
+  writeRouteHistory("pushState", target, currentRouteIndex + 1, currentRoute, 0);
+}
+function validateCurrentRouteAfterStoreLoad(){
+  if (state.editing) return;
+  var fallback = null;
+  if (state.page === "profile" && state.hero && !heroById(state.hero)) fallback = parseRoute("#/heroes");
+  if (state.page === "item" && state.item && !itemById(state.item)) fallback = parseRoute("#/items");
+  if (!fallback) return;
+  var prev = history.state && history.state.wikiRoute ? history.state.prevRoute : null;
+  writeRouteHistory("replaceState", fallback, currentRouteIndex, prev, 0);
+  applyRouteTarget(fallback, 0);
+}
+function initRouter(){
+  var target = parseRoute(location.hash);
+  var saved = history.state && history.state.wikiRoute ? history.state : null;
+  if (saved && saved.route === target.route) {
+    /* Refresh: entri riwayat sudah milik router, jangan seed parent lagi. */
+    currentRoute = target.route;
+    currentRouteIndex = Number(saved.index) || 0;
+    if (location.hash !== target.route) {
+      try { history.replaceState(saved, "", routeUrl(target.route)); } catch (e) {}
+    }
+    applyRouteTarget(target, saved.scrollY || 0);
+    return;
+  }
+  var parent = parentRouteFor(target);
+  if (parent) {
+    /* Direct link / refresh dari URL lama: tanam parent dulu, lalu halaman
+       ini, supaya tombol kembali HP dari profil hero mendarat di Heroes
+       (dan profil item di Items), bukan keluar wiki. */
+    writeRouteHistory("replaceState", parent, 0, null, 0);
+    writeRouteHistory("pushState", target, 1, parent.route, 0);
+  } else {
+    writeRouteHistory("replaceState", target, 0, null, 0);
+  }
+  applyRouteTarget(target, 0);
+}
+window.addEventListener("popstate", function(e){
+  var target = parseRoute(location.hash);
+  if (state.editing) {
+    if (target.route === currentRoute) return; /* pantulan dari guard di bawah */
+    showToast("Finish editing first — tap Save or Cancel below.");
+    var targetIndex = e.state && e.state.wikiRoute && typeof e.state.index === "number"
+      ? e.state.index : null;
+    /* Kembali ke entri halaman yang sedang diedit tanpa membuat entri baru. */
+    if (targetIndex !== null && targetIndex !== currentRouteIndex) {
+      history.go(targetIndex < currentRouteIndex ? 1 : -1);
+    } else {
+      var current = parseRoute(currentRoute || routeForState());
+      writeRouteHistory("pushState", current, currentRouteIndex + 1, target.route, window.scrollY || 0);
+    }
+    return;
+  }
+  var saved = e.state && e.state.wikiRoute ? e.state : null;
+  currentRoute = target.route;
+  currentRouteIndex = saved && typeof saved.index === "number" ? saved.index : currentRouteIndex;
+  if (location.hash !== target.route) {
+    var st = saved || makeRouteState(target, currentRouteIndex, null, 0);
+    try { history.replaceState(st, "", routeUrl(target.route)); } catch (err) {}
+  }
+  applyRouteTarget(target, saved ? (saved.scrollY || 0) : 0);
+});
+window.addEventListener("hashchange", function(){
+  var target = parseRoute(location.hash);
+  if (target.route === currentRoute) return; /* sudah ditangani popstate/go */
+  if (state.editing) {
+    showToast("Finish editing first — tap Save or Cancel below.");
+    var current = parseRoute(currentRoute || routeForState());
+    writeRouteHistory("replaceState", current, currentRouteIndex,
+      history.state && history.state.wikiRoute ? history.state.prevRoute : null,
+      window.scrollY || 0);
+    return;
+  }
+  /* Hash diubah manual / anchor: browser sudah membuat entri riwayatnya,
+     router tinggal mengadopsi entri itu dengan metadata yang konsisten. */
+  var prevRoute = currentRoute;
+  writeRouteHistory("replaceState", target, currentRouteIndex + 1, prevRoute, 0);
+  applyRouteTarget(target, 0);
+});
+
 function render(){
   var html;
   if (state.editing && editKind && editKind !== "item" && editDraft) html = pageEditForm();
@@ -653,6 +874,7 @@ function render(){
   else if (state.page.indexOf("about:") === 0) html = pageAbout(state.page.slice(6));
   else html = pageIntroduction();
   view.innerHTML = html;
+  document.title = pageTitle ? pageTitle + " — ISEKAI GATE Wiki" : "ISEKAI GATE Wiki";
 
   document.querySelectorAll(".nav-item").forEach(function(el){
     var key = el.getAttribute("data-nav");
@@ -678,13 +900,27 @@ function render(){
     var s2 = document.getElementById("heroSearch");
     s2.focus(); s2.setSelectionRange(pos, pos);
   });
+  syncRouteAfterRender();
 }
-function go(page){
+function go(page, opts){
   if (state.editing) { showToast("Finish editing first — tap Save or Cancel below."); return; }
-  state.page = page;
-  closeDrawer();
-  render();
-  window.scrollTo(0, 0);
+  opts = opts || {};
+  var target;
+  if (page === "profile") target = parseRoute(routeForTarget("profile", opts.hero || state.hero));
+  else if (page === "item") target = parseRoute(routeForTarget("item", null, opts.item || state.item));
+  else target = parseRoute(routeForTarget(page));
+  /* routeForTarget memetakan halaman tak dikenal ke Introduction; untuk
+     link guide hasil editan yang salah ketik, beri tahu editornya. */
+  if (page && page !== "introduction" && target.page === "introduction"
+      && !ROUTE_PAGES[page] && page.indexOf("mode:") !== 0 && page.indexOf("about:") !== 0) {
+    showToast("That link points to an unknown page: " + page);
+    return;
+  }
+  if ((page && (page.indexOf("mode:") === 0 || page.indexOf("about:") === 0)) && !GUIDES[page]) {
+    showToast("That link points to an unknown page: " + page);
+    return;
+  }
+  pushRouteTarget(target);
 }
 
 /* ----- aksi editor menyeluruh ----- */
@@ -1135,11 +1371,25 @@ document.addEventListener("click", function(e){
     return;
   }
   var nav = e.target.closest("[data-nav]");
-  if (nav) { go(nav.getAttribute("data-nav")); return; }
+  if (nav) {
+    var navPage = nav.getAttribute("data-nav");
+    /* Tombol "Back to Heroes/Items" di dalam halaman: bila entri riwayat
+       sebelumnya memang daftar itu, mundur beneran supaya tombol kembali
+       HP sesudahnya tidak memantul balik ke profil. */
+    if (nav.classList.contains("back-btn") && !state.editing
+        && history.state && history.state.wikiRoute
+        && history.state.prevRoute === routeForTarget(navPage)
+        && currentRouteIndex > 0) {
+      history.back();
+      return;
+    }
+    go(navPage);
+    return;
+  }
   var card = e.target.closest("[data-hero]");
-  if (card) { state.hero = card.getAttribute("data-hero"); state.tab = "ba"; state.skinTab = "hero"; go("profile"); return; }
+  if (card) { go("profile", { hero:card.getAttribute("data-hero") }); return; }
   var itemCardEl = e.target.closest("[data-item]");
-  if (itemCardEl) { state.item = itemCardEl.getAttribute("data-item"); go("item"); return; }
+  if (itemCardEl) { go("item", { item:itemCardEl.getAttribute("data-item") }); return; }
   var itemChip = e.target.closest("[data-item-rarity]");
   if (itemChip) { state.itemRarity = itemChip.getAttribute("data-item-rarity"); render(); return; }
   var chip = e.target.closest("[data-rarity]");
@@ -1567,6 +1817,6 @@ document.getElementById("donePickHero").addEventListener("click", closePickHero)
 pickHeroBack.addEventListener("click", function(e){ if (e.target === pickHeroBack) closePickHero(); });
 
 restoreEditorPreview();
-render();
+initRouter();
 loadStoreFromBackend();
 checkBackendSession();
