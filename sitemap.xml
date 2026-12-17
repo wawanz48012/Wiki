@@ -39,4 +39,6 @@
 <url><loc>https://isekai-gate.vercel.app/heroes/feiling</loc></url>
   <url><loc>https://isekai-gate.vercel.app/legion</loc></url>
   <url><loc>https://isekai-gate.vercel.app/bosses</loc></url>
+  <url><loc>https://isekai-gate.vercel.app/buffs</loc></url>
+  <url><loc>https://isekai-gate.vercel.app/field-items</loc></url>
 </urlset>

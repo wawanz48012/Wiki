@@ -70,8 +70,13 @@ function blankUnit(kind){
   return { id:newId(kind), name:"", cat:(kind === "boss" ? BOSS_CATS : LEGION_CATS)[0].key,
     chapter:"", icon:"", hp:"", atk:"", moveSpeed:"", attackType:"", attackRange:"", scaling:"", desc:"", custom:true };
 }
+function blankBuff(kind){
+  return { id:newId(kind), name:"", cat:(kind === "buff" ? BUFF_CATS : FIELD_CATS)[0].key,
+    source:"", duration:"", icon:"", desc:"", key:"", custom:true };
+}
 function collectionFor(kind){
-  return { hero:HEROES, item:ITEMS, figure:FIGURES, badge:BADGES, rune:RUNES, legion:LEGION, boss:BOSSES }[kind] || null;
+  return { hero:HEROES, item:ITEMS, figure:FIGURES, badge:BADGES, rune:RUNES, legion:LEGION, boss:BOSSES,
+    buff:BUFFS, fieldItem:FIELD_ITEMS }[kind] || null;
 }
 function entityFor(kind, id){
   var list = collectionFor(kind) || [];
@@ -79,7 +84,8 @@ function entityFor(kind, id){
   return null;
 }
 function listPageFor(kind){
-  return { hero:"heroes", item:"items", figure:"figures", badge:"badges", rune:"runes", legion:"legion", boss:"bosses" }[kind] || "introduction";
+  return { hero:"heroes", item:"items", figure:"figures", badge:"badges", rune:"runes", legion:"legion", boss:"bosses",
+    buff:"buffs", fieldItem:"field-items" }[kind] || "introduction";
 }
 function beginEdit(kind, id, draft, isNew){
   editKind = kind; editId = id; editDraft = draft; editIsNew = !!isNew;
@@ -144,6 +150,7 @@ function startAddEntity(kind){
     : kind === "figure" ? blankFigure()
     : kind === "badge" ? blankBadge()
     : (kind === "legion" || kind === "boss") ? blankUnit(kind)
+    : (kind === "buff" || kind === "fieldItem") ? blankBuff(kind)
     : blankRune();
   beginEdit(kind, draft.id, draft, true);
   showToast(kind === "hero"
@@ -311,6 +318,10 @@ function deleteEntity(kind, id){
         LEGION = LEGION.filter(function(u){ return u.id !== id; });
       } else if (kind === "boss") {
         BOSSES = BOSSES.filter(function(u){ return u.id !== id; });
+      } else if (kind === "buff") {
+        BUFFS = BUFFS.filter(function(b){ return b.id !== id; });
+      } else if (kind === "fieldItem") {
+        FIELD_ITEMS = FIELD_ITEMS.filter(function(b){ return b.id !== id; });
       }
       var saved = persistStore();
       state.editing = false;
@@ -357,7 +368,8 @@ function guideBlockEdit(secIdx, block, blockIdx){
       + '</div>';
   } else if (block.t === "links") {
     var pageOptions = [["introduction","Introduction"],["heroes","Heroes"],["items","Items"],["runes","Runes"],
-      ["badges","Badges"],["figures","Figures"],["legion","Legion"],["bosses","Bosses"],["tierlist","Tier List"],
+      ["badges","Badges"],["figures","Figures"],["legion","Legion"],["bosses","Bosses"],
+      ["buffs","Buffs"],["field-items","Field Items"],["tierlist","Tier List"],
       ["mode:gate-defense","Gate Defense"],["mode:pinata-party","Pinata Party"],
       ["mode:boss-rush","Boss Rush"],["mode:rift-raid","Rift Raid"],
       ["about:patch-notes","Patch Notes"],["about:updates","Updates"],["about:events","Events"],["about:this-wiki","About This Wiki"]];
@@ -608,6 +620,29 @@ function pageUnitEdit(kind){
     + '</div>' + editBarHtml(editIsNew ? null : d.name);
 }
 
+function pageStatusEdit(kind){
+  var d = editDraft;
+  var isBuff = kind === "buff";
+  var label = isBuff ? "Buff" : "Field Item";
+  var cats = isBuff ? BUFF_CATS : FIELD_CATS;
+  pageTitle = (editIsNew ? "Add " + label : "Edit " + d.name);
+  return editingNote(editIsNew ? "New " + label.toLowerCase() + " entry — fill the form and Save to add it to the " + (isBuff ? "Buffs" : "Field Items") + " page."
+      : "Edit mode — name, category, source, icon, duration, and effect are all editable here.")
+    + '<div class="edit-form">'
+    + editPanel(label, "",
+        '<div class="f-grid">'
+        + fField(label + " name", fText("name", d.name, label + " name"), true)
+        + fField("Category", fSelect("cat", d.cat, cats.map(function(c){ return [c.key, c.label]; })))
+        + fField("Source", fText("source", d.source, isBuff ? "e.g. Mel — Ultimate" : "e.g. Pickup"), true)
+        + fField("Duration (optional)", fText("duration", d.duration, "e.g. 3s · max 3 stacks"))
+        + fField("Game data key (optional)", fText("key", d.key, "e.g. Hero11100_UltBuff"))
+        + fUpload("Icon", "icon", d.icon, "square")
+        + fField("Effect", fArea("desc", d.desc, "Effect description"), true)
+        + '</div>')
+    + cropPanelHtml()
+    + '</div>' + editBarHtml(editIsNew ? null : d.name);
+}
+
 /* ----- form: tier list ----- */
 function pageTierEdit(){
   var d = editDraft;
@@ -670,6 +705,7 @@ function pageEditForm(){
   if (editKind === "badge") return pageBadgeEdit();
   if (editKind === "rune") return pageRuneEdit();
   if (editKind === "legion" || editKind === "boss") return pageUnitEdit(editKind);
+  if (editKind === "buff" || editKind === "fieldItem") return pageStatusEdit(editKind);
   if (editKind === "tier") return pageTierEdit();
   return pageEmpty("Edit");
 }
@@ -686,6 +722,7 @@ function pageEditForm(){
 var ROUTE_PAGES = {
   "introduction":"introduction", "heroes":"heroes", "items":"items",
   "runes":"runes", "badges":"badges", "figures":"figures", "legion":"legion", "bosses":"bosses",
+  "buffs":"buffs", "field-items":"field-items", "fielditems":"field-items",
   "tierlist":"tierlist", "tier-list":"tierlist", "tier_list":"tierlist"
 };
 var currentRoute = null;
@@ -934,6 +971,8 @@ function updatePageMeta(){
   else if (state.page === "figures") desc = "All figures in ISEKAI GATE — categories and effects.";
   else if (state.page === "legion") desc = "All legion monsters in ISEKAI GATE — HP, ATK, and move speed by chapter.";
   else if (state.page === "bosses") desc = "All bosses in ISEKAI GATE — chapter, elite, and Rift Raid bosses with HP, ATK, and move speed.";
+  else if (state.page === "buffs") desc = "All buffs and status effects in ISEKAI GATE — hero, item, boss, and Figure buffs with source, duration, and effect.";
+  else if (state.page === "field-items") desc = "All field items in ISEKAI GATE — arena drops and pickups with their effects.";
   var canonical = location.origin + routeForState();
   setMeta('meta[name="description"]', "content", desc);
   setMeta('link[rel="canonical"]', "href", canonical);
@@ -957,6 +996,8 @@ function render(){
   else if (state.page === "figures") html = pageFigures();
   else if (state.page === "legion") html = pageUnits("legion");
   else if (state.page === "bosses") html = pageUnits("boss");
+  else if (state.page === "buffs") html = pageStatusList("buff");
+  else if (state.page === "field-items") html = pageStatusList("fieldItem");
   else if (state.page.indexOf("mode:") === 0) html = pageMode(state.page.slice(5));
   else if (state.page.indexOf("about:") === 0) html = pageAbout(state.page.slice(6));
   else html = pageIntroduction();
@@ -1739,7 +1780,9 @@ function openPageEdit(){
     badges:"Tap + Add Badge for a new badge, or ✎ Edit on any badge card.",
     runes:"Tap + Add Rune for a new rune, or ✎ Edit on any rune card.",
     legion:"Tap + Add Legion for a new legion monster, or ✎ Edit on any legion card.",
-    bosses:"Tap + Add Boss for a new boss, or ✎ Edit on any boss card."
+    bosses:"Tap + Add Boss for a new boss, or ✎ Edit on any boss card.",
+    buffs:"Tap + Add Buff for a new buff, or ✎ Edit on any buff card.",
+    "field-items":"Tap + Add Field Item for a new field item, or ✎ Edit on any field item card."
   };
   showToast(hints[state.page] || "Open a guide, hero, item, or tier list page — the Edit button is at the top right there.");
 }

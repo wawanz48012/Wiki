@@ -279,6 +279,21 @@ var BOSS_CATS = [
 ];
 var LEGION = [];
 var BOSSES = [];
+/* buff & field item: isi dari backend store (data master game), kategori tetap di kode */
+var BUFF_CATS = [
+  { key:"hero", label:"Hero Buffs", hint:"Buffs and states from hero skills and badges." },
+  { key:"item", label:"Equip Item Buffs", hint:"Buffs granted by equip items (Epic and Legendary versions listed separately)." },
+  { key:"boss", label:"Boss / Unit Buffs", hint:"Marks, pattern states, and debuffs from bosses and legion units." },
+  { key:"figure", label:"Figure Buffs", hint:"Buffs granted by Figures." },
+  { key:"status", label:"Status Effects", hint:"General status effects." }
+];
+var FIELD_CATS = [
+  { key:"drops", label:"Currency & EXP Drops", hint:"Drops that grant EXP, Silver, or Gold when picked up." },
+  { key:"pickups", label:"Pickups", hint:"Instant pickups found in the arena: speed, cooldown reset, heal, shield, and buff." },
+  { key:"special", label:"Special Drops", hint:"Generic item/rune drops and boss-pattern pickups." }
+];
+var BUFFS = [];
+var FIELD_ITEMS = [];
 var FIGURES = [
   { id:"goddess-of-blessings", name:"Goddess of Blessings", cat:"special", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417773/isekai-gate/frontend/figure-goddess-of-blessings.jpg",
     desc:"At the start of the game, gain a bonus level up." },

@@ -105,8 +105,16 @@ HEROES.forEach(normalizeHero);
 FIGURES.forEach(normalizeFigure);
 BADGES.forEach(normalizeBadge);
 RUNES.forEach(normalizeRune);
+function normalizeBuff(b){
+  b.cat = b.cat || ""; b.source = b.source || ""; b.duration = b.duration || "";
+  b.desc = b.desc || ""; b.key = b.key || "";
+  b.icon = cleanIconSrc(b.icon);
+  return b;
+}
 LEGION.forEach(normalizeUnit);
 BOSSES.forEach(normalizeUnit);
+BUFFS.forEach(normalizeBuff);
+FIELD_ITEMS.forEach(normalizeBuff);
 TIER_ROWS.forEach(function(r){ r.note = r.note || ""; if (!Array.isArray(r.ids)) r.ids = []; });
 
 /* ---------- tier list: definisi 8 warna + migrasi data lama ----------
@@ -207,6 +215,8 @@ function applyWikiStore(store){
   if (validList(store.runes)) RUNES = store.runes.map(normalizeRune);
   if (validList(store.legion)) LEGION = store.legion.map(normalizeUnit);
   if (validList(store.bosses)) BOSSES = store.bosses.map(normalizeUnit);
+  if (validList(store.buffs)) BUFFS = store.buffs.map(normalizeBuff);
+  if (validList(store.fieldItems)) FIELD_ITEMS = store.fieldItems.map(normalizeBuff);
   if (Array.isArray(store.tierRows)) {
     var loadedTiers = store.tierRows.filter(function(r){
       return r && typeof r === "object" && typeof r.tier === "string";
@@ -230,6 +240,7 @@ syncTierHeroLabels();
 function wikiStoreSnapshot(){
   return {
     heroes:HEROES, items:ITEMS, figures:FIGURES, badges:BADGES, runes:RUNES, legion:LEGION, bosses:BOSSES,
+    buffs:BUFFS, fieldItems:FIELD_ITEMS,
     tierRows:TIER_ROWS, tierVersion:2, guides:GUIDES, itemHeroes:ITEM_HEROES
   };
 }
@@ -276,7 +287,7 @@ function mergeStoreList(baseList, localList, remoteList){
 function mergeWikiStores(base, local, remote){
   if (!base || !local || !remote) return null;
   var merged = JSON.parse(JSON.stringify(remote));
-  var lists = ["heroes","items","figures","badges","runes","legion","bosses"];
+  var lists = ["heroes","items","figures","badges","runes","legion","bosses","buffs","fieldItems"];
   for (var i = 0; i < lists.length; i++) {
     var m = mergeStoreList(base[lists[i]], local[lists[i]], remote[lists[i]]);
     if (!m) return null;
@@ -1204,6 +1215,43 @@ function pageUnits(kind){
         : ' legion monsters with their HP, ATK, and move speed from the game data, grouped by chapter. Tap a card to view its stats.')
       + (isEditor() ? ' Tap <b>+ Add '+(isBoss ? "Boss" : "Legion")+'</b> for a new entry, or <b>✎ Edit</b> on any card to change its name, category, sprite, stats, and notes — Delete is inside the edit form.' : ''),
       addBtn(kind, isBoss ? "Boss" : "Legion"))
+    + sections;
+}
+function statusAccordion(b, prefix, kind, cats){
+  var isBuff = kind === "buff";
+  var card = '<span class="acc-card-icon '+(isBuff ? "buff" : "field")+'">'
+    + (b.icon ? '<img src="'+escAttr(b.icon)+'" alt="">'
+      : '<span aria-hidden="true" style="font-family:Rajdhani,sans-serif;font-size:40px;font-weight:700;color:#7c4a03">'+esc(b.name.charAt(0))+'</span>')
+    + '</span><span class="acc-name">'+esc(b.name)+'</span>';
+  var panel = '<div class="acc-panel-head"><span class="acc-panel-name">'+esc(b.name)+'</span>'
+    + '<span class="acc-cat '+escAttr(b.cat)+'">'+esc(unitCatLabel(cats, b.cat))+'</span></div>'
+    + (b.source ? '<div class="acc-effect"><span class="acc-effect-label">Source</span><p>'+esc(b.source)+'</p></div>' : '')
+    + (b.duration ? '<div class="acc-stat-list"><span>Duration <b>'+esc(b.duration)+'</b></span></div>' : '')
+    + '<div class="acc-effect"><span class="acc-effect-label">Effect</span><p>'+esc(b.desc || "Not filled yet")+'</p></div>'
+    + (b.key ? '<p class="acc-note">Game data key: '+esc(b.key)+'</p>' : '');
+  return accItem(prefix, b.id, "", card, panel,
+    "View " + (isBuff ? "buff" : "field item") + ": " + b.name, kind);
+}
+function pageStatusList(kind){
+  var isBuff = kind === "buff";
+  var list = isBuff ? BUFFS : FIELD_ITEMS;
+  var cats = isBuff ? BUFF_CATS : FIELD_CATS;
+  var title = isBuff ? "Buffs" : "Field Items";
+  pageTitle = title;
+  var sections = cats.map(function(cat){
+    var inCat = list.filter(function(b){ return b.cat === cat.key; });
+    return '<div class="db-section-head"><h2>'+esc(cat.label)+'</h2><span class="hint">'+esc(cat.hint)+'</span></div>'
+      + (inCat.length
+        ? '<div class="acc-grid">'+inCat.map(function(b){ return statusAccordion(b, isBuff ? "db-buff" : "db-field", kind, cats); }).join("")+'</div>'
+        : '<div class="empty-note"><strong>No '+(isBuff ? "buffs" : "field items")+' in this category yet</strong>'
+          + (isEditor() ? 'Tap + Add '+(isBuff ? "Buff" : "Field Item")+' above and choose this category.' : 'Editors will fill this in later.')+'</div>');
+  }).join("");
+  return pageHead(title,
+      list.length + (isBuff
+        ? ' buffs and status effects from the game data, grouped by where they come from: hero skills, equip items, bosses/units, Figures, and general status. Tap a card to view its source, duration, and effect.'
+        : ' field items that drop in the arena, grouped by kind. Tap a card to view its effect.')
+      + (isEditor() ? ' Tap <b>+ Add '+(isBuff ? "Buff" : "Field Item")+'</b> for a new entry, or <b>✎ Edit</b> on any card to change its name, category, source, icon, duration, and effect — Delete is inside the edit form.' : ''),
+      addBtn(kind, isBuff ? "Buff" : "Field Item"))
     + sections;
 }
 function pageEmpty(title){
