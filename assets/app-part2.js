@@ -843,6 +843,8 @@ function rememberCurrentScroll(){
 }
 function applyRouteTarget(target, scrollY){
   applyingRoute = true;
+  if (target.page.indexOf("mode:") === 0 && state.page !== target.page
+      && typeof resetModeTipUi === "function") resetModeTipUi();
   state.page = target.page;
   if (target.page === "profile") {
     if (state.hero !== target.hero) { state.tab = "ba"; state.skinTab = "hero"; }
@@ -1646,6 +1648,159 @@ document.addEventListener("click", function(e){
       });
     return;
   }
+
+  /* ----- tips halaman Modes: tambah/edit/hapus kartu + picker entitas ----- */
+  function currentModeKey(){
+    return state.page.indexOf("mode:") === 0 ? state.page.slice(5) : null;
+  }
+  var tipPickBtn = e.target.closest("[data-tip-pick]");
+  if (tipPickBtn) {
+    if (!isEditor()) { showToast("Log in to add a tip."); return; }
+    if (tipPickBtn.getAttribute("data-tip-form") === "edit") {
+      modeTipEditPickerOpen = !modeTipEditPickerOpen;
+      renderKeepScroll(modeTipEditPickerOpen ? "#modeTipEditSearch" : "[data-tip-pick][data-tip-form='edit']");
+    } else {
+      modeTipPickerOpen = !modeTipPickerOpen;
+      renderKeepScroll(modeTipPickerOpen ? "#modeTipSearch" : "[data-tip-pick][data-tip-form='add']");
+    }
+    return;
+  }
+  var tipKindBtn = e.target.closest("[data-tip-kind]");
+  if (tipKindBtn) {
+    if (!isEditor()) return;
+    if (tipKindBtn.getAttribute("data-tip-form") === "edit") {
+      modeTipEditPickerKind = tipKindBtn.getAttribute("data-tip-kind");
+      modeTipEditPickerQuery = "";
+      renderKeepScroll("#modeTipEditSearch");
+    } else {
+      modeTipPickerKind = tipKindBtn.getAttribute("data-tip-kind");
+      modeTipPickerQuery = "";
+      renderKeepScroll("#modeTipSearch");
+    }
+    return;
+  }
+  var tipEntityBtn = e.target.closest("[data-tip-entity-kind]");
+  if (tipEntityBtn) {
+    if (!isEditor()) return;
+    var tipForm = tipEntityBtn.getAttribute("data-tip-form");
+    var tipDraft = tipForm === "edit" ? modeTipEditDraft : modeTipDraft;
+    if (!tipDraft) return;
+    var refKind = tipEntityBtn.getAttribute("data-tip-entity-kind");
+    var refId = tipEntityBtn.getAttribute("data-tip-entity-id");
+    var refs = normalizeTipEntities(tipDraft.entities);
+    var at = -1;
+    refs.forEach(function(ref, i){ if (ref.kind === refKind && ref.id === refId) at = i; });
+    if (at === -1) refs.push({ kind:refKind, id:refId });
+    else refs.splice(at, 1);
+    tipDraft.entities = refs;
+    renderKeepScroll(tipForm === "edit" ? "#modeTipEditSearch" : "#modeTipSearch");
+    return;
+  }
+  var tipRemoveBtn = e.target.closest("[data-tip-remove-kind]");
+  if (tipRemoveBtn) {
+    if (!isEditor()) return;
+    var removeDraft = tipRemoveBtn.getAttribute("data-tip-form") === "edit" ? modeTipEditDraft : modeTipDraft;
+    if (!removeDraft) return;
+    var removeKind = tipRemoveBtn.getAttribute("data-tip-remove-kind");
+    var removeId = tipRemoveBtn.getAttribute("data-tip-remove-id");
+    removeDraft.entities = normalizeTipEntities(removeDraft.entities).filter(function(ref){
+      return !(ref.kind === removeKind && ref.id === removeId);
+    });
+    renderKeepScroll();
+    return;
+  }
+  if (e.target.closest("[data-tip-add]")) {
+    if (!isEditor()) { showToast("Log in to add a tip."); return; }
+    var modeKey = currentModeKey();
+    if (!modeKey) return;
+    var titleEl = document.getElementById("modeTipTitle");
+    var textEl = document.getElementById("modeTipText");
+    var tipTitle = String((titleEl && titleEl.value) || modeTipDraft.title || "").trim();
+    var tipText = String((textEl && textEl.value) || modeTipDraft.text || "").trim();
+    if (!tipText) {
+      showToast("Write the tip first.");
+      if (textEl) textEl.focus();
+      return;
+    }
+    modeTipsFor(modeKey).push({
+      id:newId("mode-tip"), title:tipTitle, text:tipText,
+      entities:normalizeTipEntities(modeTipDraft.entities),
+      author:currentUsername || "Editor", updatedAt:Date.now()
+    });
+    resetModeTipUi();
+    var tipSaved = persistStore();
+    renderKeepScroll();
+    savedToast("Tip", tipSaved);
+    return;
+  }
+  var tipEditBtn = e.target.closest("[data-tip-edit]");
+  if (tipEditBtn) {
+    if (!isEditor()) return;
+    var editModeKey = currentModeKey();
+    if (!editModeKey) return;
+    var editTip = modeTipsFor(editModeKey).filter(function(t){
+      return t.id === tipEditBtn.getAttribute("data-tip-edit");
+    })[0];
+    if (!editTip) return;
+    modeTipEditId = editTip.id;
+    modeTipEditDraft = { title:editTip.title || "", text:editTip.text,
+      entities:normalizeTipEntities(editTip.entities) };
+    modeTipEditPickerOpen = false; modeTipEditPickerKind = "hero"; modeTipEditPickerQuery = "";
+    renderKeepScroll("#modeTipEditText");
+    return;
+  }
+  if (e.target.closest("[data-tip-cancel-edit]")) {
+    modeTipEditId = null; modeTipEditDraft = null; modeTipEditPickerOpen = false;
+    renderKeepScroll();
+    return;
+  }
+  if (e.target.closest("[data-tip-save]")) {
+    if (!isEditor()) return;
+    var saveModeKey = currentModeKey();
+    if (!saveModeKey || !modeTipEditDraft) return;
+    var saveTip = modeTipsFor(saveModeKey).filter(function(t){ return t.id === modeTipEditId; })[0];
+    if (!saveTip) return;
+    var editTitleEl = document.getElementById("modeTipEditTitle");
+    var editTextEl2 = document.getElementById("modeTipEditText");
+    var newTitle = String((editTitleEl && editTitleEl.value) || modeTipEditDraft.title || "").trim();
+    var newText = String((editTextEl2 && editTextEl2.value) || modeTipEditDraft.text || "").trim();
+    if (!newText) {
+      showToast("The tip cannot be empty — write something or Delete it.");
+      if (editTextEl2) editTextEl2.focus();
+      return;
+    }
+    saveTip.title = newTitle;
+    saveTip.text = newText;
+    saveTip.entities = normalizeTipEntities(modeTipEditDraft.entities);
+    saveTip.author = currentUsername || saveTip.author || "Editor";
+    saveTip.updatedAt = Date.now();
+    modeTipEditId = null; modeTipEditDraft = null; modeTipEditPickerOpen = false;
+    var saveSaved = persistStore();
+    renderKeepScroll();
+    savedToast("Tip", saveSaved);
+    return;
+  }
+  var tipDeleteBtn = e.target.closest("[data-tip-delete]");
+  if (tipDeleteBtn) {
+    if (!isEditor()) return;
+    var deleteModeKey = currentModeKey();
+    if (!deleteModeKey) return;
+    var deleteTipId = tipDeleteBtn.getAttribute("data-tip-delete");
+    var deleteTip = modeTipsFor(deleteModeKey).filter(function(t){ return t.id === deleteTipId; })[0];
+    if (!deleteTip) return;
+    askConfirm("Delete this tip?",
+      "The tip" + (deleteTip.title ? " “" + deleteTip.title + "”" : "") + " in "
+        + (MODES[deleteModeKey] || deleteModeKey) + " is removed. This cannot be undone here.",
+      "Delete Tip",
+      function(){
+        MODE_TIPS[deleteModeKey] = modeTipsFor(deleteModeKey).filter(function(t){ return t.id !== deleteTipId; });
+        if (modeTipEditId === deleteTipId) { modeTipEditId = null; modeTipEditDraft = null; }
+        var delSaved = persistStore();
+        renderKeepScroll();
+        savedToast("Tip deleted", delSaved);
+      });
+    return;
+  }
   var nav = e.target.closest("[data-nav]");
   if (nav) {
     var navPage = nav.getAttribute("data-nav");
@@ -1685,6 +1840,22 @@ document.addEventListener("click", function(e){
 function onEditInput(e){
   if (e.target && e.target.id === "tierCommentText") { tierCommentDraft = e.target.value; return; }
   if (e.target && e.target.id === "tierCommentEditText") { tierCommentEditDraft = e.target.value; return; }
+  if (e.target && e.target.id === "modeTipTitle") { modeTipDraft.title = e.target.value; return; }
+  if (e.target && e.target.id === "modeTipText") { modeTipDraft.text = e.target.value; return; }
+  if (e.target && e.target.id === "modeTipEditTitle" && modeTipEditDraft) { modeTipEditDraft.title = e.target.value; return; }
+  if (e.target && e.target.id === "modeTipEditText" && modeTipEditDraft) { modeTipEditDraft.text = e.target.value; return; }
+  if (e.target && (e.target.id === "modeTipSearch" || e.target.id === "modeTipEditSearch")) {
+    var searchId = e.target.id;
+    if (searchId === "modeTipSearch") modeTipPickerQuery = e.target.value;
+    else modeTipEditPickerQuery = e.target.value;
+    renderKeepScroll("#" + searchId);
+    var searchEl = document.getElementById(searchId);
+    if (searchEl) {
+      var end = searchEl.value.length;
+      try { searchEl.setSelectionRange(end, end); } catch (err) {}
+    }
+    return;
+  }
   if (!state.editing || !editDraft) return;
   var t = e.target;
   if (t.id === "editIconFile" || t.id === "genericUpload") return;

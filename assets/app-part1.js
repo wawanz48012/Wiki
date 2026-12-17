@@ -275,6 +275,67 @@ function tierLabelForHero(rows, heroId){
   return "";
 }
 
+/* ---------- tips per mode: kartu editor di halaman Modes, bisa menempelkan
+   ikon entitas terkait (hero/item/legion/boss/figure/rune/badge/buff/
+   field item) supaya pembaca tahu persis yang dimaksud, mis. Queenata
+   dan item Legendary Elos di Pinata Party ---------- */
+var TIP_ENTITY_KINDS = [
+  { key:"hero", label:"Hero" },
+  { key:"item", label:"Item" },
+  { key:"legion", label:"Legion" },
+  { key:"boss", label:"Boss" },
+  { key:"figure", label:"Figure" },
+  { key:"rune", label:"Rune" },
+  { key:"badge", label:"Badge" },
+  { key:"buff", label:"Buff" },
+  { key:"fieldItem", label:"Field Item" }
+];
+function tipEntityKindLabel(kind){
+  for (var i = 0; i < TIP_ENTITY_KINDS.length; i++) if (TIP_ENTITY_KINDS[i].key === kind) return TIP_ENTITY_KINDS[i].label;
+  return kind;
+}
+function tipEntityList(kind){
+  return { hero:HEROES, item:ITEMS, legion:LEGION, boss:BOSSES, figure:FIGURES,
+    rune:RUNES, badge:BADGES, buff:BUFFS, fieldItem:FIELD_ITEMS }[kind] || [];
+}
+function tipEntityByRef(kind, id){
+  var list = tipEntityList(kind);
+  for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+  return null;
+}
+function normalizeTipEntities(list){
+  if (!Array.isArray(list)) return [];
+  var seen = {}, out = [];
+  list.forEach(function(ref){
+    if (!ref || typeof ref !== "object" || !ref.kind || !ref.id) return;
+    var key = ref.kind + ":" + ref.id;
+    if (seen[key]) return;
+    if (!TIP_ENTITY_KINDS.some(function(k){ return k.key === ref.kind; })) return;
+    seen[key] = true;
+    out.push({ kind:String(ref.kind), id:String(ref.id) });
+  });
+  return out;
+}
+function normalizeModeTips(src){
+  var out = {};
+  TIER_MODES.forEach(function(m){
+    var list = (src && Array.isArray(src[m.key])) ? src[m.key] : [];
+    out[m.key] = list.filter(function(t){
+      return t && typeof t === "object" && t.id && String(t.text || "").trim();
+    }).map(function(t){
+      return { id:String(t.id), title:String(t.title || "").trim(), text:String(t.text).trim(),
+        entities:normalizeTipEntities(t.entities),
+        author:String(t.author || ""), updatedAt:Number(t.updatedAt) || 0 };
+    });
+  });
+  return out;
+}
+var MODE_TIPS = normalizeModeTips(null);
+function modeTipsFor(key){
+  if (!MODE_TIPS[key]) MODE_TIPS[key] = [];
+  return MODE_TIPS[key];
+}
+
 /* ---------- store lokal menyeluruh: hasil edit editor menimpa tampilan,
    data bawaan di kode tidak berubah dan tetap jadi isi awal ---------- */
 var STORE_KEY = "isekai-gate-wiki-store-v2";
@@ -313,6 +374,9 @@ function applyWikiStore(store){
   if (store.itemHeroes && typeof store.itemHeroes === "object" && !Array.isArray(store.itemHeroes)) {
     ITEM_HEROES = store.itemHeroes;
   }
+  if (store.modeTips && typeof store.modeTips === "object" && !Array.isArray(store.modeTips)) {
+    MODE_TIPS = normalizeModeTips(store.modeTips);
+  }
   syncTierHeroLabels();
   return true;
 }
@@ -323,7 +387,7 @@ function wikiStoreSnapshot(){
     heroes:HEROES, items:ITEMS, figures:FIGURES, badges:BADGES, runes:RUNES, legion:LEGION, bosses:BOSSES,
     buffs:BUFFS, fieldItems:FIELD_ITEMS, others:OTHERS,
     tierRows:TIER_LISTS["gate-defense"].rows, tierLists:TIER_LISTS, tierVersion:2,
-    guides:GUIDES, itemHeroes:ITEM_HEROES
+    guides:GUIDES, itemHeroes:ITEM_HEROES, modeTips:MODE_TIPS
   };
 }
 var backendSaveTimer = null;
@@ -425,6 +489,17 @@ function mergeWikiStores(base, local, remote){
     else return null;
   }
   merged.guides = guides;
+  var mergedModeTips = {};
+  for (var mi = 0; mi < TIER_MODES.length; mi++) {
+    var mkey = TIER_MODES[mi].key;
+    var mt = mergeStoreList(
+      base.modeTips && base.modeTips[mkey],
+      local.modeTips && local.modeTips[mkey],
+      remote.modeTips && remote.modeTips[mkey]);
+    if (!mt) return null;
+    mergedModeTips[mkey] = mt;
+  }
+  merged.modeTips = mergedModeTips;
   var mergedTierLists = mergeTierLists(base, local, remote);
   if (!mergedTierLists) return null;
   merged.tierLists = mergedTierLists;
@@ -555,6 +630,23 @@ var tierCommentPickerOpen = false;
 var tierCommentDraft = "";
 var tierCommentEditId = null;
 var tierCommentEditDraft = "";
+/* UI tips mode: draft kartu baru + kartu yang sedang diedit inline,
+   picker entitas (jenis + pencarian) untuk masing-masing form */
+var modeTipDraft = { title:"", text:"", entities:[] };
+var modeTipPickerOpen = false;
+var modeTipPickerKind = "hero";
+var modeTipPickerQuery = "";
+var modeTipEditId = null;
+var modeTipEditDraft = null;
+var modeTipEditPickerOpen = false;
+var modeTipEditPickerKind = "hero";
+var modeTipEditPickerQuery = "";
+function resetModeTipUi(){
+  modeTipDraft = { title:"", text:"", entities:[] };
+  modeTipPickerOpen = false; modeTipPickerKind = "hero"; modeTipPickerQuery = "";
+  modeTipEditId = null; modeTipEditDraft = null;
+  modeTipEditPickerOpen = false; modeTipEditPickerKind = "hero"; modeTipEditPickerQuery = "";
+}
 var currentUsername = "";
 var editDraft = null;
 var cropState = null;
@@ -1505,6 +1597,168 @@ function pageEmpty(title){
     + '<div class="empty-note"><strong>No data yet</strong>This list is still empty; editors will fill it in later.</div>';
 }
 
+
+/* ---------- kartu Tips di halaman Modes ---------- */
+function tipEntityIconHtml(kind, ent){
+  if (kind === "hero") return '<span class="mini">'+thumbHtml(ent)+'</span>';
+  if (ent.icon) return '<span class="mini"><img src="'+escAttr(ent.icon)+'" alt=""></span>';
+  if (kind === "rune") return '<span class="mini tip-entity-glyph">'+RUNE_GLYPH+'</span>';
+  return '<span class="mini"><span class="initial" aria-hidden="true">'+esc(ent.name.charAt(0))+'</span></span>';
+}
+function tipEntityMeta(kind, ent){
+  var meta = tipEntityKindLabel(kind);
+  if (ent.rarity) meta += " · " + ent.rarity;
+  return meta;
+}
+/* chip entitas terkait di kartu tips: ikon + nama + jenis/rarity.
+   Hero membuka profil, item membuka halaman item, sisanya membuka
+   halaman database-nya. */
+function tipEntityChipHtml(ref){
+  var ent = tipEntityByRef(ref.kind, ref.id);
+  if (!ent) return '';
+  var navAttr = "";
+  if (ref.kind === "hero") navAttr = ' data-hero="'+escAttr(ent.id)+'"';
+  else if (ref.kind === "item") navAttr = ' data-item="'+escAttr(ent.id)+'"';
+  else {
+    var page = { legion:"legion", boss:"bosses", figure:"figures", rune:"runes",
+      badge:"badges", buff:"buffs", fieldItem:"field-items" }[ref.kind];
+    if (page) navAttr = ' data-nav="'+page+'"';
+  }
+  return '<button type="button" class="tip-entity-chip"'+navAttr
+    + ' aria-label="View '+escAttr(tipEntityMeta(ref.kind, ent))+' '+escAttr(ent.name)+'">'
+    + tipEntityIconHtml(ref.kind, ent)
+    + '<span class="tip-entity-text"><span class="tip-entity-name">'+esc(ent.name)+'</span>'
+    + '<span class="tip-entity-meta">'+esc(tipEntityMeta(ref.kind, ent))+'</span></span></button>';
+}
+function tipEntitiesHtml(entities){
+  var chips = normalizeTipEntities(entities).map(tipEntityChipHtml).join("");
+  return chips ? '<div class="tip-entities" aria-label="Related entries">'+chips+'</div>' : '';
+}
+/* picker entitas untuk form tips: tab jenis, pencarian nama, grid ikon
+   yang bisa dicentang banyak. form = "add" atau "edit". */
+function tipPickerHtml(form, draft, pickerKind, query){
+  var selected = {};
+  normalizeTipEntities(draft.entities).forEach(function(ref){ selected[ref.kind + ":" + ref.id] = true; });
+  var tabs = TIP_ENTITY_KINDS.map(function(k){
+    return '<button type="button" class="chip'+(pickerKind === k.key ? " active" : "")+'"'
+      + ' data-tip-kind="'+k.key+'" data-tip-form="'+form+'" aria-pressed="'+(pickerKind === k.key)+'">'
+      + esc(k.label)+'</button>';
+  }).join("");
+  var q = String(query || "").trim().toLowerCase();
+  var list = tipEntityList(pickerKind).filter(function(ent){
+    return !q || String(ent.name).toLowerCase().indexOf(q) !== -1;
+  });
+  var shown = list.slice(0, 60);
+  var grid = shown.map(function(ent){
+    var sel = !!selected[pickerKind + ":" + ent.id];
+    return '<button type="button" class="tier-comment-pick tip-pick'+(sel ? " selected" : "")+'"'
+      + ' data-tip-entity-kind="'+pickerKind+'" data-tip-entity-id="'+escAttr(ent.id)+'"'
+      + ' data-tip-form="'+form+'" aria-pressed="'+sel+'"'
+      + ' aria-label="'+(sel ? "Remove " : "Attach ")+escAttr(ent.name)+'">'
+      + tipEntityIconHtml(pickerKind, ent)
+      + '<span>'+esc(ent.name)
+      + (ent.rarity ? ' <small>'+esc(ent.rarity)+'</small>' : '')
+      + '</span></button>';
+  }).join("");
+  return '<div class="tip-picker">'
+    + '<div class="toolbar tip-picker-tabs" role="group" aria-label="Related entry type">'+tabs+'</div>'
+    + '<input class="edit-input tip-picker-search" id="'+(form === "edit" ? "modeTipEditSearch" : "modeTipSearch")+'"'
+    + ' type="search" value="'+escAttr(query || "")+'" autocomplete="off"'
+    + ' placeholder="Search '+escAttr(tipEntityKindLabel(pickerKind))+' by name…"'
+    + ' aria-label="Search '+escAttr(tipEntityKindLabel(pickerKind))+' by name">'
+    + '<div class="tier-comment-picker tip-picker-grid" role="group" aria-label="Choose related entries">'
+    + (grid || '<p class="muted" style="margin:0">No matches.</p>')
+    + '</div>'
+    + (list.length > shown.length
+        ? '<p class="muted tip-picker-note">Showing '+shown.length+' of '+list.length+' — search by name to narrow it down.</p>'
+        : '')
+    + '</div>';
+}
+function tipSelectedHtml(form, draft){
+  var refs = normalizeTipEntities(draft.entities);
+  if (!refs.length) return '<p class="muted tip-selected-empty">No related entries attached yet.</p>';
+  return '<div class="tip-entities tip-selected" aria-label="Attached entries">'
+    + refs.map(function(ref){
+        var ent = tipEntityByRef(ref.kind, ref.id);
+        if (!ent) return '';
+        return '<span class="tip-entity-chip tip-entity-attached">'
+          + tipEntityIconHtml(ref.kind, ent)
+          + '<span class="tip-entity-text"><span class="tip-entity-name">'+esc(ent.name)+'</span>'
+          + '<span class="tip-entity-meta">'+esc(tipEntityMeta(ref.kind, ent))+'</span></span>'
+          + '<button type="button" class="tip-entity-remove" data-tip-remove-kind="'+ref.kind+'"'
+          + ' data-tip-remove-id="'+escAttr(ref.id)+'" data-tip-form="'+form+'"'
+          + ' aria-label="Remove '+escAttr(ent.name)+' from this tip">×</button></span>';
+      }).join("")
+    + '</div>';
+}
+function tipFormHtml(form, draft, pickerOpen, pickerKind, query, modeLabel){
+  var isEdit = form === "edit";
+  return '<div class="tier-comment-head"><strong>'+(isEdit ? "Edit tip" : "Add a tip")+'</strong>'
+    + '<span class="tier-comment-author">Attach the hero, item, boss, or other entries this tip is about.</span></div>'
+    + '<input class="edit-input" id="'+(isEdit ? "modeTipEditTitle" : "modeTipTitle")+'" type="text"'
+    + ' value="'+escAttr(draft.title || "")+'" autocomplete="off"'
+    + ' placeholder="Tip title (optional) — e.g. Queenata takes 1 damage per hit" aria-label="Tip title">'
+    + '<textarea class="edit-textarea tier-comment-textarea" id="'+(isEdit ? "modeTipEditText" : "modeTipText")+'"'
+    + ' aria-label="Tip text" placeholder="Write the tip for '+escAttr(modeLabel)
+    + ' — e.g. Queenata only takes 1 damage per hit, so use Legendary Elos to turn each hit into 5 hits.">'
+    + esc(draft.text || "") + '</textarea>'
+    + tipSelectedHtml(form, draft)
+    + '<div class="tier-comment-actions">'
+    + '<button type="button" class="mini-btn" data-tip-pick data-tip-form="'+form+'"'
+    + ' aria-expanded="'+pickerOpen+'">'+(pickerOpen ? "Close entry picker" : "[+] Attach hero / item / boss…")+'</button>'
+    + '</div>'
+    + (pickerOpen ? tipPickerHtml(form, draft, pickerKind, query) : '')
+    + '<div class="tier-comment-actions">'
+    + (isEdit
+        ? '<button type="button" class="mini-btn" data-tip-save>Save Tip</button>'
+          + '<button type="button" class="mini-btn" data-tip-cancel-edit>Cancel</button>'
+        : '<button type="button" class="mini-btn" data-tip-add>+ Add Tip</button>')
+    + '</div>';
+}
+function modeTipCardHtml(tip, modeKey, modeLabel){
+  var editor = isEditor();
+  if (editor && modeTipEditId === tip.id && modeTipEditDraft) {
+    return '<article class="tier-comment-card tip-card editor-only"><div class="tier-comment-main">'
+      + tipFormHtml("edit", modeTipEditDraft, modeTipEditPickerOpen,
+          modeTipEditPickerKind, modeTipEditPickerQuery, modeLabel)
+      + '</div></article>';
+  }
+  return '<article class="tier-comment-card tip-card"><div class="tier-comment-main">'
+    + '<div class="tier-comment-head">'
+    + '<strong class="tip-title">'+esc(tip.title || "Tip")+'</strong>'
+    + (tip.author ? '<span class="tier-comment-author">by '+esc(tip.author)+'</span>' : '')
+    + '</div>'
+    + tipEntitiesHtml(tip.entities)
+    + '<p class="tier-comment-text">'+esc(tip.text).replace(/\n/g, "<br>")+'</p>'
+    + (editor
+        ? '<div class="tier-comment-actions editor-only">'
+          + '<button type="button" class="mini-btn" data-tip-edit="'+escAttr(tip.id)+'">✎ Edit</button>'
+          + '<button type="button" class="mini-btn del" data-tip-delete="'+escAttr(tip.id)+'">Delete</button>'
+          + '</div>'
+        : '')
+    + '</div></article>';
+}
+function modeTipsHtml(modeKey){
+  var modeLabel = MODES[modeKey] || tierModeLabel(modeKey);
+  var tips = modeTipsFor(modeKey);
+  var cards = tips.map(function(t){ return modeTipCardHtml(t, modeKey, modeLabel); }).join("");
+  return '<section class="tier-comments mode-tips" aria-label="Tips for '+escAttr(modeLabel)+'">'
+    + '<h2 class="tier-comments-title">Tips — '+esc(modeLabel)+'</h2>'
+    + '<p class="page-sub">Editor tips for '+esc(modeLabel)
+    + '. Each tip can show the hero, item, legion, boss, figure, rune, badge, buff, or field item it is about.</p>'
+    + '<div class="tier-comment-list">'
+    + (cards || '<div class="empty-note"><strong>No tips yet</strong>'
+        + (isEditor() ? 'Use the card below to add the first one.' : 'Editors will add tips here later.')
+        + '</div>')
+    + (isEditor()
+        ? '<article class="tier-comment-card tip-card editor-only"><div class="tier-comment-main">'
+          + tipFormHtml("add", modeTipDraft, modeTipPickerOpen,
+              modeTipPickerKind, modeTipPickerQuery, modeLabel)
+          + '</div></article>'
+        : '')
+    + '</div></section>';
+}
+
 function pageMode(key){
   var guide = GUIDES["mode:" + key];
   if (!guide) return pageEmpty(MODES[key] || "Mode");
@@ -1516,6 +1770,7 @@ function pageMode(key){
     + '<h1>'+esc(guide.title)+'</h1>'
     + '<p class="guide-desc">'+esc(guide.desc || "Not filled yet")+'</p>'
     + guideSectionsHtml(guide)
+    + modeTipsHtml(key)
     + '</article>';
 }
 
