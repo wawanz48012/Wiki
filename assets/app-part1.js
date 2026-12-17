@@ -474,7 +474,8 @@ function runeAccordion(r, prefix, heroCtx){
   var icon = r.icon
     ? '<img src="'+escAttr(r.icon)+'" alt="">'
     : RUNE_GLYPH;
-  var card = '<span class="acc-card-icon rune">'+icon+'</span>'
+  var sizeMatch = /Size\s*([123])/.exec(r.total || "");
+  var card = '<span class="acc-card-icon rune'+(sizeMatch ? ' rune-size-'+sizeMatch[1] : '')+'">'+icon+'</span>'
     + '<span class="acc-name">'+esc(r.name)+'</span>';
   var meta = "";
   if (r.level) meta += '<span class="rune-lv">'+esc(r.level)+'</span>';

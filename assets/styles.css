@@ -434,9 +434,12 @@ button.item-head-icon .upload-badge{position:absolute;left:0;right:0;bottom:0;ba
 .acc-item.legendary.open .acc-card{border-color:#f472b6;box-shadow:0 0 0 1px #f472b6,0 10px 26px rgba(0,0,0,.4)}
 .acc-card-icon{width:min(96px,84%);aspect-ratio:1/1;display:grid;place-items:center;overflow:hidden;
   border:1px solid rgba(255,255,255,.2);border-radius:12px;background:#f3e7d3;box-shadow:0 8px 20px rgba(0,0,0,.38)}
-.acc-card-icon.rune{width:min(132px,96%);aspect-ratio:2/1;background:linear-gradient(150deg,#1b2440,#101623);color:#7db3ff}
+.acc-card-icon.rune{width:min(112px,92%);aspect-ratio:13/9;background:linear-gradient(150deg,#1b2440,#101623);color:#7db3ff}
+.acc-card-icon.rune-size-1{width:min(84px,72%);aspect-ratio:1/1}
+.acc-card-icon.rune-size-2{width:min(112px,92%);aspect-ratio:13/9}
+.acc-card-icon.rune-size-3{width:min(132px,96%);aspect-ratio:7/2}
 .acc-card-icon img{width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
-.acc-card-icon.rune img{object-fit:contain;padding:3px}
+.acc-card-icon.rune img{width:100%;height:100%;object-fit:contain;object-position:center;image-rendering:pixelated;padding:0}
 .acc-card-icon svg{width:44px;height:44px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linejoin:round}
 .acc-name{display:block;margin-top:auto;padding-top:13px;font-family:"Rajdhani",sans-serif;font-size:19px;font-weight:700;line-height:1.22;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.55);overflow-wrap:anywhere}
 .acc-panel{grid-column:1/-1;padding:16px;background:var(--bg2);border:1px solid var(--accent)}
