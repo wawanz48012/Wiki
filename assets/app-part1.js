@@ -399,7 +399,7 @@ function restoreEditorPreview(){
   document.body.classList.toggle("logged-in", on);
   document.body.classList.toggle("viewer", !on);
 }
-var state = { page:"introduction", hero:null, item:null, tab:"ba", skinTab:"hero", query:"", rarity:"All", itemRarity:"All", runeCat:"All", editing:false };
+var state = { page:"introduction", hero:null, item:null, tab:"ba", skinTab:"hero", query:"", rarity:"All", itemRarity:"All", runeCat:"All", runeSizes:[3,2,1], editing:false };
 var editDraft = null;
 var cropState = null;
 var pageTitle = "Introduction";
@@ -479,6 +479,13 @@ function runeCategory(r){
   var m = /\((Attack|Dash|Ult)\)\s*$/.exec(String(r.name || ""));
   if (m) return m[1] === "Attack" ? "Basic Attack" : (m[1] === "Dash" ? "Dash" : "Ultimate");
   return "";
+}
+/* ukuran tile rune dari data master ("Size 1/2/3 rune slot") */
+function runeSize(r){
+  var direct = Number(r.size || r.tileSize || r.slotSize);
+  if (direct === 1 || direct === 2 || direct === 3) return direct;
+  var m = /Size\s*([123])/.exec(String(r.total || ""));
+  return m ? Number(m[1]) : 0;
 }
 function runeAccordion(r, prefix, heroCtx){
   /* card hanya ikon besar + nama; level/rarity/Equipped tampil di dalam dropdown */
@@ -1104,17 +1111,25 @@ function pageRunes(){
     return '<button class="chip'+(state.runeCat===c?" active":"")+'" data-rune-cat="'+c+'" aria-pressed="'+(state.runeCat===c)+'">'
       + (c === "All" ? "" : '<span class="rune-cat-dot" aria-hidden="true"></span>') + c + '</button>';
   }).join("");
+  var sizeChecks = '<label class="rune-size-check"><input type="checkbox" data-rune-size-all'
+    + (state.runeSizes.length === 3 ? ' checked' : '') + '> Show All</label>'
+    + [3,2,1].map(function(s){
+        return '<label class="rune-size-check"><input type="checkbox" data-rune-size="'+s+'"'
+          + (state.runeSizes.indexOf(s) !== -1 ? ' checked' : '') + '> '+s+' tile</label>';
+      }).join("");
   var list = RUNES.filter(function(r){
-    return state.runeCat === "All" || runeCategory(r) === state.runeCat;
+    return (state.runeCat === "All" || runeCategory(r) === state.runeCat)
+      && state.runeSizes.indexOf(runeSize(r)) !== -1;
   });
   var rows = list.map(function(r){ return runeAccordion(r, "db-rune"); }).join("");
   return pageHead("Runes",
-      RUNES.length + ' runes and their effects. Card borders follow rarity — Normal brown, Rare blue, Epic gold, Legendary diamond. Filter by icon color: red Basic Attack, green Dash, blue Ultimate. Tap a card to view its effect.'
+      RUNES.length + ' runes and their effects. Card borders follow rarity — Normal brown, Rare blue, Epic gold, Legendary diamond. Filter by icon color: red Basic Attack, green Dash, blue Ultimate, and tick the tile sizes to show. Tap a card to view its effect.'
       + (isEditor() ? ' Tap <b>+ Add Rune</b> for a new rune, or <b>✎ Edit</b> on any card to change its name, icon, rarity, level, and effect — Delete is inside the edit form.' : ''),
       addBtn("rune", "Rune"))
     + '<div class="toolbar">' + chips + '</div>'
+    + '<div class="toolbar rune-size-toolbar" role="group" aria-label="Rune tile size">' + sizeChecks + '</div>'
     + (rows ? '<div class="acc-grid">'+rows+'</div>'
-      : '<div class="empty-note"><strong>No runes in this category</strong>Try another category filter.</div>');
+      : '<div class="empty-note"><strong>No runes match these filters</strong>Tick a tile size or try another category filter.</div>');
 }
 
 function pageFigures(){

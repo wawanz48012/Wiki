@@ -1494,6 +1494,22 @@ function onEditInput(e){
 }
 document.addEventListener("input", onEditInput);
 document.addEventListener("change", function(e){
+  if (e.target.hasAttribute && e.target.hasAttribute("data-rune-size-all")) {
+    state.runeSizes = e.target.checked ? [3,2,1] : [];
+    renderKeepScroll();
+    return;
+  }
+  var runeSizeVal = e.target.getAttribute && e.target.getAttribute("data-rune-size");
+  if (runeSizeVal) {
+    var sizeNum = Number(runeSizeVal);
+    if (e.target.checked) {
+      if (state.runeSizes.indexOf(sizeNum) === -1) state.runeSizes.push(sizeNum);
+    } else {
+      state.runeSizes = state.runeSizes.filter(function(s){ return s !== sizeNum; });
+    }
+    renderKeepScroll();
+    return;
+  }
   var tierMove = e.target.getAttribute && e.target.getAttribute("data-tier-move");
   if (tierMove && editDraft && editKind === "tier") {
     var fromIdx = Number(e.target.getAttribute("data-tier-from"));
