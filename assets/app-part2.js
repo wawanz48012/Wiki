@@ -234,6 +234,10 @@ function saveAnyEdit(){
   }
   if (!requireName(draft.name, editKind + " name")) return;
   draft.name = draft.name.trim();
+  if (editKind === "other") {
+    normalizeOther(draft);
+    if (!requireName(draft.name, "other name")) return;
+  }
   if (editKind === "hero") {
     draft.statsRows = (draft.statsRows || []).filter(function(r){ return String(r.key || "").trim(); })
       .map(function(r){ return { key:r.key.trim(), value:String(r.value || "").trim() }; });
@@ -648,7 +652,6 @@ function pageStatusEdit(kind){
         + fField("Category", fSelect("cat", d.cat, cats.map(function(c){ return [c.key, c.label]; })))
         + fField("Source", fText("source", d.source, isBuff ? "e.g. Mel — Ultimate" : "e.g. Pickup"), true)
         + fField("Duration (optional)", fText("duration", d.duration, "e.g. 3s · max 3 stacks"))
-        + fField("Game data key (optional)", fText("key", d.key, "e.g. Hero11100_UltBuff"))
         + fUpload("Icon", "icon", d.icon, "square")
         + fField(isOther ? "Use / Description" : "Effect", fArea("desc", d.desc, isOther ? "What this icon is used for" : "Effect description"), true)
         + '</div>')

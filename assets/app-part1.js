@@ -112,11 +112,27 @@ function normalizeBuff(b){
   b.icon = cleanIconSrc(b.icon);
   return b;
 }
+function normalizeOther(b){
+  normalizeBuff(b);
+  /* Nama Others berasal dari nama aset game; angka ID/varian di nama tidak
+     ditampilkan. Nama portrait resmi dipertahankan apa adanya (mis. A-7999,
+     No. 4 Batter Mel), begitu pula jumlah dalam kurung seperti Rune Box (10x). */
+  if (b.cat !== "portrait") {
+    b.name = String(b.name || "")
+      .replace(/(^|\s)\d+(?=\s|$)/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+  b.source = String(b.source || "")
+    .replace(/^Portrait for hero skin \d+\.?$/i, "Hero skin portrait.")
+    .replace(/\bhero skin \d+\b/gi, "hero skin");
+  return b;
+}
 LEGION.forEach(normalizeUnit);
 BOSSES.forEach(normalizeUnit);
 BUFFS.forEach(normalizeBuff);
 FIELD_ITEMS.forEach(normalizeBuff);
-OTHERS.forEach(normalizeBuff);
+OTHERS.forEach(normalizeOther);
 TIER_ROWS.forEach(function(r){ r.note = r.note || ""; if (!Array.isArray(r.ids)) r.ids = []; });
 
 /* ---------- tier list: definisi 8 warna + migrasi data lama ----------
@@ -360,7 +376,7 @@ function applyWikiStore(store){
   if (validList(store.bosses)) BOSSES = store.bosses.map(normalizeUnit);
   if (validList(store.buffs)) BUFFS = store.buffs.map(normalizeBuff);
   if (validList(store.fieldItems)) FIELD_ITEMS = store.fieldItems.map(normalizeBuff);
-  if (validList(store.others)) OTHERS = store.others.map(normalizeBuff);
+  if (validList(store.others)) OTHERS = store.others.map(normalizeOther);
   if (store.tierLists || Array.isArray(store.tierRows)) {
     TIER_LISTS = tierListsFromStore(store);
     TIER_ROWS = TIER_LISTS["gate-defense"].rows;
@@ -1561,8 +1577,7 @@ function statusAccordion(b, prefix, kind, cats){
     + '<span class="acc-cat '+escAttr(b.cat)+'">'+esc(unitCatLabel(cats, b.cat))+'</span></div>'
     + (b.source ? '<div class="acc-effect"><span class="acc-effect-label">Source</span><p>'+esc(b.source)+'</p></div>' : '')
     + (b.duration ? '<div class="acc-stat-list"><span>Duration <b>'+esc(b.duration)+'</b></span></div>' : '')
-    + '<div class="acc-effect"><span class="acc-effect-label">'+(isOther ? "Use / Description" : "Effect")+'</span><p>'+esc(b.desc || "Not filled yet")+'</p></div>'
-    + (b.key ? '<p class="acc-note">Game data key: '+esc(b.key)+'</p>' : '');
+    + '<div class="acc-effect"><span class="acc-effect-label">'+(isOther ? "Use / Description" : "Effect")+'</span><p>'+esc(b.desc || "Not filled yet")+'</p></div>';
   return accItem(prefix, b.id, "", card, panel,
     "View " + (isBuff ? "buff" : isOther ? "icon" : "field item") + ": " + b.name, kind);
 }
