@@ -399,7 +399,7 @@ function restoreEditorPreview(){
   document.body.classList.toggle("logged-in", on);
   document.body.classList.toggle("viewer", !on);
 }
-var state = { page:"introduction", hero:null, item:null, tab:"ba", skinTab:"hero", query:"", rarity:"All", itemRarity:"All", editing:false };
+var state = { page:"introduction", hero:null, item:null, tab:"ba", skinTab:"hero", query:"", rarity:"All", itemRarity:"All", runeCat:"All", editing:false };
 var editDraft = null;
 var cropState = null;
 var pageTitle = "Introduction";
@@ -469,6 +469,17 @@ function badgeAccordion(b, prefix, heroCtx){
     + ownerChipsHtml(b) + '</div>';
   return accItem(prefix, b.id, "", card, panel, "View badge effect: " + b.name, "badge");
 }
+/* kategori rune dari warna ikon: merah Basic Attack, hijau Dash, biru Ulti;
+   data master menuliskannya sebagai suffix nama (Attack)/(Dash)/(Ult) */
+function runeCategory(r){
+  var raw = String(r.category || r.skill || r.skillType || "").toLowerCase();
+  if (raw.indexOf("dash") !== -1) return "Dash";
+  if (raw.indexOf("ult") !== -1) return "Ultimate";
+  if (raw.indexOf("attack") !== -1 || raw === "ba") return "Basic Attack";
+  var m = /\((Attack|Dash|Ult)\)\s*$/.exec(String(r.name || ""));
+  if (m) return m[1] === "Attack" ? "Basic Attack" : (m[1] === "Dash" ? "Dash" : "Ultimate");
+  return "";
+}
 function runeAccordion(r, prefix, heroCtx){
   /* card hanya ikon besar + nama; level/rarity/Equipped tampil di dalam dropdown */
   var icon = r.icon
@@ -489,7 +500,7 @@ function runeAccordion(r, prefix, heroCtx){
     + (r.total ? '<p class="rune-total">'+esc(r.total)+'</p>' : '')
     + '</div>'
     + (heroCtx && runeEquipped ? '<p class="acc-note">Recommended for '+esc(heroCtx.name)+'</p>' : '');
-  return accItem(prefix, r.id, r.rarity ? r.rarity.toLowerCase() : "", card, panel, "View rune effect: " + r.name, "rune");
+  return accItem(prefix, r.id, "rune-item" + (r.rarity ? " rarity-" + rarityClass(r.rarity) : ""), card, panel, "View rune effect: " + r.name, "rune");
 }
 
 function figureCatLabel(key){
@@ -1088,13 +1099,22 @@ function pageBadges(){
 
 function pageRunes(){
   pageTitle = "Runes";
-  var rows = RUNES.map(function(r){ return runeAccordion(r, "db-rune"); }).join("");
+  var cats = ["All", "Basic Attack", "Dash", "Ultimate"];
+  var chips = cats.map(function(c){
+    return '<button class="chip'+(state.runeCat===c?" active":"")+'" data-rune-cat="'+c+'" aria-pressed="'+(state.runeCat===c)+'">'
+      + (c === "All" ? "" : '<span class="rune-cat-dot" aria-hidden="true"></span>') + c + '</button>';
+  }).join("");
+  var list = RUNES.filter(function(r){
+    return state.runeCat === "All" || runeCategory(r) === state.runeCat;
+  });
+  var rows = list.map(function(r){ return runeAccordion(r, "db-rune"); }).join("");
   return pageHead("Runes",
-      'Runes and their effects, with levels as shown in the screenshots. Tap a card to view its effect.'
+      RUNES.length + ' runes and their effects. Card borders follow rarity — Normal brown, Rare blue, Epic gold, Legendary diamond. Filter by icon color: red Basic Attack, green Dash, blue Ultimate. Tap a card to view its effect.'
       + (isEditor() ? ' Tap <b>+ Add Rune</b> for a new rune, or <b>✎ Edit</b> on any card to change its name, icon, rarity, level, and effect — Delete is inside the edit form.' : ''),
       addBtn("rune", "Rune"))
+    + '<div class="toolbar">' + chips + '</div>'
     + (rows ? '<div class="acc-grid">'+rows+'</div>'
-      : '<div class="empty-note"><strong>No runes yet</strong>'+(isEditor() ? 'Tap + Add Rune to add the first one.' : 'Editors will fill this in later.')+'</div>');
+      : '<div class="empty-note"><strong>No runes in this category</strong>Try another category filter.</div>');
 }
 
 function pageFigures(){

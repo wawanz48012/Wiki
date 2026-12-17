@@ -148,6 +148,16 @@ main{margin-left:var(--sidebar);padding:26px 28px 60px;max-width:calc(var(--side
 .chip[data-item-rarity="Rare"].active{background:#2563eb;border-color:#60a5fa;color:#fff}
 .chip[data-item-rarity="Normal"].active{background:#8a6d3b;border-color:#d8b98a;color:#fff}
 .chip[data-item-rarity="Legendary"].active{background:linear-gradient(135deg,#c4b5fd,#ede9fe 55%,#fff);border-color:#fff;color:#4c1d95;box-shadow:0 0 14px rgba(233,213,255,.75)}
+/* filter kategori rune mengikuti warna ikon: merah BA, hijau Dash, biru Ulti */
+.chip[data-rune-cat]{display:inline-flex;align-items:center;gap:8px}
+.rune-cat-dot{width:10px;height:10px;border-radius:50%;flex:0 0 10px;box-shadow:0 0 8px currentColor}
+.chip[data-rune-cat="Basic Attack"] .rune-cat-dot{background:#ef4444;color:#ef4444}
+.chip[data-rune-cat="Dash"] .rune-cat-dot{background:#22c55e;color:#22c55e}
+.chip[data-rune-cat="Ultimate"] .rune-cat-dot{background:#3b82f6;color:#3b82f6}
+.chip[data-rune-cat="Basic Attack"].active{background:#b91c1c;border-color:#f87171;color:#fff}
+.chip[data-rune-cat="Dash"].active{background:#15803d;border-color:#4ade80;color:#fff}
+.chip[data-rune-cat="Ultimate"].active{background:#1d4ed8;border-color:#60a5fa;color:#fff}
+.chip[data-rune-cat].active .rune-cat-dot{background:#fff;color:#fff}
 .empty-note{border:1px dashed var(--line);border-radius:var(--radius);padding:38px 22px;text-align:center;color:var(--muted);background:rgba(21,27,40,.5)}
 .empty-note strong{display:block;color:var(--text);font-family:"Rajdhani",sans-serif;font-size:20px;letter-spacing:.03em;margin-bottom:4px}
 
@@ -432,6 +442,26 @@ button.item-head-icon .upload-badge{position:absolute;left:0;right:0;bottom:0;ba
 .acc-item.open .acc-card{border-color:var(--accent2);box-shadow:0 0 0 1px var(--accent2),0 10px 26px rgba(0,0,0,.4);
   background:linear-gradient(180deg,#1e3049 0%,#1a4540 58%,#20574c 100%)}
 .acc-item.legendary.open .acc-card{border-color:#f472b6;box-shadow:0 0 0 1px #f472b6,0 10px 26px rgba(0,0,0,.4)}
+/* card rune: border warna rarity, background gelap dengan tint pudar
+   warna yang sama — Normal coklat, Rare biru, Epic emas,
+   Legendary diamond ungu-putih menyala */
+.acc-item.rune-item .acc-card{border-width:2px}
+.acc-item.rune-item.rarity-normal .acc-card{border-color:#b07a45;
+  background:linear-gradient(180deg,rgba(176,122,69,.24),rgba(122,78,40,.16) 58%,rgba(74,48,28,.30)),linear-gradient(180deg,#1a2739,#101722)}
+.acc-item.rune-item.rarity-rare .acc-card{border-color:#3b82f6;
+  background:linear-gradient(180deg,rgba(59,130,246,.24),rgba(37,99,235,.15) 58%,rgba(23,52,110,.30)),linear-gradient(180deg,#1a2739,#101722)}
+.acc-item.rune-item.rarity-epic .acc-card{border-color:#f5c542;
+  background:linear-gradient(180deg,rgba(245,197,66,.23),rgba(217,164,32,.14) 58%,rgba(110,82,18,.30)),linear-gradient(180deg,#1a2739,#101722)}
+.acc-item.rune-item.rarity-legendary .acc-card{border-color:#ede9fe;
+  background:linear-gradient(180deg,rgba(233,213,255,.28),rgba(196,181,253,.17) 58%,rgba(109,86,180,.30)),linear-gradient(180deg,#1a2739,#101722);
+  box-shadow:0 0 14px rgba(233,213,255,.38),inset 0 0 18px rgba(233,213,255,.10)}
+.acc-item.rune-item .acc-card:hover{filter:brightness(1.10)}
+.acc-item.rune-item.open .acc-card{box-shadow:0 0 0 1px currentColor,0 10px 26px rgba(0,0,0,.4)}
+.acc-item.rune-item.rarity-normal.open .acc-card{border-color:#d8a266;color:#d8a266}
+.acc-item.rune-item.rarity-rare.open .acc-card{border-color:#60a5fa;color:#60a5fa}
+.acc-item.rune-item.rarity-epic.open .acc-card{border-color:#ffd34d;color:#ffd34d}
+.acc-item.rune-item.rarity-legendary.open .acc-card{border-color:#fff;color:#ede9fe;
+  box-shadow:0 0 0 1px #fff,0 0 20px rgba(233,213,255,.65),0 10px 26px rgba(0,0,0,.4)}
 .acc-card-icon{width:min(96px,84%);aspect-ratio:1/1;display:grid;place-items:center;overflow:hidden;
   border:1px solid rgba(255,255,255,.2);border-radius:12px;background:#f3e7d3;box-shadow:0 8px 20px rgba(0,0,0,.38)}
 /* rune: wadah tinggi tetap, ikon ditengahkan flex; gambar setinggi

@@ -1437,6 +1437,8 @@ document.addEventListener("click", function(e){
   if (card) { go("profile", { hero:card.getAttribute("data-hero") }); return; }
   var itemCardEl = e.target.closest("[data-item]");
   if (itemCardEl) { go("item", { item:itemCardEl.getAttribute("data-item") }); return; }
+  var runeChip = e.target.closest("[data-rune-cat]");
+  if (runeChip) { state.runeCat = runeChip.getAttribute("data-rune-cat"); render(); return; }
   var itemChip = e.target.closest("[data-item-rarity]");
   if (itemChip) { state.itemRarity = itemChip.getAttribute("data-item-rarity"); render(); return; }
   var chip = e.target.closest("[data-rarity]");
