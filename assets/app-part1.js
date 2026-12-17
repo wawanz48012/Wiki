@@ -193,6 +193,86 @@ function syncTierHeroLabels(){
   });
 }
 
+/* ---------- tier list per mode: Gate Defense, Pinata Party, Boss Rush,
+   Rift Raid. Tier list lama menjadi Gate Defense; mode lain mulai dari
+   salinan struktur yang sama dan bisa diedit sendiri-sendiri. Tiap mode
+   juga punya komentar editor per hero (alasan hero ada di tier itu). */
+var TIER_MODES = [
+  { key:"gate-defense", label:"Gate Defense" },
+  { key:"pinata-party", label:"Pinata Party" },
+  { key:"boss-rush", label:"Boss Rush" },
+  { key:"rift-raid", label:"Rift Raid" }
+];
+function tierModeLabel(key){
+  for (var i = 0; i < TIER_MODES.length; i++) if (TIER_MODES[i].key === key) return TIER_MODES[i].label;
+  return "Gate Defense";
+}
+function isTierModeKey(key){
+  return TIER_MODES.some(function(m){ return m.key === key; });
+}
+function cloneTierRows(rows){ return JSON.parse(JSON.stringify(rows || [])); }
+function normalizeTierComments(list){
+  if (!Array.isArray(list)) return [];
+  return list.filter(function(c){
+    return c && typeof c === "object" && c.id && heroById(c.heroId) && String(c.text || "").trim();
+  }).map(function(c){
+    return { id:String(c.id), heroId:c.heroId, text:String(c.text).trim(),
+      author:String(c.author || ""), updatedAt:Number(c.updatedAt) || 0 };
+  });
+}
+function normalizeTierRowsList(rows, tierVersion){
+  var loaded = (Array.isArray(rows) ? rows : []).filter(function(r){
+    return r && typeof r === "object" && typeof r.tier === "string";
+  }).map(normalizeTierRow);
+  return Number(tierVersion) >= 2 ? loaded : migrateTierRows(loaded);
+}
+/* bangun TIER_LISTS dari store: format baru tierLists, atau format lama
+   tierRows (jadi Gate Defense, mode lain salinannya) */
+function tierListsFromStore(store){
+  var out = {};
+  var src = store && store.tierLists && typeof store.tierLists === "object" && !Array.isArray(store.tierLists)
+    ? store.tierLists : null;
+  var gateRows = null;
+  if (src && src["gate-defense"] && Array.isArray(src["gate-defense"].rows)) {
+    gateRows = normalizeTierRowsList(src["gate-defense"].rows, 2);
+  } else if (store && Array.isArray(store.tierRows)) {
+    gateRows = normalizeTierRowsList(store.tierRows, store.tierVersion);
+  } else {
+    gateRows = cloneTierRows(TIER_ROWS).map(normalizeTierRow);
+  }
+  TIER_MODES.forEach(function(m){
+    var entry = src ? src[m.key] : null;
+    if (entry && Array.isArray(entry.rows)) {
+      out[m.key] = { rows:normalizeTierRowsList(entry.rows, 2),
+        comments:normalizeTierComments(entry.comments) };
+    } else if (m.key === "gate-defense") {
+      out[m.key] = { rows:gateRows, comments:normalizeTierComments(entry && entry.comments) };
+    } else {
+      out[m.key] = { rows:cloneTierRows(gateRows), comments:[] };
+    }
+  });
+  return out;
+}
+var TIER_LISTS = tierListsFromStore(null);
+TIER_ROWS = TIER_LISTS["gate-defense"].rows;
+function currentTierModeKey(){
+  return (typeof state !== "undefined" && state && isTierModeKey(state.tierMode))
+    ? state.tierMode : "gate-defense";
+}
+function currentTierList(){ return TIER_LISTS[currentTierModeKey()]; }
+function currentTierRows(){ return currentTierList().rows; }
+function setTierRowsForMode(mode, rows){
+  if (!TIER_LISTS[mode]) TIER_LISTS[mode] = { rows:[], comments:[] };
+  TIER_LISTS[mode].rows = rows;
+  if (mode === "gate-defense") { TIER_ROWS = rows; syncTierHeroLabels(); }
+}
+function tierLabelForHero(rows, heroId){
+  for (var i = 0; i < (rows || []).length; i++) {
+    if ((rows[i].ids || []).indexOf(heroId) !== -1) return rows[i].tier;
+  }
+  return "";
+}
+
 /* ---------- store lokal menyeluruh: hasil edit editor menimpa tampilan,
    data bawaan di kode tidak berubah dan tetap jadi isi awal ---------- */
 var STORE_KEY = "isekai-gate-wiki-store-v2";
@@ -217,11 +297,9 @@ function applyWikiStore(store){
   if (validList(store.bosses)) BOSSES = store.bosses.map(normalizeUnit);
   if (validList(store.buffs)) BUFFS = store.buffs.map(normalizeBuff);
   if (validList(store.fieldItems)) FIELD_ITEMS = store.fieldItems.map(normalizeBuff);
-  if (Array.isArray(store.tierRows)) {
-    var loadedTiers = store.tierRows.filter(function(r){
-      return r && typeof r === "object" && typeof r.tier === "string";
-    }).map(normalizeTierRow);
-    TIER_ROWS = Number(store.tierVersion) >= 2 ? loadedTiers : migrateTierRows(loadedTiers);
+  if (store.tierLists || Array.isArray(store.tierRows)) {
+    TIER_LISTS = tierListsFromStore(store);
+    TIER_ROWS = TIER_LISTS["gate-defense"].rows;
   }
   if (store.guides && typeof store.guides === "object") {
     Object.keys(GUIDES).forEach(function(key){
@@ -241,7 +319,8 @@ function wikiStoreSnapshot(){
   return {
     heroes:HEROES, items:ITEMS, figures:FIGURES, badges:BADGES, runes:RUNES, legion:LEGION, bosses:BOSSES,
     buffs:BUFFS, fieldItems:FIELD_ITEMS,
-    tierRows:TIER_ROWS, tierVersion:2, guides:GUIDES, itemHeroes:ITEM_HEROES
+    tierRows:TIER_LISTS["gate-defense"].rows, tierLists:TIER_LISTS, tierVersion:2,
+    guides:GUIDES, itemHeroes:ITEM_HEROES
   };
 }
 var backendSaveTimer = null;
@@ -284,6 +363,45 @@ function mergeStoreList(baseList, localList, remoteList){
   Object.keys(chosen).forEach(function(id){ if (chosen[id] !== undefined && !seen[id]) out.push(chosen[id]); });
   return out;
 }
+/* tierLists mentah untuk merge: format lama tierRows dianggap Gate
+   Defense dengan mode lain salinannya, tanpa normalisasi/filter hero */
+function rawTierLists(store){
+  var out = {};
+  var src = store && store.tierLists && typeof store.tierLists === "object" && !Array.isArray(store.tierLists)
+    ? store.tierLists : null;
+  var gate = src && src["gate-defense"] && Array.isArray(src["gate-defense"].rows)
+    ? src["gate-defense"]
+    : { rows:(store && Array.isArray(store.tierRows)) ? store.tierRows : [], comments:[] };
+  TIER_MODES.forEach(function(m){
+    var entry = src ? src[m.key] : null;
+    if (entry && Array.isArray(entry.rows)) {
+      out[m.key] = { rows:entry.rows, comments:Array.isArray(entry.comments) ? entry.comments : [] };
+    } else if (m.key === "gate-defense") {
+      out[m.key] = { rows:gate.rows, comments:Array.isArray(gate.comments) ? gate.comments : [] };
+    } else {
+      out[m.key] = { rows:cloneTierRows(gate.rows), comments:[] };
+    }
+  });
+  return out;
+}
+/* merge per mode: baris tier satu mode utuh, komentar per id komentar,
+   jadi editor yang mengubah mode berbeda tidak saling menimpa */
+function mergeTierLists(base, local, remote){
+  var b = rawTierLists(base), l = rawTierLists(local), r = rawTierLists(remote);
+  var out = {};
+  for (var i = 0; i < TIER_MODES.length; i++) {
+    var key = TIER_MODES[i].key;
+    var rows;
+    if (storeEq(l[key].rows, b[key].rows)) rows = r[key].rows;
+    else if (storeEq(r[key].rows, b[key].rows)) rows = l[key].rows;
+    else if (storeEq(l[key].rows, r[key].rows)) rows = l[key].rows;
+    else return null;
+    var comments = mergeStoreList(b[key].comments, l[key].comments, r[key].comments);
+    if (!comments) return null;
+    out[key] = { rows:rows, comments:comments };
+  }
+  return out;
+}
 function mergeWikiStores(base, local, remote){
   if (!base || !local || !remote) return null;
   var merged = JSON.parse(JSON.stringify(remote));
@@ -304,7 +422,11 @@ function mergeWikiStores(base, local, remote){
     else return null;
   }
   merged.guides = guides;
-  var wholes = ["tierRows","itemHeroes"];
+  var mergedTierLists = mergeTierLists(base, local, remote);
+  if (!mergedTierLists) return null;
+  merged.tierLists = mergedTierLists;
+  merged.tierRows = mergedTierLists["gate-defense"].rows;
+  var wholes = ["itemHeroes"];
   for (var j = 0; j < wholes.length; j++) {
     var key = wholes[j];
     if (storeEq(local[key], base[key])) merged[key] = remote[key];
@@ -422,7 +544,15 @@ function restoreEditorPreview(){
   document.body.classList.toggle("logged-in", on);
   document.body.classList.toggle("viewer", !on);
 }
-var state = { page:"introduction", hero:null, item:null, tab:"ba", skinTab:"hero", query:"", rarity:"All", heroType:"All", itemRarity:"All", runeCat:"All", runeSizes:[3,2,1], editing:false };
+var state = { page:"introduction", hero:null, item:null, tab:"ba", skinTab:"hero", tierMode:"gate-defense", query:"", rarity:"All", heroType:"All", itemRarity:"All", runeCat:"All", runeSizes:[3,2,1], editing:false };
+/* UI komentar tier list: hero terpilih di kartu [+], picker terbuka,
+   draft teks, dan komentar yang sedang diedit inline */
+var tierCommentHeroId = null;
+var tierCommentPickerOpen = false;
+var tierCommentDraft = "";
+var tierCommentEditId = null;
+var tierCommentEditDraft = "";
+var currentUsername = "";
 var editDraft = null;
 var cropState = null;
 var pageTitle = "Introduction";
@@ -1090,10 +1220,109 @@ function pageItemEdit(it){
     + editBarHtml(editIsNew ? null : it.name);
 }
 
-function pageTierList(){
-  pageTitle = "Tier List";
+function tierModeTabsHtml(){
+  return '<div class="toolbar tier-mode-tabs" role="tablist" aria-label="Tier list mode">'
+    + TIER_MODES.map(function(m){
+        var active = currentTierModeKey() === m.key;
+        return '<button type="button" class="chip'+(active ? " active" : "")+'" role="tab"'
+          + ' aria-selected="'+active+'" data-tier-mode="'+m.key+'">'+esc(m.label)+'</button>';
+      }).join("")
+    + '</div>';
+}
+function tierCommentCardHtml(c, rows){
+  var h = heroById(c.heroId);
+  if (!h) return '';
+  var tier = tierLabelForHero(rows, h.id);
   var editor = isEditor();
-  var rows = TIER_ROWS.map(function(r, ri){
+  var head = '<div class="tier-comment-head">'
+    + '<button type="button" class="tier-comment-hero-name" data-hero="'+h.id+'"'
+    + ' aria-label="View profile of '+escAttr(h.name)+'">'+esc(h.name)+'</button>'
+    + (tier ? '<span class="tag tier">'+esc(tier)+'</span>' : '<span class="tag">Not in a tier yet</span>')
+    + (c.author ? '<span class="tier-comment-author">by '+esc(c.author)+'</span>' : '')
+    + '</div>';
+  if (editor && tierCommentEditId === c.id) {
+    return '<article class="tier-comment-card">'
+      + '<span class="tier-comment-icon '+rarityClass(h.rarity)+'"><span class="mini">'+thumbHtml(h)+'</span></span>'
+      + '<div class="tier-comment-main">' + head
+      + '<textarea class="edit-textarea tier-comment-textarea" id="tierCommentEditText"'
+      + ' aria-label="Edit comment for '+escAttr(h.name)+'"'
+      + ' placeholder="Why is '+escAttr(h.name)+' in this tier in '+escAttr(tierModeLabel(currentTierModeKey()))+'?">'
+      + esc(tierCommentEditDraft) + '</textarea>'
+      + '<div class="tier-comment-actions">'
+      + '<button type="button" class="mini-btn" data-tier-comment-save="'+escAttr(c.id)+'">Save Comment</button>'
+      + '<button type="button" class="mini-btn" data-tier-comment-cancel-edit>Cancel</button>'
+      + '</div></div></article>';
+  }
+  return '<article class="tier-comment-card">'
+    + '<button type="button" class="tier-comment-icon '+rarityClass(h.rarity)+'" data-hero="'+h.id+'"'
+    + ' aria-label="View profile of '+escAttr(h.name)+'"><span class="mini">'+thumbHtml(h)+'</span></button>'
+    + '<div class="tier-comment-main">' + head
+    + '<p class="tier-comment-text">'+esc(c.text).replace(/\n/g, "<br>")+'</p>'
+    + (editor
+        ? '<div class="tier-comment-actions editor-only">'
+          + '<button type="button" class="mini-btn" data-tier-comment-edit="'+escAttr(c.id)+'">✎ Edit</button>'
+          + '<button type="button" class="mini-btn del" data-tier-comment-delete="'+escAttr(c.id)+'">Delete</button>'
+          + '</div>'
+        : '')
+    + '</div></article>';
+}
+function tierCommentAddCardHtml(modeLabel){
+  var selected = tierCommentHeroId ? heroById(tierCommentHeroId) : null;
+  var picker = tierCommentPickerOpen
+    ? '<div class="tier-comment-picker" role="listbox" aria-label="Choose a hero">'
+      + sortedHeroes(HEROES).map(function(h){
+          var sel = selected && selected.id === h.id;
+          return '<button type="button" class="tier-comment-pick'+(sel ? " selected" : "")+'"'
+            + ' data-tier-comment-hero="'+h.id+'" role="option" aria-selected="'+(!!sel)+'"'
+            + ' aria-label="Comment on '+escAttr(h.name)+'">'
+            + '<span class="mini">'+thumbHtml(h)+'</span><span>'+esc(h.name)+'</span></button>';
+        }).join("")
+      + '</div>'
+    : '';
+  return '<article class="tier-comment-card tier-comment-add editor-only">'
+    + '<button type="button" class="tier-comment-icon tier-comment-plus'
+    + (selected ? ' '+rarityClass(selected.rarity) : '') + '" data-tier-comment-pick'
+    + ' aria-expanded="'+tierCommentPickerOpen+'"'
+    + ' aria-label="'+(selected ? "Change hero, currently " + escAttr(selected.name) : "Choose a hero to comment on")+'">'
+    + (selected
+        ? '<span class="mini">'+thumbHtml(selected)+'</span><span class="tier-comment-plus-badge" aria-hidden="true">+</span>'
+        : '<span class="tier-comment-plus-sign" aria-hidden="true">+</span>')
+    + '</button>'
+    + '<div class="tier-comment-main">'
+    + '<div class="tier-comment-head"><strong>Add editor comment</strong>'
+    + '<span class="tier-comment-author">'
+    + (selected ? esc(selected.name) : 'Tap [+] on the left to choose a hero')
+    + '</span></div>'
+    + picker
+    + '<textarea class="edit-textarea tier-comment-textarea" id="tierCommentText"'
+    + ' aria-label="New tier comment"'
+    + ' placeholder="Why is this hero in this tier in '+escAttr(modeLabel)+'? e.g. Sion is T0.5 in Gate Defense but T3 in Pinata Party because…">'
+    + esc(tierCommentDraft) + '</textarea>'
+    + '<div class="tier-comment-actions">'
+    + '<button type="button" class="mini-btn" data-tier-comment-add>+ Add Comment</button>'
+    + '</div></div></article>';
+}
+function tierCommentsHtml(rows){
+  var modeLabel = tierModeLabel(currentTierModeKey());
+  var comments = currentTierList().comments || [];
+  var cards = comments.map(function(c){ return tierCommentCardHtml(c, rows); }).join("");
+  return '<section class="tier-comments" aria-label="Editor comments for '+escAttr(modeLabel)+'">'
+    + '<h2 class="tier-comments-title">Editor Comments — '+esc(modeLabel)+'</h2>'
+    + '<p class="page-sub">Why heroes sit in their tier in '+esc(modeLabel)
+    + '. A hero can be strong in one mode and weak in another, so each mode has its own notes.</p>'
+    + '<div class="tier-comment-list">'
+    + (cards || '<div class="empty-note"><strong>No editor comments yet</strong>'
+        + (isEditor() ? 'Use the [+] card below to add the first one.' : 'Editors will add notes here later.')
+        + '</div>')
+    + (isEditor() ? tierCommentAddCardHtml(modeLabel) : '')
+    + '</div></section>';
+}
+function pageTierList(){
+  pageTitle = "Tier List — " + tierModeLabel(currentTierModeKey());
+  var editor = isEditor();
+  var modeLabel = tierModeLabel(currentTierModeKey());
+  var rowsList = currentTierRows();
+  var rows = rowsList.map(function(r, ri){
     var heroes = (r.ids || []).map(heroById).filter(function(h){ return h; }).map(function(h){
       return '<button class="tier-hero '+rarityClass(h.rarity)+'" data-hero="'+h.id+'" title="'+escAttr(h.name)+'" aria-label="View profile of '+escAttr(h.name)+'"><span class="mini">'+thumbHtml(h)+'</span><span class="tier-hero-name" aria-hidden="true">'+esc(h.name)+'</span></button>';
     }).join("");
@@ -1106,7 +1335,7 @@ function pageTierList(){
         + '<button type="button" class="tier-shift-btn" data-tier-shift="-1" data-tier-index="'+ri+'"'
         + (ri === 0 ? ' disabled' : '')+' aria-label="Move '+escAttr(r.tier)+' tier up">↑</button>'
         + '<button type="button" class="tier-shift-btn" data-tier-shift="1" data-tier-index="'+ri+'"'
-        + (ri === TIER_ROWS.length - 1 ? ' disabled' : '')+' aria-label="Move '+escAttr(r.tier)+' tier down">↓</button>'
+        + (ri === rowsList.length - 1 ? ' disabled' : '')+' aria-label="Move '+escAttr(r.tier)+' tier down">↓</button>'
         + '</div>'
       : '';
     return '<div class="tier-row '+tierClsFor(r.tier, r.cls)+'" data-tier-row><div class="tier-label">'+esc(r.tier)+'</div>'
@@ -1114,11 +1343,14 @@ function pageTierList(){
       + (r.note ? '<p class="muted tier-note">'+esc(r.note)+'</p>' : '')
       + '</div>' + controls + '</div>';
   }).join("");
-  return pageHead("Tier List",
-      'Hero rankings for Gate Defense mode. Tap a hero icon to open their profile.'
-      + (editor ? ' Drag the <b>⠿ handle</b> on a tier row to shift it up or down right here, or tap <b>✎ Edit Tier List</b> to add a tier above/below, edit labels and colors, delete a tier, and move heroes between tiers.' : ''),
-      pageEditBtn("Tier List"))
-    + '<div class="tier-rows">'+rows+'</div>';
+  return pageHead("Tier List — " + modeLabel,
+      'Hero rankings for '+esc(modeLabel)+' mode. Tap a hero icon to open their profile. '
+      + 'Each mode has its own tier list and editor comments.'
+      + (editor ? ' Drag the <b>⠿ handle</b> on a tier row to shift it up or down right here, or tap <b>✎ Edit Tier List</b> to add a tier above/below, edit labels and colors, delete a tier, and move heroes between tiers in '+esc(modeLabel)+'.' : ''),
+      pageEditBtn(modeLabel + " Tier List"))
+    + tierModeTabsHtml()
+    + '<div class="tier-rows">'+rows+'</div>'
+    + tierCommentsHtml(rowsList);
 }
 
 function pageBadges(){

@@ -853,3 +853,58 @@ body.logged-in .panel-edit-btn{display:inline-flex}
 .guide-block-image{margin:16px 0}
 .guide-block-image img{display:block;width:100%;height:auto;border-radius:14px}
 .guide-block-image figcaption{margin-top:8px;font-size:13px;color:var(--muted);text-align:center}
+
+/* tier list per mode: tab mode + kartu komentar panjang editor per hero.
+   Ikon hero (atau tombol [+] untuk memilih hero) ada di kiri kartu. */
+.tier-mode-tabs{margin-bottom:14px}
+.tier-mode-tabs .chip{min-height:44px;font-size:14px}
+.tier-comments{margin-top:34px}
+.tier-comments-title{font-family:"Rajdhani",sans-serif;font-size:26px;margin:0 0 6px}
+.tier-comment-list{display:grid;gap:12px;margin-top:16px}
+.tier-comment-card{display:flex;gap:14px;align-items:stretch;width:100%;box-sizing:border-box;
+  border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:14px}
+.tier-comment-icon{position:relative;flex:0 0 84px;width:84px;min-height:84px;align-self:flex-start;
+  display:grid;place-items:center;overflow:hidden;border-radius:12px;background:#1a2132;
+  border:1px solid var(--line);padding:0}
+.tier-comment-icon .mini{position:absolute;inset:0;overflow:hidden;display:grid;place-items:center}
+.tier-comment-icon .mini img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
+  object-position:center;image-rendering:pixelated;padding:3px;box-sizing:border-box}
+.tier-comment-icon .mini img.splash-thumb{object-fit:cover;padding:0;image-rendering:auto}
+.tier-comment-icon .mini .initial{font-size:38px;line-height:1}
+.tier-comment-icon.epic{box-shadow:inset 0 -4px 0 var(--epic)}
+.tier-comment-icon.rare{box-shadow:inset 0 -4px 0 var(--rare)}
+.tier-comment-icon.player{box-shadow:inset 0 -4px 0 var(--player)}
+.tier-comment-icon.legendary{box-shadow:inset 0 -4px 0 #e9d5ff,inset 0 0 18px rgba(233,213,255,.35)}
+button.tier-comment-icon{cursor:pointer}
+button.tier-comment-icon:hover{border-color:var(--accent)}
+.tier-comment-plus{border:2px dashed var(--accent);color:var(--accent);background:rgba(124,108,255,.08)}
+.tier-comment-plus-sign{font-size:44px;font-weight:300;line-height:1}
+.tier-comment-plus-badge{position:absolute;right:4px;bottom:4px;z-index:2;width:24px;height:24px;
+  display:grid;place-items:center;border-radius:50%;background:var(--accent);color:#fff;
+  font-size:17px;font-weight:800;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+.tier-comment-main{flex:1 1 auto;min-width:0;display:grid;gap:8px;align-content:start}
+.tier-comment-head{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.tier-comment-hero-name{font-family:"Rajdhani",sans-serif;font-size:21px;font-weight:700;color:var(--text);padding:0;text-align:left}
+.tier-comment-hero-name:hover{color:var(--accent)}
+.tier-comment-author{color:var(--faint);font-size:13px;font-weight:600}
+.tier-comment-text{margin:0;line-height:1.55;white-space:normal;overflow-wrap:anywhere}
+.tier-comment-textarea{min-height:84px;width:100%;box-sizing:border-box}
+.tier-comment-actions{display:flex;gap:8px;flex-wrap:wrap}
+.tier-comment-actions .mini-btn{min-height:40px}
+.tier-comment-picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;
+  max-height:320px;overflow:auto;padding:4px}
+.tier-comment-pick{display:flex;align-items:center;gap:8px;min-height:52px;padding:6px 8px;text-align:left;
+  border:1px solid var(--line);border-radius:10px;background:var(--bg2);color:var(--text);font-weight:700;font-size:13.5px}
+.tier-comment-pick:hover{border-color:var(--accent)}
+.tier-comment-pick.selected{border-color:var(--accent);background:rgba(124,108,255,.18);color:#fff}
+.tier-comment-pick .mini{position:relative;width:38px;height:38px;flex:0 0 38px;border-radius:8px;
+  overflow:hidden;display:grid;place-items:center;background:#1a2132}
+.tier-comment-pick .mini img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
+  image-rendering:pixelated;padding:2px;box-sizing:border-box}
+.tier-comment-pick .mini img.splash-thumb{object-fit:cover;padding:0;image-rendering:auto}
+@media (max-width:640px){
+  .tier-comment-card{gap:11px;padding:11px}
+  .tier-comment-icon{flex-basis:64px;width:64px;min-height:64px;border-radius:10px}
+  .tier-comment-plus-sign{font-size:36px}
+  .tier-comment-picker{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
+}

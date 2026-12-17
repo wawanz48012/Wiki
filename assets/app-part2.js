@@ -105,8 +105,8 @@ function startEntityEdit(kind, id){
     return;
   }
   if (kind === "tier") {
-    beginEdit("tier", "tierlist", { rows:cloneData(TIER_ROWS) }, false);
-    showToast("Edit mode: drag a tier row by its ⠿ handle, add a tier above or below, edit labels and colors, delete tiers, and move heroes between tiers.");
+    beginEdit("tier", "tierlist", { mode:currentTierModeKey(), rows:cloneData(currentTierRows()) }, false);
+    showToast("Edit mode (" + tierModeLabel(currentTierModeKey()) + "): drag a tier row by its ⠿ handle, add a tier above or below, edit labels and colors, delete tiers, and move heroes between tiers.");
     return;
   }
   var entity = entityFor(kind, id);
@@ -222,12 +222,14 @@ function saveAnyEdit(){
   if (editKind === "tier") {
     var bad = draft.rows.some(function(r){ return !String(r.tier || "").trim(); });
     if (bad) { showToast("Every tier row needs a label, e.g. T0."); return; }
-    TIER_ROWS = draft.rows.map(function(r){
+    var tierMode = isTierModeKey(draft.mode) ? draft.mode : currentTierModeKey();
+    setTierRowsForMode(tierMode, draft.rows.map(function(r){
       return { tier:r.tier.trim(), cls:tierClsFor(r.tier, r.cls), note:String(r.note || "").trim(),
         ids:(r.ids || []).filter(function(id){ return heroById(id); }) };
+    }));
+    finishSave(tierModeLabel(tierMode) + " Tier List", function(){
+      state.page = "tierlist"; state.tierMode = tierMode;
     });
-    syncTierHeroLabels();
-    finishSave("Tier List", function(){ state.page = "tierlist"; });
     return;
   }
   if (!requireName(draft.name, editKind + " name")) return;
@@ -290,7 +292,12 @@ function deleteEntity(kind, id){
     function(){
       if (kind === "hero") {
         HEROES = HEROES.filter(function(h){ return h.id !== id; });
-        TIER_ROWS.forEach(function(r){ r.ids = (r.ids || []).filter(function(x){ return x !== id; }); });
+        TIER_MODES.forEach(function(m){
+          var list = TIER_LISTS[m.key];
+          if (!list) return;
+          list.rows.forEach(function(r){ r.ids = (r.ids || []).filter(function(x){ return x !== id; }); });
+          list.comments = (list.comments || []).filter(function(c){ return c.heroId !== id; });
+        });
         Object.keys(ITEM_HEROES).forEach(function(k){
           ITEM_HEROES[k] = (ITEM_HEROES[k] || []).filter(function(x){ return x !== id; });
         });
@@ -369,7 +376,9 @@ function guideBlockEdit(secIdx, block, blockIdx){
   } else if (block.t === "links") {
     var pageOptions = [["introduction","Introduction"],["heroes","Heroes"],["items","Items"],["runes","Runes"],
       ["badges","Badges"],["figures","Figures"],["legion","Legion"],["bosses","Bosses"],
-      ["buffs","Buffs"],["field-items","Field Items"],["tierlist","Tier List"],
+      ["buffs","Buffs"],["field-items","Field Items"],
+      ["tierlist:gate-defense","Tier List — Gate Defense"],["tierlist:pinata-party","Tier List — Pinata Party"],
+      ["tierlist:boss-rush","Tier List — Boss Rush"],["tierlist:rift-raid","Tier List — Rift Raid"],
       ["mode:gate-defense","Gate Defense"],["mode:pinata-party","Pinata Party"],
       ["mode:boss-rush","Boss Rush"],["mode:rift-raid","Rift Raid"],
       ["about:patch-notes","Patch Notes"],["about:updates","Updates"],["about:events","Events"],["about:this-wiki","About This Wiki"]];
@@ -646,7 +655,7 @@ function pageStatusEdit(kind){
 /* ----- form: tier list ----- */
 function pageTierEdit(){
   var d = editDraft;
-  pageTitle = "Edit Tier List";
+  pageTitle = "Edit Tier List — " + tierModeLabel(d.mode || currentTierModeKey());
   var rows = (d.rows || []).map(function(r, ri){
     var cls = tierClsFor(r.tier, r.cls);
     var inTier = (r.ids || []).map(heroById).filter(function(h){ return h; });
@@ -690,7 +699,7 @@ function pageTierEdit(){
       + '<button type="button" class="mini-btn del" data-tier-del-row="'+ri+'">Delete Tier Row</button>'
       + '</div></div>';
   }).join("");
-  return editingNote("Edit mode — drag a tier row by its ⠿ handle to shift it, or use Move Row Up/Down. Add a tier above or below any row, edit its label and color, delete a tier, and move heroes between tiers with “Move to”.")
+  return editingNote("Edit mode (" + tierModeLabel(d.mode || currentTierModeKey()) + ") — drag a tier row by its ⠿ handle to shift it, or use Move Row Up/Down. Add a tier above or below any row, edit its label and color, delete a tier, and move heroes between tiers with “Move to”. Other modes keep their own tier lists.")
     + '<div class="edit-form">'
     + editPanel("Tier Rows", "Colors run from 1 (magenta-red, hottest) to 8 (dim dark blue). A row keeps its color when you drag it.",
         '<div class="dyn-rows tier-edit-rows">' + rows + '</div>'
@@ -716,7 +725,7 @@ function pageEditForm(){
    Bentuk kanonis:
      /introduction             /heroes              /heroes/<hero-id>
      /items                    /items/<item-id>     /runes /badges /figures
-     /tier-list                /modes/<mode>        /about/<page>
+     /tier-list/<mode>         /modes/<mode>        /about/<page>
    URL hash lama (mis. #/heroes/arian, #heroes, #mode:gate-defense) tetap
    diterima lalu dinormalkan ke path bersih tanpa menambah entri riwayat. */
 var ROUTE_PAGES = {
@@ -730,17 +739,21 @@ var currentRouteIndex = 0;
 var applyingRoute = false;
 var replaceNextRouteSync = false;
 
-function routeForTarget(page, heroId, itemId){
+function routeForTarget(page, heroId, itemId, tierMode){
   if (page === "profile") return heroId ? "/heroes/" + encodeURIComponent(heroId) : "/heroes";
   if (page === "item") return itemId ? "/items/" + encodeURIComponent(itemId) : "/items";
-  if (page === "tierlist") return "/tier-list";
+  if (page === "tierlist") return "/tier-list/" + (isTierModeKey(tierMode) ? tierMode : "gate-defense");
+  if (page && page.indexOf("tierlist:") === 0) {
+    var tm = page.slice(9);
+    return "/tier-list/" + (isTierModeKey(tm) ? tm : "gate-defense");
+  }
   if (page && page.indexOf("mode:") === 0) return "/modes/" + encodeURIComponent(page.slice(5));
   if (page && page.indexOf("about:") === 0) return "/about/" + encodeURIComponent(page.slice(6));
   if (ROUTE_PAGES[page]) return "/" + page;
   return "/introduction";
 }
 function routeForState(){
-  return routeForTarget(state.page, state.hero, state.item);
+  return routeForTarget(state.page, state.hero, state.item, state.tierMode);
 }
 function decodeRoutePart(part){
   try { return decodeURIComponent(part); } catch (e) { return part; }
@@ -767,20 +780,29 @@ function parseRoute(input){
     if (parts[1] === "introduction") target = { page:"introduction", hero:null, item:null };
     else if (GUIDES["mode:" + parts[1]]) target = { page:"mode:" + parts[1], hero:null, item:null };
     else if (GUIDES["about:" + parts[1]]) target = { page:"about:" + parts[1], hero:null, item:null };
+  } else if ((head === "tier-list" || head === "tierlist" || head === "tier_list") && parts.length >= 2) {
+    if (isTierModeKey(parts[1])) target = { page:"tierlist", hero:null, item:null, tierMode:parts[1] };
+  } else if (head.indexOf("tierlist:") === 0 && parts.length === 1) {
+    var tm2 = head.slice(9);
+    if (isTierModeKey(tm2)) target = { page:"tierlist", hero:null, item:null, tierMode:tm2 };
   } else if (parts.length === 1 && ROUTE_PAGES[head]) {
     target = { page:ROUTE_PAGES[head], hero:null, item:null };
+    if (target.page === "tierlist") target.tierMode = "gate-defense";
   }
   if (!target) return { page:"introduction", hero:null, item:null, route:"/introduction", invalid:true };
   if ((target.page.indexOf("mode:") === 0 || target.page.indexOf("about:") === 0) && !GUIDES[target.page]) {
     return { page:"introduction", hero:null, item:null, route:"/introduction", invalid:true };
   }
-  target.route = routeForTarget(target.page, target.hero, target.item);
+  target.route = routeForTarget(target.page, target.hero, target.item, target.tierMode);
   return target;
 }
 function parentRouteFor(target){
   if (!target || target.page === "introduction") return null;
   if (target.page === "profile") return parseRoute("/heroes");
   if (target.page === "item") return parseRoute("/items");
+  if (target.page === "tierlist" && target.tierMode && target.tierMode !== "gate-defense") {
+    return parseRoute("/tier-list/gate-defense");
+  }
   return parseRoute("/introduction");
 }
 function routeUrl(route){
@@ -796,7 +818,7 @@ function locationNeedsNormalization(target){
 }
 function makeRouteState(target, index, prevRoute, scrollY){
   return { wikiRoute:true, route:target.route, page:target.page,
-    hero:target.hero || null, item:target.item || null,
+    hero:target.hero || null, item:target.item || null, tierMode:target.tierMode || null,
     index:index, prevRoute:prevRoute || null, scrollY:scrollY || 0 };
 }
 function writeRouteHistory(method, target, index, prevRoute, scrollY){
@@ -823,6 +845,14 @@ function applyRouteTarget(target, scrollY){
     state.hero = target.hero;
   }
   if (target.page === "item") state.item = target.item;
+  if (target.page === "tierlist") {
+    var nextMode = isTierModeKey(target.tierMode) ? target.tierMode : "gate-defense";
+    if (state.tierMode !== nextMode) {
+      tierCommentHeroId = null; tierCommentPickerOpen = false;
+      tierCommentDraft = ""; tierCommentEditId = null; tierCommentEditDraft = "";
+    }
+    state.tierMode = nextMode;
+  }
   closeDrawer();
   render();
   applyingRoute = false;
@@ -965,7 +995,7 @@ function updatePageMeta(){
   else if (guide && guide.desc) desc = guide.desc;
   else if (state.page === "heroes") desc = "All heroes in ISEKAI GATE — builds, guides, stats, skills, badges, and runes.";
   else if (state.page === "items") desc = "All items in ISEKAI GATE — stats, passive skills, build paths, and recommended heroes.";
-  else if (state.page === "tierlist") desc = "ISEKAI GATE hero tier list — hero rankings by tier.";
+  else if (state.page === "tierlist") desc = "ISEKAI GATE " + tierModeLabel(state.tierMode) + " hero tier list — hero rankings by tier with editor comments.";
   else if (state.page === "runes") desc = "All runes in ISEKAI GATE — effects, levels, and rarity.";
   else if (state.page === "badges") desc = "All badges in ISEKAI GATE — effects and the heroes that own them.";
   else if (state.page === "figures") desc = "All figures in ISEKAI GATE — categories and effects.";
@@ -1015,7 +1045,9 @@ function render(){
       el.appendChild(document.createTextNode(label));
     }
   });
-  var navKey = state.page === "profile" ? "heroes" : (state.page === "item" ? "items" : state.page);
+  var navKey = state.page === "profile" ? "heroes"
+    : (state.page === "item" ? "items"
+    : (state.page === "tierlist" ? "tierlist:" + currentTierModeKey() : state.page));
   document.querySelectorAll(".nav-item").forEach(function(el){
     el.classList.toggle("active", el.getAttribute("data-nav") === navKey);
   });
@@ -1041,7 +1073,8 @@ function go(page, opts){
   /* routeForTarget memetakan halaman tak dikenal ke Introduction; untuk
      link guide hasil editan yang salah ketik, beri tahu editornya. */
   if (page && page !== "introduction" && target.page === "introduction"
-      && !ROUTE_PAGES[page] && page.indexOf("mode:") !== 0 && page.indexOf("about:") !== 0) {
+      && !ROUTE_PAGES[page] && page.indexOf("mode:") !== 0 && page.indexOf("about:") !== 0
+      && page.indexOf("tierlist:") !== 0) {
     showToast("That link points to an unknown page: " + page);
     return;
   }
@@ -1202,11 +1235,12 @@ function handleEditorClick(e){
     if (!isEditor() || state.editing) return true;
     var shiftFrom = Number(el.getAttribute("data-tier-index"));
     var shiftTo = shiftFrom + Number(el.getAttribute("data-tier-shift"));
-    if (shiftTo >= 0 && shiftTo < TIER_ROWS.length) {
-      var shiftTmp = TIER_ROWS[shiftFrom];
-      TIER_ROWS[shiftFrom] = TIER_ROWS[shiftTo];
-      TIER_ROWS[shiftTo] = shiftTmp;
-      syncTierHeroLabels();
+    var shiftRows = currentTierRows();
+    if (shiftTo >= 0 && shiftTo < shiftRows.length) {
+      var shiftTmp = shiftRows[shiftFrom];
+      shiftRows[shiftFrom] = shiftRows[shiftTo];
+      shiftRows[shiftTo] = shiftTmp;
+      if (currentTierModeKey() === "gate-defense") syncTierHeroLabels();
       var shiftSaved = persistStore();
       renderKeepScroll('[data-tier-shift="'+el.getAttribute("data-tier-shift")+'"][data-tier-index="'+shiftTo+'"]');
       showToast(shiftSaved ? "Tier order saved in this preview's local browser."
@@ -1290,12 +1324,12 @@ function handleEditorClick(e){
    form edit (masuk draft, tersimpan saat Save). Viewer tidak punya handle. */
 var tierDrag = null;
 function moveTierRowTo(context, from, to){
-  var list = context === "edit" ? (editDraft && editDraft.rows) : TIER_ROWS;
+  var list = context === "edit" ? (editDraft && editDraft.rows) : currentTierRows();
   if (!Array.isArray(list) || from === to || to < 0 || to >= list.length) return false;
   var moved = list.splice(from, 1)[0];
   list.splice(to, 0, moved);
   if (context === "view") {
-    syncTierHeroLabels();
+    if (currentTierModeKey() === "gate-defense") syncTierHeroLabels();
     var saved = persistStore();
     renderKeepScroll('[data-tier-drag="view"][data-tier-index="'+to+'"]');
     showToast(saved ? "Tier order saved in this preview's local browser."
@@ -1499,6 +1533,113 @@ document.addEventListener("click", function(e){
     }
     return;
   }
+  var tierModeTab = e.target.closest("[data-tier-mode]");
+  if (tierModeTab) {
+    if (state.editing) { showToast("Finish editing first — tap Save or Cancel below."); return; }
+    go("tierlist:" + tierModeTab.getAttribute("data-tier-mode"));
+    return;
+  }
+  if (e.target.closest("[data-tier-comment-pick]")) {
+    if (!isEditor()) { showToast("Log in to add a comment."); return; }
+    tierCommentPickerOpen = !tierCommentPickerOpen;
+    renderKeepScroll(tierCommentPickerOpen ? "[data-tier-comment-hero]" : "[data-tier-comment-pick]");
+    return;
+  }
+  var tierCommentHeroBtn = e.target.closest("[data-tier-comment-hero]");
+  if (tierCommentHeroBtn) {
+    if (!isEditor()) return;
+    tierCommentHeroId = tierCommentHeroBtn.getAttribute("data-tier-comment-hero");
+    tierCommentPickerOpen = false;
+    renderKeepScroll("#tierCommentText");
+    return;
+  }
+  if (e.target.closest("[data-tier-comment-add]")) {
+    if (!isEditor()) { showToast("Log in to add a comment."); return; }
+    var addTextEl = document.getElementById("tierCommentText");
+    var addText = String((addTextEl && addTextEl.value) || tierCommentDraft || "").trim();
+    if (!tierCommentHeroId || !heroById(tierCommentHeroId)) {
+      tierCommentPickerOpen = true;
+      renderKeepScroll("[data-tier-comment-hero]");
+      showToast("Tap [+] and choose a hero first.");
+      return;
+    }
+    if (!addText) {
+      showToast("Write the comment first — why is this hero in this tier?");
+      if (addTextEl) addTextEl.focus();
+      return;
+    }
+    currentTierList().comments.push({
+      id:newId("tier-comment"), heroId:tierCommentHeroId, text:addText,
+      author:currentUsername || "Editor", updatedAt:Date.now()
+    });
+    var addedHero = heroById(tierCommentHeroId);
+    tierCommentHeroId = null; tierCommentPickerOpen = false; tierCommentDraft = "";
+    var addSaved = persistStore();
+    renderKeepScroll();
+    savedToast((addedHero ? addedHero.name : "Hero") + " comment", addSaved);
+    return;
+  }
+  var tierCommentEditBtn = e.target.closest("[data-tier-comment-edit]");
+  if (tierCommentEditBtn) {
+    if (!isEditor()) return;
+    var editComment = (currentTierList().comments || []).filter(function(c){
+      return c.id === tierCommentEditBtn.getAttribute("data-tier-comment-edit");
+    })[0];
+    if (!editComment) return;
+    tierCommentEditId = editComment.id;
+    tierCommentEditDraft = editComment.text;
+    renderKeepScroll("#tierCommentEditText");
+    return;
+  }
+  if (e.target.closest("[data-tier-comment-cancel-edit]")) {
+    tierCommentEditId = null; tierCommentEditDraft = "";
+    renderKeepScroll();
+    return;
+  }
+  var tierCommentSaveBtn = e.target.closest("[data-tier-comment-save]");
+  if (tierCommentSaveBtn) {
+    if (!isEditor()) return;
+    var saveComment = (currentTierList().comments || []).filter(function(c){
+      return c.id === tierCommentSaveBtn.getAttribute("data-tier-comment-save");
+    })[0];
+    if (!saveComment) return;
+    var editTextEl = document.getElementById("tierCommentEditText");
+    var editText = String((editTextEl && editTextEl.value) || tierCommentEditDraft || "").trim();
+    if (!editText) {
+      showToast("The comment cannot be empty — write something or Delete it.");
+      if (editTextEl) editTextEl.focus();
+      return;
+    }
+    saveComment.text = editText;
+    saveComment.author = currentUsername || saveComment.author || "Editor";
+    saveComment.updatedAt = Date.now();
+    tierCommentEditId = null; tierCommentEditDraft = "";
+    var commentSaved = persistStore();
+    renderKeepScroll();
+    savedToast("Comment", commentSaved);
+    return;
+  }
+  var tierCommentDeleteBtn = e.target.closest("[data-tier-comment-delete]");
+  if (tierCommentDeleteBtn) {
+    if (!isEditor()) return;
+    var deleteId = tierCommentDeleteBtn.getAttribute("data-tier-comment-delete");
+    var deleteComment = (currentTierList().comments || []).filter(function(c){ return c.id === deleteId; })[0];
+    if (!deleteComment) return;
+    var deleteHero = heroById(deleteComment.heroId);
+    askConfirm("Delete this comment?",
+      "The editor comment for " + (deleteHero ? deleteHero.name : "this hero") + " in "
+        + tierModeLabel(currentTierModeKey()) + " is removed. This cannot be undone here.",
+      "Delete Comment",
+      function(){
+        var list = currentTierList();
+        list.comments = (list.comments || []).filter(function(c){ return c.id !== deleteId; });
+        if (tierCommentEditId === deleteId) { tierCommentEditId = null; tierCommentEditDraft = ""; }
+        var delSaved = persistStore();
+        renderKeepScroll();
+        savedToast("Comment deleted", delSaved);
+      });
+    return;
+  }
   var nav = e.target.closest("[data-nav]");
   if (nav) {
     var navPage = nav.getAttribute("data-nav");
@@ -1536,6 +1677,8 @@ document.addEventListener("click", function(e){
 
 /* ketikan di lembar edit langsung masuk draft, tanpa render ulang biar fokus tidak hilang */
 function onEditInput(e){
+  if (e.target && e.target.id === "tierCommentText") { tierCommentDraft = e.target.value; return; }
+  if (e.target && e.target.id === "tierCommentEditText") { tierCommentEditDraft = e.target.value; return; }
   if (!state.editing || !editDraft) return;
   var t = e.target;
   if (t.id === "editIconFile" || t.id === "genericUpload") return;
@@ -1679,6 +1822,7 @@ function showToast(msg){
 }
 var backendAuth = false; /* true once /api/me answers (Vercel deployment) */
 function setEditorMode(on, username){
+  currentUsername = on ? (username || "") : "";
   document.body.classList.toggle("logged-in", on);
   document.body.classList.toggle("viewer", !on);
   var uname = document.querySelector(".user-chip .uname");
