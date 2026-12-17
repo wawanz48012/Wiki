@@ -715,6 +715,8 @@ footer{margin-left:var(--sidebar);padding:0 28px 44px;color:var(--faint);font-si
 .acc-card-icon.item{background:radial-gradient(200px 140px at 50% 0%,rgba(233,213,255,.25),transparent 70%),linear-gradient(150deg,#232c47,#141a2a)}
 .acc-card-icon.item img{object-fit:contain;padding:10px}
 .acc-card-icon.figure{background:#f5b921}
+.acc-card-icon.unit{background:radial-gradient(200px 140px at 50% 0%,rgba(125,211,252,.18),transparent 70%),linear-gradient(150deg,#232c47,#141a2a)}
+.acc-card-icon.unit img{object-fit:contain;padding:6px;box-sizing:border-box}
 .acc-cat{display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 11px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
 .acc-cat.special{color:#fca5a5;border-color:rgba(239,68,68,.7);background:rgba(220,38,38,.16)}
 .acc-cat.economy{color:#93c5fd;border-color:rgba(59,130,246,.7);background:rgba(59,130,246,.16)}

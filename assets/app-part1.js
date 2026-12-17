@@ -93,10 +93,20 @@ function normalizeRune(r){
   r.icon = cleanIconSrc(r.icon);
   return r;
 }
+function normalizeUnit(u){
+  u.cat = u.cat || ""; u.chapter = u.chapter || "";
+  u.hp = u.hp || ""; u.atk = u.atk || ""; u.moveSpeed = u.moveSpeed || "";
+  u.attackType = u.attackType || ""; u.attackRange = u.attackRange || ""; u.scaling = u.scaling || "";
+  u.desc = u.desc || "";
+  u.icon = cleanIconSrc(u.icon);
+  return u;
+}
 HEROES.forEach(normalizeHero);
 FIGURES.forEach(normalizeFigure);
 BADGES.forEach(normalizeBadge);
 RUNES.forEach(normalizeRune);
+LEGION.forEach(normalizeUnit);
+BOSSES.forEach(normalizeUnit);
 TIER_ROWS.forEach(function(r){ r.note = r.note || ""; if (!Array.isArray(r.ids)) r.ids = []; });
 
 /* ---------- tier list: definisi 8 warna + migrasi data lama ----------
@@ -195,6 +205,8 @@ function applyWikiStore(store){
   if (validList(store.figures)) FIGURES = store.figures.map(normalizeFigure);
   if (validList(store.badges)) BADGES = store.badges.map(normalizeBadge);
   if (validList(store.runes)) RUNES = store.runes.map(normalizeRune);
+  if (validList(store.legion)) LEGION = store.legion.map(normalizeUnit);
+  if (validList(store.bosses)) BOSSES = store.bosses.map(normalizeUnit);
   if (Array.isArray(store.tierRows)) {
     var loadedTiers = store.tierRows.filter(function(r){
       return r && typeof r === "object" && typeof r.tier === "string";
@@ -217,7 +229,7 @@ if (WIKI_STORE) applyWikiStore(WIKI_STORE);
 syncTierHeroLabels();
 function wikiStoreSnapshot(){
   return {
-    heroes:HEROES, items:ITEMS, figures:FIGURES, badges:BADGES, runes:RUNES,
+    heroes:HEROES, items:ITEMS, figures:FIGURES, badges:BADGES, runes:RUNES, legion:LEGION, bosses:BOSSES,
     tierRows:TIER_ROWS, tierVersion:2, guides:GUIDES, itemHeroes:ITEM_HEROES
   };
 }
@@ -264,7 +276,7 @@ function mergeStoreList(baseList, localList, remoteList){
 function mergeWikiStores(base, local, remote){
   if (!base || !local || !remote) return null;
   var merged = JSON.parse(JSON.stringify(remote));
-  var lists = ["heroes","items","figures","badges","runes"];
+  var lists = ["heroes","items","figures","badges","runes","legion","bosses"];
   for (var i = 0; i < lists.length; i++) {
     var m = mergeStoreList(base[lists[i]], local[lists[i]], remote[lists[i]]);
     if (!m) return null;
@@ -1148,6 +1160,47 @@ function pageFigures(){
     + sections;
 }
 
+function unitCatLabel(cats, key){
+  for (var i=0;i<cats.length;i++) if (cats[i].key===key) return cats[i].label;
+  return key;
+}
+function unitAccordion(u, prefix, kind, cats){
+  var card = '<span class="acc-card-icon unit">'+(u.icon ? '<img src="'+escAttr(u.icon)+'" alt="">' : '<span aria-hidden="true" style="font-family:Rajdhani,sans-serif;font-size:40px;font-weight:700;color:#7c4a03">'+esc(u.name.charAt(0))+'</span>')+'</span>'
+    + '<span class="acc-name">'+esc(u.name)+'</span>';
+  var stats = '<div class="acc-stat-list">'
+    + '<span>ATK <b>'+esc(u.atk || "—")+'</b></span>'
+    + '<span>HP <b>'+esc(u.hp || "—")+'</b></span>'
+    + '<span>Move Speed <b>'+esc(u.moveSpeed || "—")+'</b></span>'
+    + (u.attackType ? '<span>Attack Type <b>'+esc(u.attackType)+(u.attackRange ? ' (range '+esc(u.attackRange)+')' : '')+'</b></span>' : '')
+    + '</div>';
+  var panel = '<div class="acc-panel-head"><span class="acc-panel-name">'+esc(u.name)+'</span>'
+    + '<span class="acc-cat">'+esc(u.chapter || unitCatLabel(cats, u.cat))+'</span></div>'
+    + stats
+    + (u.scaling ? '<div class="acc-effect"><span class="acc-effect-label">Stat Scaling</span><p>'+esc(u.scaling)+'</p></div>' : '')
+    + (u.desc ? '<div class="acc-effect"><span class="acc-effect-label">Notes</span><p>'+esc(u.desc)+'</p></div>' : '');
+  return accItem(prefix, u.id, "", card, panel, "View " + (kind === "boss" ? "boss" : "legion monster") + ": " + u.name, kind);
+}
+function pageUnits(kind){
+  var isBoss = kind === "boss";
+  var list = isBoss ? BOSSES : LEGION;
+  var cats = isBoss ? BOSS_CATS : LEGION_CATS;
+  var title = isBoss ? "Bosses" : "Legion";
+  pageTitle = title;
+  var sections = cats.map(function(cat){
+    var inCat = list.filter(function(u){ return u.cat === cat.key; });
+    return '<div class="db-section-head"><h2>'+esc(cat.label)+'</h2><span class="hint">'+esc(cat.hint)+'</span></div>'
+      + (inCat.length
+        ? '<div class="acc-grid">'+inCat.map(function(u){ return unitAccordion(u, isBoss ? "db-boss" : "db-legion", kind, cats); }).join("")+'</div>'
+        : '<div class="empty-note"><strong>No '+(isBoss ? "bosses" : "legion monsters")+' in this category yet</strong>'+(isEditor() ? 'Tap + Add '+(isBoss ? "Boss" : "Legion")+' above and choose this category.' : 'Editors will fill this in later.')+'</div>');
+  }).join("");
+  return pageHead(title,
+      list.length + (isBoss
+        ? ' bosses with their HP, ATK, and move speed from the game data. Tap a card to view its stats.'
+        : ' legion monsters with their HP, ATK, and move speed from the game data, grouped by chapter. Tap a card to view its stats.')
+      + (isEditor() ? ' Tap <b>+ Add '+(isBoss ? "Boss" : "Legion")+'</b> for a new entry, or <b>✎ Edit</b> on any card to change its name, category, sprite, stats, and notes — Delete is inside the edit form.' : ''),
+      addBtn(kind, isBoss ? "Boss" : "Legion"))
+    + sections;
+}
 function pageEmpty(title){
   pageTitle = title;
   return '<h1 class="page-title">'+esc(title)+'</h1><p class="page-sub">The '+esc(title.toLowerCase())+' list in ISEKAI GATE.</p>'
