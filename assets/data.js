@@ -270,12 +270,14 @@ var LEGION_CATS = [
   { key:"grassland", label:"Dangerous Grassland", hint:"Chapter 1 legion monsters." },
   { key:"wasteland", label:"Wasteland", hint:"Chapter 2 legion monsters." },
   { key:"frozen", label:"Frozen Land", hint:"Chapter 3 legion monsters." },
-  { key:"beach", label:"Safety First Beach", hint:"Chapter 4 legion monsters." }
+  { key:"beach", label:"Safety First Beach", hint:"Chapter 4 legion monsters." },
+  { key:"pinata", label:"Piñata Party", hint:"Piñata units from Piñata Party waves, including the special piñatas." }
 ];
 var BOSS_CATS = [
   { key:"chapter", label:"Chapter Bosses", hint:"Bosses at the end of each chapter's defense waves. Grassland and Wasteland bosses also appear in Boss Rush." },
   { key:"elite", label:"Elite Bosses", hint:"Optional secret bosses behind the secret tunnel on Impossible and Nightmare." },
-  { key:"rift", label:"Rift Raid Bosses", hint:"Endgame Rift Raid bosses." }
+  { key:"rift", label:"Rift Raid Bosses", hint:"Endgame Rift Raid bosses." },
+  { key:"pinata", label:"Piñata Party Boss", hint:"Kingnyata, the final-wave boss of Piñata Party." }
 ];
 var LEGION = [];
 var BOSSES = [];
