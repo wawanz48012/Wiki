@@ -1775,6 +1775,23 @@ function pageMode(key){
 }
 
 
+
+function pageAramPass(){
+  var guide = GUIDES["aram-pass"];
+  if (!guide) return pageEmpty("Aram Pass");
+  pageTitle = guide.title;
+  return '<article class="guide-page">'
+    + '<nav class="breadcrumb" aria-label="Breadcrumb"><button data-nav="introduction">Modes</button>'
+    + '<span class="sep">/</span><span>'+esc(guide.title)+'</span>'
+    + pageEditBtn(guide.title + " guide") + '</nav>'
+    + '<h1>'+esc(guide.title)+'</h1>'
+    + '<p class="guide-desc">'+esc(guide.desc || "")+'</p>'
+    + (guide.updated ? '<p class="guide-updated">Last updated: <b>'+esc(guide.updated)+'</b></p>' : '')
+    + (guide.cover ? '<img class="guide-cover" src="'+escAttr(guide.cover)+'" alt="">' : '')
+    + guideSectionsHtml(guide)
+    + '</article>';
+}
+
 function pageAbout(key){
   var guide = GUIDES["about:" + key];
   if (!guide) return pageEmpty("About");

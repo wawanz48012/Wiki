@@ -382,7 +382,7 @@ function guideBlockEdit(secIdx, block, blockIdx){
       ["tierlist:gate-defense","Tier List — Gate Defense"],["tierlist:pinata-party","Tier List — Pinata Party"],
       ["tierlist:boss-rush","Tier List — Boss Rush"],["tierlist:rift-raid","Tier List — Rift Raid"],
       ["mode:gate-defense","Gate Defense"],["mode:pinata-party","Pinata Party"],
-      ["mode:boss-rush","Boss Rush"],["mode:rift-raid","Rift Raid"],
+      ["mode:boss-rush","Boss Rush"],["mode:rift-raid","Rift Raid"],["aram-pass","Aram Pass"],
       ["about:patch-notes","Patch Notes"],["about:updates","Updates"],["about:events","Events"],["about:this-wiki","About This Wiki"]];
     body = '<div class="dyn-rows">' + (block.items || []).map(function(l, i){
       return '<div class="dyn-row">' + fField("Button label", fText(base + ".items." + i + ".label", l.label, "e.g. Browse Heroes →"))
@@ -735,7 +735,7 @@ function pageEditForm(){
 var ROUTE_PAGES = {
   "introduction":"introduction", "heroes":"heroes", "items":"items",
   "runes":"runes", "badges":"badges", "figures":"figures", "legion":"legion", "bosses":"bosses",
-  "buffs":"buffs", "field-items":"field-items", "fielditems":"field-items", "others":"others",
+  "buffs":"buffs", "field-items":"field-items", "fielditems":"field-items", "others":"others", "aram-pass":"aram-pass",
   "tierlist":"tierlist", "tier-list":"tierlist", "tier_list":"tierlist"
 };
 var currentRoute = null;
@@ -1036,6 +1036,7 @@ function render(){
   else if (state.page === "buffs") html = pageStatusList("buff");
   else if (state.page === "field-items") html = pageStatusList("fieldItem");
   else if (state.page === "others") html = pageStatusList("other");
+  else if (state.page === "aram-pass") html = pageAramPass();
   else if (state.page.indexOf("mode:") === 0) html = pageMode(state.page.slice(5));
   else if (state.page.indexOf("about:") === 0) html = pageAbout(state.page.slice(6));
   else html = pageIntroduction();
@@ -1045,7 +1046,7 @@ function render(){
 
   document.querySelectorAll(".nav-item").forEach(function(el){
     var key = el.getAttribute("data-nav");
-    if (key && (key.indexOf("mode:") === 0 || key.indexOf("about:") === 0) && GUIDES[key]) {
+    if (key && (key.indexOf("mode:") === 0 || key.indexOf("about:") === 0 || key === "aram-pass") && GUIDES[key]) {
       var label = GUIDES[key].title;
       var svg = el.querySelector("svg");
       el.textContent = "";
@@ -2090,7 +2091,7 @@ function openPageEdit(){
   if (!isEditor()) { showToast("Log in to edit this page."); return; }
   if (state.editing) { showToast("Edit mode is already active on this page."); return; }
   if (state.page === "introduction") { startEntityEdit("guide", "introduction"); return; }
-  if (state.page.indexOf("mode:") === 0 || state.page.indexOf("about:") === 0) { startEntityEdit("guide", state.page); return; }
+  if (state.page.indexOf("mode:") === 0 || state.page.indexOf("about:") === 0 || state.page === "aram-pass") { startEntityEdit("guide", state.page); return; }
   if (state.page === "profile" && state.hero) { startEntityEdit("hero", state.hero); return; }
   if (state.page === "item" && state.item) { editReturnPage = "item"; startItemEdit(); return; }
   if (state.page === "tierlist") { startEntityEdit("tier", "tierlist"); return; }

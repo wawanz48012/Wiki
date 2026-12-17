@@ -873,6 +873,116 @@ var GUIDES = {
     ]) ]
   }
   ,
+  "aram-pass": {
+    title:"Aram Pass",
+    desc:"The ISEKAI GATE season pass: Free, Aram Pass, and Aram Pass+ tracks over 30 levels — benefits, stamina bonus, pass quests, every level reward, and the pass skins by season.",
+    cover:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797447544/isekai-gate/gallery/w7zzpxmyfmeytl2zavci.webp",
+    sections:[
+      { title:"What Is the Aram Pass?", image:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797543609/isekai-gate/aram-pass/aram-pass-grades.jpg", blocks:[
+        gP("The **Aram Pass** is the season pass of ISEKAI GATE. During the season, you can get various items and benefits by raising your **Pass Level** (max **30**) with Pass progress from quests and gameplay."),
+        gTable(["Track","What it is"], [
+          ["Free","Everyone progresses on the free track and claims its reward at each level."],
+          ["Aram Pass","The paid pass. Unlocks the Aram Pass reward column and the Pass Benefits below."],
+          ["Aram Pass+","The upgraded pass. Adds **Pass progress +3,000** right away, the second Pass Skin, and bigger rewards at the top levels. You can also upgrade from Aram Pass to Aram Pass+ later."]
+        ]),
+        gP("Season 9 example prices shown in-game: **Aram Pass 109,000 IDR** and **Aram Pass+ 159,000 IDR**. Prices vary by region, and the pass is non-refundable."),
+        gCallout("**Pass Skin:** the level 20 reward is a hero + weapon skin set for the season hero. Aram Pass gives the first skin set; Aram Pass+ gives the second one as well. Pass skins can be obtained in other ways after 6 months from release.")
+      ]},
+      { title:"Pass Benefits", image:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797543608/isekai-gate/aram-pass/aram-pass-benefits.jpg", blocks:[
+        gP("Buying the Aram Pass (or Aram Pass+) activates these benefits for the season:"),
+        gTable(["Benefit","Effect"], [
+          ["Remove Ads","Optional ad placements around the game can be claimed instantly without watching the ad."],
+          ["Pass Quest +1","One extra Pass Quest slot."],
+          ["Energy Charge +50%","Stamina recharges 50% faster. The Aram Pass also grants **+10 Max Stamina**, raising the free-to-play pool from **30 to 40**."],
+          ["Extra Boost on Mission Clear +1","One extra Boost after clearing a mission."]
+        ]),
+        gP("Stamina is spent to claim the Gold and summon scroll rewards after a match, so the bigger pool and faster recharge mean more rewarded runs. See the Introduction for how stamina rewards scale."),
+        gLinks([["Introduction — Currency & Stamina \u2192","introduction"]])
+      ]},
+      gSec("Pass Quests and Progress", [
+        gUl([
+          "**Pass progress** (Pass XP) raises your Pass Level. You can get it from Quests and gameplay.",
+          "Daily Pass Quests give **100 progress** each; season Pass Quests give **250 progress** each. Some quests are **Aram Pass Quests**, only available to pass owners.",
+          "**Quest Reroll** tickets change a quest into a new one. One ticket refills every **12 hours**, up to **2** stored.",
+          "The **Aram Pass Doubler** doubles the next Pass progress you earn. You can get it from ISEKAI Summon.",
+          "Aram Pass+ starts with **+3,000 bonus progress**."
+        ]),
+        gH("Progress Needed per Level"),
+        gTable(["Pass Level","Progress needed","Buy Level price"], [
+          ["1\u20135","300","50"],
+          ["6\u201310","400","100"],
+          ["11\u201315","600","150"],
+          ["16\u201330","800","200"]
+        ]),
+        gP("Instead of earning progress, you can **Buy Level** with cash currency at the prices above. You cannot buy any more Pass levels once you reach level 30."),
+        gCallout("**Bonus Rewards:** after reaching the max level (30), you can keep claiming extra rewards — **ISEKAI Scroll x30** each time you fill the progress bar again.")
+      ]),
+      { title:"Pass Rewards by Level", image:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797543611/isekai-gate/aram-pass/aram-pass-rewards.jpg", blocks:[
+        gP("Every level has a reward on each track. The **Free** column is for everyone; the **Aram Pass** and **Aram Pass+** columns unlock when you own that pass. Unclaimed pass rewards are sent by mail."),
+        gTable(["Level","Free","Aram Pass","Aram Pass+"], [
+          ["1", "ISEKAI Scroll x30", "ISEKAI Scroll x60", "ISEKAI Scroll x60"],
+          ["2", "Gold x5,000", "Gold x10,000", "Gold x10,000"],
+          ["3", "EXP Book x100", "EXP Book x250", "EXP Book x250"],
+          ["4", "Figure Ticket x1", "Figure Ticket x2", "Figure Ticket x2"],
+          ["5", "ISEKAI Scroll x30", "ISEKAI Scroll x60", "ISEKAI Scroll x60"],
+          ["6", "Random Rune (Normal) x10", "Random Rune (Rare) x10", "Random Rune (Rare) x10"],
+          ["7", "EXP Book x100", "EXP Book x250", "EXP Book x250"],
+          ["8", "ISEKAI Scroll x30", "ISEKAI Scroll x60", "ISEKAI Scroll x60"],
+          ["9", "Seal x300", "Seal x300", "Seal x300"],
+          ["10", "EXP Book x200", "Epic Hero Scroll x1", "Epic Hero Scroll x1"],
+          ["11", "ISEKAI Scroll x30", "ISEKAI Scroll x60", "ISEKAI Scroll x60"],
+          ["12", "Gold x5,000", "Gold x10,000", "Gold x10,000"],
+          ["13", "EXP Book x100", "EXP Book x250", "EXP Book x250"],
+          ["14", "Figure Ticket x1", "Figure Ticket x2", "Figure Ticket x2"],
+          ["15", "ISEKAI Scroll x30", "ISEKAI Scroll x60", "ISEKAI Scroll x60"],
+          ["16", "Random Rune (Rare) x10", "Random Epic Rune x10", "Random Epic Rune x10"],
+          ["17", "EXP Book x100", "EXP Book x250", "EXP Book x250"],
+          ["18", "ISEKAI Scroll x30", "ISEKAI Scroll x60", "ISEKAI Scroll x60"],
+          ["19", "Seal x300", "Seal x300", "Seal x300"],
+          ["20", "ISEKAI Scroll x150", "Pass Skin Set (hero + weapon) x1", "Pass Skin Set (hero + weapon) x1"],
+          ["21", "ISEKAI Scroll x30", "ISEKAI Scroll x60", "ISEKAI Scroll x60"],
+          ["22", "Gold x10,000", "Gold x10,000", "Gold x10,000"],
+          ["23", "EXP Book x100", "EXP Book x250", "EXP Book x250"],
+          ["24", "Figure Ticket x1", "Figure Ticket x2", "Figure Ticket x2"],
+          ["25", "ISEKAI Scroll x30", "ISEKAI Scroll x60", "ISEKAI Scroll x60"],
+          ["26", "Random Epic Rune x5", "Random Legendary Rune x1", "Random Legendary Rune x1"],
+          ["27", "EXP Book x100", "EXP Book x250", "EXP Book x250"],
+          ["28", "ISEKAI Scroll x30", "ISEKAI Scroll x60", "ISEKAI Scroll x60"],
+          ["29", "Seal x400", "Seal x400", "Seal x1,000"],
+          ["30", "Figure Ticket x3", "Figure Ticket x7", "Figure Ticket x10"]
+        ])
+      ]},
+      gSec("Season 9 Totals (In-Game Preview)", [
+        gP("The Season 9 Aram Pass screen previews the paid totals like this:"),
+        gTable(["Reward","Aram Pass","Aram Pass+"], [
+          ["Pass progress","\u2014","+3,000"],
+          ["Pass Skin","x1","x2"],
+          ["Epic Hero Scroll","x1","x1"],
+          ["Gold","x30,000","x60,000"],
+          ["ISEKAI Scroll","x540","x900"],
+          ["Figure Ticket","x13","x23"],
+          ["EXP Book","x1,500","x2,250"],
+          ["Seal","x1,000","x2,000"]
+        ]),
+        gP("Season 9's pass hero is **Tanya**: the Aram Pass skin set is **Crimson Count** (hero skin) with **Count's Fang** (weapon skin), and Aram Pass+ adds the **Moonlight Duke** set.")
+      ]),
+      gSec("Pass Skins by Season", [
+        gP("Each season features one hero. Aram Pass gives the first skin set at level 20; Aram Pass+ gives the second set too."),
+        gTable(["Season","Aram Pass skin","Aram Pass+ skin"], [
+          ["1","Special Forces Gun.E","Snowfield Watcher Gun.E"],
+          ["2","Commander Sion","General Sion"],
+          ["3","Ruby Angel Fla","Heart Blossom Fla"],
+          ["4","Demon Lord Mel","Demon King Mel"],
+          ["5","Heavenly Judge Windel","Heavenly Guardian Windel"],
+          ["6","Wake-Up Time Rumi","Sleep Time Rumi"],
+          ["7","Dragon Keeper Summer","Dragon Friend Summer"],
+          ["8","A-7999 (Arian)","A-8000 (Arian)"],
+          ["9","Crimson Count (Tanya)","Moonlight Duke (Tanya)"]
+        ]),
+        gP("Editors: when a new season starts, update the Season totals section and add the new season row here.")
+      ])
+    ]
+  },
   "about:patch-notes": { title:"Patch Notes", desc:"Official ISEKAI GATE update sheets, collected by version and date. New entries are added as sections, newest first.", sections:[ gSec("No patch notes yet", [ gP("Editors: add a new section for each official Thursday update sheet, titled with its version and date, then paste the notes and upload its image.") ]) ] },
   "about:updates": { title:"Updates", desc:"Game announcements, maintenance notices, and general updates.", sections:[ gSec("No updates yet", [ gP("Editors: add a new dated section for each announcement.") ]) ] },
   "about:events": { title:"Events", desc:"Current and upcoming in-game events and their schedules.", sections:[ gSec("No events listed yet", [ gP("Editors: add a section per event with its schedule, rewards, and image.") ]) ] },
