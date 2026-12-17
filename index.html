@@ -25,6 +25,7 @@
   </button>
   <button class="brand" data-nav="introduction" aria-label="ISEKAI GATE Wiki — Introduction"><img class="brand-logo" src="https://res.cloudinary.com/fk0u6wco/image/upload/v1797423155/isekai-gate/logo-transparent.png" alt="" aria-hidden="true">ISEKAI&nbsp;<em>GATE</em>&nbsp;Wiki</button>
   <div class="topbar-spacer"></div>
+  <div id="google_translate_element" class="translate-widget" aria-label="Translate this page"></div>
   <button class="login-btn" id="loginBtn">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
     <span class="login-text">Log in</span>
@@ -233,5 +234,16 @@
 <script src="/assets/data.js"></script>
 <script src="/assets/app-part1.js"></script>
 <script src="/assets/app-part2.js"></script>
+<script>
+  function googleTranslateElementInit() {
+    new google.translate.TranslateElement({
+      pageLanguage: 'en',
+      includedLanguages: 'id,ja,ko,ar,zh-CN,zh-TW,es,pt,fr,de,ru,hi,th,vi,ms,tl',
+      layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
+      autoDisplay: false
+    }, 'google_translate_element');
+  }
+</script>
+<script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 </body>
 </html>
