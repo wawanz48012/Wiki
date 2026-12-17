@@ -111,8 +111,8 @@ main{margin-left:var(--sidebar);padding:26px 28px 60px;max-width:calc(var(--side
 .hero-card:hover{border-color:var(--accent);transform:translateY(-2px)}
 .hero-thumb{flex:0 0 auto;width:100%;aspect-ratio:1/1;display:grid;place-items:center;position:relative;overflow:hidden;background:linear-gradient(150deg,#232c47,#141a2a)}
 .hero-meta,.hero-meta .name{display:block}
-.hero-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;image-rendering:pixelated}
-.hero-thumb img.splash-thumb,.affil-thumb img.splash-thumb,.owner-chip .mini img.splash-thumb,.tier-hero .mini img.splash-thumb{image-rendering:auto}
+.hero-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;image-rendering:pixelated;padding:10px;box-sizing:border-box}
+.hero-thumb img.splash-thumb,.affil-thumb img.splash-thumb,.owner-chip .mini img.splash-thumb,.tier-hero .mini img.splash-thumb{image-rendering:auto;object-fit:cover;padding:0}
 .hero-card.unknown .hero-thumb::after,.affil-card.unknown .affil-thumb::after,.pick-hero.unknown .affil-thumb::after{background:var(--line)}
 .hero-thumb .initial{font-family:"Rajdhani",sans-serif;font-size:64px;font-weight:700;color:rgba(255,255,255,.28)}
 .hero-card.epic .initial{color:rgba(251,146,60,.5)}
@@ -309,7 +309,7 @@ main{margin-left:var(--sidebar);padding:26px 28px 60px;max-width:calc(var(--side
 .affil-card:hover{border-color:var(--accent)}
 .affil-main{display:flex;flex-direction:column;align-items:stretch;width:100%;padding:0;text-align:left}
 .affil-thumb{position:relative;width:100%;aspect-ratio:1/1;display:grid;place-items:center;overflow:hidden;background:linear-gradient(150deg,#232c47,#141a2a)}
-.affil-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;image-rendering:pixelated}
+.affil-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;image-rendering:pixelated;padding:8px;box-sizing:border-box}
 .affil-thumb .initial{font-family:"Rajdhani",sans-serif;font-size:56px;font-weight:700;color:rgba(255,255,255,.28)}
 .affil-thumb::after{content:"";position:absolute;inset:auto 0 0;height:4px;background:var(--epic)}
 .affil-card.rare .affil-thumb::after,.pick-hero.rare .affil-thumb::after{background:var(--rare)}
@@ -465,7 +465,7 @@ button.item-head-icon .upload-badge{position:absolute;left:0;right:0;bottom:0;ba
 .owner-chip:hover{border-color:var(--accent)}
 .owner-chip:active{transform:scale(.98)}
 .owner-chip .mini{position:relative;width:38px;height:38px;flex:0 0 38px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(150deg,#2a3554,#161d2e);font-family:"Rajdhani",sans-serif;font-weight:700;color:rgba(255,255,255,.55)}
-.owner-chip .mini img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;image-rendering:pixelated}
+.owner-chip .mini img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;image-rendering:pixelated;padding:2px;box-sizing:border-box}
 .owner-chip small{font-weight:700;font-size:12px}
 .owner-chip small.epic{color:#fb923c}
 .owner-chip small.rare{color:#60a5fa}
@@ -481,7 +481,9 @@ button.item-head-icon .upload-badge{position:absolute;left:0;right:0;bottom:0;ba
 .skin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:12px}
 .skin-card{background:var(--bg2);border:1px solid var(--line);overflow:hidden}
 .skin-card.equipped{border-color:#22c55e;box-shadow:0 0 0 1px #22c55e}
-.skin-card img{width:100%;aspect-ratio:1/1;object-fit:cover;image-rendering:pixelated}
+.skin-card{background:radial-gradient(300px 200px at 50% 0%,rgba(233,213,255,.16),transparent 70%),var(--bg2)}
+.skin-card img{width:100%;aspect-ratio:1/1;object-fit:contain;image-rendering:pixelated;padding:14px;box-sizing:border-box}
+.skin-card.weapon img{object-fit:cover;padding:0}
 .skin-card.weapon img{aspect-ratio:4/3}
 .skin-meta{padding:10px 12px 12px}
 .skin-meta .name{display:block;font-family:"Rajdhani",sans-serif;font-size:18px;font-weight:700;line-height:1.15}
@@ -555,7 +557,7 @@ body.tier-dragging-body{-webkit-user-select:none;user-select:none}
   min-height:var(--tier-icon);padding:0;overflow:hidden;background:#1a2132}
 .tier-hero .mini{position:absolute;inset:0;overflow:hidden;display:grid;place-items:center;
   background:linear-gradient(150deg,#2a3554,#161d2e);font-family:"Rajdhani",sans-serif;font-weight:700;color:rgba(255,255,255,.55)}
-.tier-hero .mini img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;image-rendering:pixelated}
+.tier-hero .mini img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;image-rendering:pixelated;padding:2px;box-sizing:border-box}
 .tier-hero .mini .initial{font-size:38px;line-height:1}
 .tier-hero.epic{box-shadow:inset 0 -4px 0 var(--epic)}
 .tier-hero.rare{box-shadow:inset 0 -4px 0 var(--rare)}
