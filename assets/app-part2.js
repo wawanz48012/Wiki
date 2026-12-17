@@ -48,7 +48,7 @@ document.getElementById("confirmYes").addEventListener("click", function(){
 /* ----- mulai edit / tambah ----- */
 function blankHero(){
   return normalizeHero({
-    id:newId("hero"), name:"", rarity:"Epic", tier:"", role:"", type:"Burst", focus:"Basic Attack",
+    id:newId("hero"), name:"", rarity:"Epic", tier:"", role:"", type:"Melee", focus:"Basic Attack",
     lede:"", art:"", pixel:"",
     statsRows:[{key:"Level",value:""},{key:"HP",value:""},{key:"ATK",value:""},{key:"Move Speed",value:""}],
     skillDetails:defaultSkillDetails(), badgeChoices:[], badgeEquipped:[],
@@ -492,7 +492,7 @@ function pageHeroEdit(){
         + fField("Rarity", fSelect("rarity", d.rarity, ["Legendary","Epic","Rare","Player (MC)"]))
         + fField("Tier", fText("tier", d.tier, "e.g. MC / T0 / T0.5 / T5"))
         + fField("Role", fText("role", d.role, "e.g. Damage Dealer"))
-        + fField("Type", fSelect("type", d.type, [["","Not filled yet"],"Burst","DPS","Cover","Sustain","Burst Damage"]))
+        + fField("Type", fSelect("type", d.type, [["","Not filled yet"]].concat(HERO_TYPES)))
         + fField("Skill focus", fSelect("focus", d.focus, [["","Not filled yet"],"Basic Attack","Dash","Ultimate"]))
         + fField("Guide intro line (optional)", fText("lede", d.lede, "Best … build, kit, badge, rune, item, and gameplay."), true)
         + fUpload("Splash art (profile background)", "art", d.art, "wide", true)
@@ -1484,6 +1484,8 @@ document.addEventListener("click", function(e){
   if (itemChip) { state.itemRarity = itemChip.getAttribute("data-item-rarity"); render(); return; }
   var chip = e.target.closest("[data-rarity]");
   if (chip) { state.rarity = chip.getAttribute("data-rarity"); render(); return; }
+  var typeChip = e.target.closest("[data-hero-type]");
+  if (typeChip) { state.heroType = typeChip.getAttribute("data-hero-type"); render(); return; }
   var skinTab = e.target.closest("[data-skin-tab]");
   if (skinTab) { state.skinTab = skinTab.getAttribute("data-skin-tab"); render(); return; }
   var tab = e.target.closest("[data-tab]");
@@ -1828,6 +1830,7 @@ addHeroForm.addEventListener("submit", function(e){
   closeAddHero();
   state.page = "heroes";
   state.rarity = "All";
+  state.heroType = "All";
   state.query = "";
   render();
   window.scrollTo(0, 0);

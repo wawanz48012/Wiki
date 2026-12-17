@@ -192,23 +192,24 @@ main{margin-left:var(--sidebar);padding:26px 28px 60px;max-width:calc(var(--side
 .guide-chip.ulti,.guide-chip.ultimate{color:#9db8ff;border-color:rgba(125,160,255,.7);background:rgba(59,130,246,.12)}
 .guide-chip.ba{color:#ff7b7b;border-color:rgba(255,80,80,.85);background:rgba(220,38,38,.14)}
 .guide-chip.dash{color:#7fe6c3;border-color:rgba(52,211,153,.8);background:rgba(16,185,129,.13)}
-/* warna tipe hero: Burst magenta pink, DPS merah oranye, Cover emas kuning, Sustain teal tosca */
-.guide-chip.burst{color:#ff7ad9;border-color:rgba(255,79,216,.9);background:rgba(255,0,170,.16);box-shadow:0 0 14px rgba(255,79,216,.35)}
-.guide-chip.dps{color:#ff8a5c;border-color:rgba(255,90,40,.85);background:rgba(255,69,0,.14)}
-.guide-chip.cover{color:#ffd34d;border-color:rgba(245,197,66,.85);background:rgba(234,179,8,.14)}
-.guide-chip.sustain{color:#2dd4bf;border-color:rgba(45,212,191,.8);background:rgba(20,184,166,.14)}
-.tag.burst{color:#ff7ad9;border-color:rgba(255,79,216,.8);background:rgba(255,0,170,.16)}
-.tag.dps{color:#ff8a5c;border-color:rgba(255,90,40,.8);background:rgba(255,69,0,.14)}
-.tag.cover{color:#ffd34d;border-color:rgba(245,197,66,.8);background:rgba(234,179,8,.14)}
-.tag.sustain{color:#2dd4bf;border-color:rgba(45,212,191,.75);background:rgba(20,184,166,.14)}
-.tier-hero small.burst{color:#ff7ad9}
-.tier-hero small.dps{color:#ff8a5c}
-.tier-hero small.cover{color:#ffd34d}
-.tier-hero small.sustain{color:#2dd4bf}
-.kv-row.type-row.burst .kv-key,.kv-row.type-row.burst .kv-val{color:#ff7ad9}
-.kv-row.type-row.dps .kv-key,.kv-row.type-row.dps .kv-val{color:#ff8a5c}
-.kv-row.type-row.cover .kv-key,.kv-row.type-row.cover .kv-val{color:#ffd34d}
-.kv-row.type-row.sustain .kv-key,.kv-row.type-row.sustain .kv-val{color:#2dd4bf}
+/* warna tipe hero: Range, Melee, Strafing, Rooted Attack, Hybrid */
+.guide-chip.range,.tag.range{color:#7dd3fc;border-color:rgba(56,189,248,.85);background:rgba(14,165,233,.14)}
+.guide-chip.melee,.tag.melee{color:#ff8a5c;border-color:rgba(255,90,40,.85);background:rgba(255,69,0,.14)}
+.guide-chip.strafing-melee,.tag.strafing-melee{color:#ff7ad9;border-color:rgba(255,79,216,.9);background:rgba(255,0,170,.16)}
+.guide-chip.strafing-range,.tag.strafing-range{color:#2dd4bf;border-color:rgba(45,212,191,.8);background:rgba(20,184,166,.14)}
+.guide-chip.rooted-melee,.tag.rooted-melee{color:#ffd34d;border-color:rgba(245,197,66,.85);background:rgba(234,179,8,.14)}
+.guide-chip.rooted-range,.tag.rooted-range{color:#c4b5fd;border-color:rgba(167,139,250,.9);background:rgba(124,58,237,.16)}
+.guide-chip.hybrid,.tag.hybrid{color:#f0abfc;border-color:rgba(232,121,249,.9);background:linear-gradient(90deg,rgba(234,179,8,.16),rgba(20,184,166,.16))}
+.tier-hero small.range{color:#7dd3fc}.tier-hero small.melee{color:#ff8a5c}.tier-hero small.strafing-melee{color:#ff7ad9}.tier-hero small.strafing-range{color:#2dd4bf}.tier-hero small.rooted-melee{color:#ffd34d}.tier-hero small.rooted-range{color:#c4b5fd}.tier-hero small.hybrid{color:#f0abfc}
+.kv-row.type-row.range .kv-key,.kv-row.type-row.range .kv-val{color:#7dd3fc}
+.kv-row.type-row.melee .kv-key,.kv-row.type-row.melee .kv-val{color:#ff8a5c}
+.kv-row.type-row.strafing-melee .kv-key,.kv-row.type-row.strafing-melee .kv-val{color:#ff7ad9}
+.kv-row.type-row.strafing-range .kv-key,.kv-row.type-row.strafing-range .kv-val{color:#2dd4bf}
+.kv-row.type-row.rooted-melee .kv-key,.kv-row.type-row.rooted-melee .kv-val{color:#ffd34d}
+.kv-row.type-row.rooted-range .kv-key,.kv-row.type-row.rooted-range .kv-val{color:#c4b5fd}
+.kv-row.type-row.hybrid .kv-key,.kv-row.type-row.hybrid .kv-val{color:#f0abfc}
+.type-toolbar{margin-top:-4px}
+.chip.type-chip.range{color:#7dd3fc}.chip.type-chip.melee{color:#ff8a5c}.chip.type-chip.strafing-melee{color:#ff7ad9}.chip.type-chip.strafing-range{color:#2dd4bf}.chip.type-chip.rooted-melee{color:#ffd34d}.chip.type-chip.rooted-range{color:#c4b5fd}.chip.type-chip.hybrid{color:#f0abfc}
 .kv-rows{display:grid;gap:10px;margin-top:26px}
 .kv-row{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:15px 18px;background:rgba(8,10,18,.58);border:1px solid rgba(255,255,255,.17);border-radius:0}
 .kv-key{flex:0 0 auto;font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#a7b2cc}
