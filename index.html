@@ -27,7 +27,7 @@
   <div class="topbar-spacer"></div>
   <button class="login-btn" id="loginBtn">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
-    <span class="login-text">Log in</span><span class="login-text-short">Log in</span>
+    <span class="login-text">Log in</span>
   </button>
   <span class="user-chip"><span class="ava" aria-hidden="true">E</span><span class="uname">Editor</span></span>
   <div class="kebab-wrap">
@@ -119,9 +119,9 @@
         <div>
           <label for="newHeroRarity">Rarity</label>
           <select id="newHeroRarity">
+            <option value="Legendary">Legendary</option>
             <option value="Epic">Epic</option>
             <option value="Rare">Rare</option>
-            <option value="Legendary">Legendary</option>
             <option value="Player (MC)">Player (MC)</option>
           </select>
         </div>
@@ -191,8 +191,9 @@
           <input id="newItemPrice" type="text" inputmode="numeric" placeholder="e.g. 1900" autocomplete="off">
         </div>
         <div class="full">
-          <label for="newItemStats">Stats (one per line, format Name: value)</label>
-          <textarea id="newItemStats" placeholder="Basic Atk Dmg: 39%&#10;Dash Dmg: 195%" style="min-height:84px"></textarea>
+          <label>Stats</label>
+          <div class="stat-edit-rows" id="newItemStatRows"></div>
+          <button class="add-row-btn" type="button" id="addNewItemStat">+ Add Stat</button>
         </div>
         <div class="full">
           <label for="newItemPassive">Passive skill</label>

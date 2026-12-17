@@ -1221,7 +1221,7 @@ function pageItem(it){
 
 
 /* ---------- mode edit inline: lembar yang sama, kontrol di tempatnya ---------- */
-var STAT_TYPES = ["Basic Atk Dmg","Dash Dmg","Dash Haste","Ult Dmg","Atk Speed","CRIT Rate","CRIT Damage","HP","ATK","Move Speed","Damage Reduction","Cooldown Reduction"];
+var STAT_TYPES = ["Basic Atk Dmg","Dash Dmg","Dash Haste","Dash Stacks","Ult Dmg","Ult Haste","All Damage","Atk Speed","Attack Range","CRIT Rate","CRIT Damage","HP Increase","HP","ATK","Move Speed","Damage Reduction","Cooldown Reduction"];
 function editTreeNode(node, path, isRoot){
   var icon = node.icon
     ? '<img src="'+escAttr(node.icon)+'" alt="">'
@@ -1298,7 +1298,11 @@ function pageItemEdit(it){
 
   var combineRows = (it.combineStats || []).map(function(c, i){
     var partsText = typeof c.partsText === "string" ? c.partsText : (c.parts || []).join(" + ");
-    return '<div class="dyn-row"><label class="f-field">Combine stat<input class="edit-input" data-combine-key="'+i+'" value="'+escAttr(c.key)+'" placeholder="e.g. Basic Atk Dmg"></label>'
+    var combineTypes = STAT_TYPES.indexOf(c.key) === -1 ? [c.key].concat(STAT_TYPES) : STAT_TYPES;
+    var combineOpts = combineTypes.map(function(t){
+      return '<option value="'+escAttr(t)+'"'+(t === c.key ? ' selected' : '')+'>'+esc(t)+'</option>';
+    }).join("");
+    return '<div class="dyn-row"><label class="f-field">Combine stat<select class="edit-select" data-combine-key="'+i+'" aria-label="Combine stat type">'+combineOpts+'</select></label>'
       + '<label class="f-field">Parts (separate with +)<input class="edit-input" data-combine-parts="'+i+'" value="'+escAttr(partsText)+'" placeholder="20% + 19%"></label>'
       + '<button type="button" class="row-del" data-del-combine="'+i+'" aria-label="Remove combine stat row">×</button></div>';
   }).join("");

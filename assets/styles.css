@@ -26,7 +26,6 @@ img{max-width:100%;display:block}
 .login-btn{display:inline-flex;align-items:center;gap:8px;background:var(--discord);color:#fff;font-weight:600;padding:0 16px;border-radius:10px;min-height:42px;white-space:nowrap}
 .login-btn:hover{filter:brightness(1.12)}
 .login-btn svg{width:20px;height:20px;fill:#fff}
-.login-text-short{display:none}
 /* indikator kecil mode editor, hanya setelah login admin/editor */
 .editor-mode-bar{display:none;position:sticky;top:var(--topbar);z-index:59;align-items:center;gap:9px;
   padding:8px 16px;background:linear-gradient(90deg,rgba(124,108,255,.30),rgba(88,101,242,.18));
@@ -662,8 +661,6 @@ footer{margin-left:var(--sidebar);padding:0 28px 44px;color:var(--faint);font-si
   .brand .gate{width:22px;height:22px;flex-basis:22px}
   .user-chip{padding:4px}
   .login-btn{padding:0 13px;gap:7px}
-  .login-btn .login-text{display:none}
-  .login-btn .login-text-short{display:inline}
   .editor-mode-bar{padding:8px 14px;font-size:13px}
   .editor-mode-bar .hint{display:none}
   .user-chip .uname{display:none}

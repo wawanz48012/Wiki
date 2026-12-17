@@ -2211,8 +2211,47 @@ addHeroForm.addEventListener("submit", function(e){
 var addItemBack = document.getElementById("addItemBack");
 var addItemForm = document.getElementById("addItemForm");
 var addItemError = document.getElementById("addItemError");
+var newItemStatRows = document.getElementById("newItemStatRows");
+function addNewItemStatRow(key, value){
+  var row = document.createElement("div");
+  row.className = "stat-edit-row";
+  var select = document.createElement("select");
+  select.className = "edit-select";
+  select.setAttribute("aria-label", "Stat type");
+  STAT_TYPES.forEach(function(t){
+    var option = document.createElement("option");
+    option.value = t;
+    option.textContent = t;
+    select.appendChild(option);
+  });
+  select.value = STAT_TYPES.indexOf(key) !== -1 ? key : STAT_TYPES[0];
+  var input = document.createElement("input");
+  input.className = "edit-input";
+  input.placeholder = "39%";
+  input.setAttribute("aria-label", "Stat value");
+  input.value = value || "";
+  var remove = document.createElement("button");
+  remove.className = "row-del";
+  remove.type = "button";
+  remove.textContent = "×";
+  remove.setAttribute("aria-label", "Remove stat row");
+  remove.addEventListener("click", function(){ row.remove(); });
+  row.appendChild(select);
+  row.appendChild(input);
+  row.appendChild(remove);
+  newItemStatRows.appendChild(row);
+  return input;
+}
+function resetNewItemStatRows(){
+  newItemStatRows.innerHTML = "";
+  addNewItemStatRow("Basic Atk Dmg", "");
+}
+document.getElementById("addNewItemStat").addEventListener("click", function(){
+  addNewItemStatRow("Basic Atk Dmg", "").focus();
+});
 function openAddItem(){
   addItemForm.reset();
+  resetNewItemStatRows();
   addItemError.classList.remove("show");
   addItemBack.classList.add("open");
   document.getElementById("newItemName").focus();
@@ -2228,11 +2267,10 @@ addItemForm.addEventListener("submit", function(e){
     document.getElementById("newItemName").focus();
     return;
   }
-  var stats = document.getElementById("newItemStats").value.split("\n").map(function(line){
-    var idx = line.indexOf(":");
-    if (idx === -1) return null;
-    var key = cleanText(line.slice(0, idx)), value = cleanText(line.slice(idx + 1));
-    return key ? { key: key, value: value } : null;
+  var stats = Array.prototype.map.call(newItemStatRows.querySelectorAll(".stat-edit-row"), function(row){
+    var key = row.querySelector("select").value;
+    var value = cleanText(row.querySelector("input").value);
+    return value ? { key: key, value: value, bonus: "", cls: clsForStat(key) } : null;
   }).filter(function(st){ return st; });
   var slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "item";
   var item = {
