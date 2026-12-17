@@ -25,7 +25,12 @@
   </button>
   <button class="brand" data-nav="introduction" aria-label="ISEKAI GATE Wiki — Introduction"><img class="brand-logo" src="https://res.cloudinary.com/fk0u6wco/image/upload/v1797423155/isekai-gate/logo-transparent.png" alt="" aria-hidden="true">ISEKAI&nbsp;<em>GATE</em>&nbsp;Wiki</button>
   <div class="topbar-spacer"></div>
-  <div id="google_translate_element" class="translate-widget" aria-label="Translate this page"></div>
+  <div class="translate-wrap">
+    <button class="translate-btn" id="translateBtn" type="button" aria-label="Translate this page" title="Translate" aria-haspopup="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a13.5 13.5 0 0 1 0 18"/><path d="M12 3a13.5 13.5 0 0 0 0 18"/></svg>
+    </button>
+    <div id="google_translate_element" class="translate-widget" aria-hidden="true"></div>
+  </div>
   <button class="login-btn" id="loginBtn">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
     <span class="login-text">Log in</span>
@@ -235,6 +240,12 @@
 <script src="/assets/app-part1.js"></script>
 <script src="/assets/app-part2.js"></script>
 <script>
+  document.getElementById('translateBtn').addEventListener('click', function () {
+    var target = document.querySelector('#google_translate_element .goog-te-gadget-simple') ||
+      document.querySelector('#google_translate_element .goog-te-menu-value') ||
+      document.querySelector('#google_translate_element a');
+    if (target) target.click();
+  });
   function googleTranslateElementInit() {
     new google.translate.TranslateElement({
       pageLanguage: 'en',

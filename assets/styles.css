@@ -26,19 +26,22 @@ img{max-width:100%;display:block}
 .login-btn{display:inline-flex;align-items:center;gap:8px;background:var(--discord);color:#fff;font-weight:600;padding:0 16px;border-radius:10px;min-height:42px;white-space:nowrap}
 .login-btn:hover{filter:brightness(1.12)}
 .login-btn svg{width:20px;height:20px;fill:#fff}
-/* Google Translate widget, beside Log in */
-.translate-widget{flex:0 1 auto;min-width:0;height:42px;display:flex;align-items:center}
-.translate-widget .goog-te-gadget{font-family:"Public Sans",system-ui,sans-serif!important;font-size:0!important;color:transparent!important;white-space:nowrap}
-.translate-widget .goog-te-gadget-simple{display:flex!important;align-items:center;gap:6px;height:42px;padding:0 10px!important;background:var(--panel)!important;border:1px solid var(--line)!important;border-radius:10px!important;font-size:13px!important}
-.translate-widget .goog-te-gadget-simple .goog-te-menu-value{color:var(--text)!important;font-weight:600}
-.translate-widget .goog-te-gadget-simple .goog-te-menu-value span{border:0!important}
+/* Google Translate: globe outline button beside Log in.
+   The Google gadget stays mounted (invisible) so clicking the globe
+   can open Google's own language menu. */
+.translate-wrap{position:relative;flex:0 0 42px;width:42px;height:42px}
+.translate-btn{width:42px;height:42px;min-height:42px;display:grid;place-items:center;border-radius:10px;color:var(--text);background:transparent}
+.translate-btn:hover{background:var(--panel2);color:var(--accent2)}
+.translate-btn svg{width:23px;height:23px;fill:none;stroke:currentColor}
+.translate-widget{position:absolute;inset:0;width:42px;height:42px;overflow:hidden;opacity:0;pointer-events:none}
+.translate-widget .goog-te-gadget{font-size:0!important;color:transparent!important;white-space:nowrap}
+.translate-widget .goog-te-gadget-simple{display:flex!important;align-items:center;width:42px;height:42px;padding:0!important;background:transparent!important;border:0!important}
 .translate-widget .goog-te-gadget-icon{display:none!important}
 .goog-te-banner-frame.skiptranslate{display:none!important}
 body{top:0!important}
 @media (max-width:640px){
   .brand{font-size:16px;gap:6px}
   .topbar .brand-logo{width:24px;height:24px}
-  .translate-widget .goog-te-gadget-simple{padding:0 7px!important;font-size:12px!important}
   .topbar .login-btn{padding:0 10px}
 }
 /* indikator kecil mode editor, hanya setelah login admin/editor */
