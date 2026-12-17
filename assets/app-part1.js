@@ -26,6 +26,7 @@ function normalizeHero(h){
     });
   }
   h.lede = h.lede || "";
+  h.backstory = h.backstory || "";
   h.art = cleanIconSrc(h.art); h.pixel = cleanIconSrc(h.pixel);
   if (!Array.isArray(h.statsRows)) {
     h.statsRows = [];
@@ -863,6 +864,12 @@ function pageProfile(h){
     + '</div>';
   var splash = '<section class="hero-splash'+(h.art ? '' : ' no-art')+'">'+splashBg+'<div class="splash-shade"></div>'+heroHead+'</section>';
 
+  var backstorySection = '<section class="panel backstory-panel"><h2>Backstory</h2>'
+    + (h.backstory
+      ? '<p class="backstory-text">'+esc(h.backstory)+'</p>'
+      : '<p class="muted" style="margin:0">Not filled yet</p>')
+    + '</section>';
+
   var statRows = (h.statsRows || []).filter(function(r){ return r.key; });
   var statHero = '<div class="panel"><h2>Hero Stats</h2>'
     + (statRows.length
@@ -957,7 +964,7 @@ function pageProfile(h){
   return '<div class="page-actions"><button class="back-btn" data-nav="heroes">← Back to Heroes</button>'
     + pageEditBtn(h.name) + '</div>'
     + splash
-    + statHero + skillSection + badgeSection + skinSection + runeSection + build + gallery;
+    + backstorySection + statHero + skillSection + badgeSection + skinSection + runeSection + build + gallery;
 }
 
 

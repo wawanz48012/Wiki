@@ -516,6 +516,7 @@ function pageHeroEdit(){
         + fField("Type", fSelect("type", d.type, [["","Not filled yet"]].concat(HERO_TYPES)))
         + fField("Skill focus", fSelect("focus", d.focus, [["","Not filled yet"],"Basic Attack","Dash","Ultimate"]))
         + fField("Guide intro line (optional)", fText("lede", d.lede, "Best … build, kit, badge, rune, item, and gameplay."), true)
+        + fField("Backstory", fArea("backstory", d.backstory, "Hero backstory"), true)
         + fUpload("Splash art (profile background)", "art", d.art, "wide", true)
         + fUpload("Pixel art (card icon)", "pixel", d.pixel, "square")
         + '</div>')

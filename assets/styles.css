@@ -224,6 +224,9 @@ main{margin-left:var(--sidebar);padding:26px 28px 60px;max-width:calc(var(--side
 @media (min-width:1024px){.stat-rows{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:0;padding:18px;margin-top:18px}
 .panel h2{margin:0 0 13px;font-size:21px;letter-spacing:.04em}
+.backstory-panel{position:relative;border-left:4px solid var(--accent2);background:linear-gradient(90deg,rgba(56,214,232,.12),transparent 42%),var(--panel)}
+.backstory-panel h2{margin:0 0 8px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2)}
+.backstory-text{margin:0;line-height:1.65;color:var(--text)}
 .tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin:-4px 0 16px;flex-wrap:wrap}
 .tab{padding:9px 18px;font-family:"Rajdhani",sans-serif;font-weight:700;font-size:17px;letter-spacing:.05em;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;border-radius:8px 8px 0 0}
 .tab:hover{color:var(--text)}
@@ -517,8 +520,7 @@ button.item-head-icon .upload-badge{position:absolute;left:0;right:0;bottom:0;ba
 .skin-card.equipped{border-color:#22c55e;box-shadow:0 0 0 1px #22c55e}
 .skin-card{background:radial-gradient(300px 200px at 50% 0%,rgba(233,213,255,.16),transparent 70%),var(--bg2)}
 .skin-card img{width:100%;aspect-ratio:1/1;object-fit:contain;image-rendering:pixelated;padding:14px;box-sizing:border-box}
-.skin-card.weapon img{object-fit:cover;padding:0}
-.skin-card.weapon img{aspect-ratio:4/3}
+.skin-card.weapon img{object-fit:contain;padding:14px;aspect-ratio:1/1}
 .skin-meta{padding:10px 12px 12px}
 .skin-meta .name{display:block;font-family:"Rajdhani",sans-serif;font-size:18px;font-weight:700;line-height:1.15}
 .skin-meta .price{display:block;color:#7dd3fc;font-weight:700;font-size:13.5px;margin-top:3px}
