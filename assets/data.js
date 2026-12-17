@@ -296,6 +296,25 @@ var FIELD_CATS = [
 ];
 var BUFFS = [];
 var FIELD_ITEMS = [];
+/* others: ikon/sprite lain dari file game, isi dari backend store */
+var OTHER_CATS = [
+  { key:"portrait", label:"Hero Portraits", hint:"Head portrait artwork for every hero and skin." },
+  { key:"clan", label:"Clan Icons", hint:"Clan emblems and country flags." },
+  { key:"inventory", label:"Inventory Items", hint:"Icons for items and currencies held in the inventory." },
+  { key:"profile-frame", label:"Profile Frames", hint:"Decorative frames for the player profile icon." },
+  { key:"emoji", label:"Emojis", hint:"Hero and special chat emojis." },
+  { key:"stat", label:"Stat Icons", hint:"Icons representing hero and item stats." },
+  { key:"level-up", label:"Level-Up Rewards", hint:"Bonus choices offered when leveling up during a match." },
+  { key:"treasure", label:"Treasure Hunt", hint:"Artwork from the Treasure Hunt seasonal event." },
+  { key:"stone", label:"Stones", hint:"Upgrade and event stone icons." },
+  { key:"backpack", label:"Backpack Event", hint:"Item artwork from the Backpack event board." },
+  { key:"badge-extra", label:"Extra Badge Artwork", hint:"Badge icons and frames not tied to an active badge." },
+  { key:"rune-extra", label:"Legacy Rune Artwork", hint:"Icons and frames from the inactive legacy rune set." },
+  { key:"item-extra", label:"Extra Item Artwork", hint:"Special equip item icons and item board frames." },
+  { key:"buff-extra", label:"Extra Buff Icons", hint:"Buff icons not attached to a listed buff." },
+  { key:"field-extra", label:"Extra Field Item Artwork", hint:"Field pickup sprite variants." }
+];
+var OTHERS = [];
 var FIGURES = [
   { id:"goddess-of-blessings", name:"Goddess of Blessings", cat:"special", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417773/isekai-gate/frontend/figure-goddess-of-blessings.jpg",
     desc:"At the start of the game, gain a bonus level up." },
