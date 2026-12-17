@@ -375,7 +375,7 @@ var TIER_ROWS = [
   { tier:"T5",   cls:"heat-8", ids:[] }
 ];
 
-/* hero tambahan dari tombol [+] — tersimpan di browser lokal preview ini */
+/* hero tambahan dari tombol [+] — tersimpan di wiki-store backend */
 var CUSTOM_KEY = "isekai-gate-custom-heroes-v1";
 function cleanText(s){ return String(s == null ? "" : s).replace(/[<>&"]/g, "").trim(); }
 function loadCustomHeroes(){
@@ -537,7 +537,7 @@ function clsForStat(key){
   return "";
 }
 
-/* item tambahan dari tombol [+] di Items — tersimpan di browser lokal preview ini */
+/* item tambahan dari tombol [+] di Items — tersimpan di wiki-store backend */
 var CUSTOM_ITEM_KEY = "isekai-gate-custom-items-v1";
 function loadCustomItems(){
   try {
@@ -572,7 +572,7 @@ function saveCustomItems(){
 }
 ITEMS = ITEMS.concat(loadCustomItems());
 
-/* afiliasi hero per item dari tombol [+] bagian 4 — tersimpan lokal per item di preview ini */
+/* afiliasi hero per item dari tombol [+] bagian 4 — tersimpan di wiki-store backend */
 var AFFIL_KEY = "isekai-gate-item-heroes-v1";
 function loadItemHeroes(){
   try {
@@ -603,7 +603,7 @@ function affiliatedHeroes(itemId){
 }
 
 
-/* hasil edit inline per item — tersimpan lokal per item di preview ini;
+/* hasil edit inline per item — tersimpan di wiki-store backend;
    versi Vercel nanti ikonnya upload Cloudinary dan datanya ke Sheet */
 var ITEM_EDIT_KEY = "isekai-gate-item-edits-v1";
 function loadItemEdits(){
@@ -640,7 +640,7 @@ function saveItemEdit(it){
   } catch (e) { return false; }
 }
 
-/* hasil edit tombol Edit di halaman hero & guide — tersimpan lokal di preview ini */
+/* hasil edit tombol Edit di halaman hero & guide — tersimpan di wiki-store backend */
 var HERO_EDIT_KEY = "isekai-gate-hero-edits-v1";
 var GUIDE_EDIT_KEY = "isekai-gate-guide-edits-v1";
 function loadEditMap(key){

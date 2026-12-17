@@ -628,8 +628,8 @@ function savedToast(name, saved){
 }
 
 var view = document.getElementById("view");
-/* dua versi UI: viewer (belum login, hanya baca) vs editor (login Discord preview).
-   Status login preview disimpan lokal agar konsisten saat pindah halaman & reload. */
+/* dua versi UI: viewer (belum login, hanya baca) vs editor (login admin/editor).
+   Sesi login backend memakai cookie; state editor lokal hanya cache tampilan. */
 var EDITOR_PREVIEW_KEY = "isekai-gate-editor-preview-v1";
 function isEditor(){ return document.body.classList.contains("logged-in"); }
 function restoreEditorPreview(){
@@ -2107,7 +2107,7 @@ function fmtBytes(n){
 }
 /* Convert a canvas to the upload payload. Non-splash kinds become a WebP
    File (kept in window.__wikiPendingUploads for the future backend upload
-   endpoint) plus a preview value for the current local-save flow. Splash
+   endpoint) plus a preview value for the current save flow. Splash
    art is exported at natural crop size, high quality, never WebP. */
 function canvasToUpload(canvas, kind, originalBytes, cb){
   var isSplash = kind === "splash";

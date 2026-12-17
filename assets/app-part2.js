@@ -291,7 +291,7 @@ function deleteEntity(kind, id){
   var entity = entityFor(kind, id);
   var name = entity ? entity.name : kind;
   askConfirm("Delete " + name + "?",
-    "This removes " + name + " from the wiki in this preview. References to it (tier list, recommended lists, builds) are removed too. This cannot be undone here.",
+    "This removes " + name + " from the wiki. References to it (tier list, recommended lists, builds) are removed too. This cannot be undone.",
     "Delete " + name,
     function(){
       if (kind === "hero") {
@@ -1255,8 +1255,8 @@ function handleEditorClick(e){
       if (currentTierModeKey() === "gate-defense") syncTierHeroLabels();
       var shiftSaved = persistStore();
       renderKeepScroll('[data-tier-shift="'+el.getAttribute("data-tier-shift")+'"][data-tier-index="'+shiftTo+'"]');
-      showToast(shiftSaved ? "Tier order saved in this preview's local browser."
-        : "Tier order changed for this session, but local storage is full so it could not be saved.");
+      showToast(shiftSaved ? "Tier order saved."
+        : "Tier order changed for this session, but local storage is full; backend save was still attempted.");
     }
     return true;
   }
@@ -1332,7 +1332,7 @@ function handleEditorClick(e){
 }
 
 /* geser baris tier dengan drag handle: bekerja dengan sentuhan di HP dan
-   mouse, di halaman tier list (editor, langsung tersimpan lokal) maupun di
+   mouse, di halaman tier list (editor, langsung tersimpan ke backend) maupun di
    form edit (masuk draft, tersimpan saat Save). Viewer tidak punya handle. */
 var tierDrag = null;
 function moveTierRowTo(context, from, to){
@@ -1344,8 +1344,8 @@ function moveTierRowTo(context, from, to){
     if (currentTierModeKey() === "gate-defense") syncTierHeroLabels();
     var saved = persistStore();
     renderKeepScroll('[data-tier-drag="view"][data-tier-index="'+to+'"]');
-    showToast(saved ? "Tier order saved in this preview's local browser."
-      : "Tier order changed for this session, but local storage is full so it could not be saved.");
+    showToast(saved ? "Tier order saved."
+      : "Tier order changed for this session, but local storage is full; backend save was still attempted.");
   } else {
     renderKeepScroll('[data-tier-drag="edit"][data-tier-index="'+to+'"]');
   }
@@ -1992,7 +1992,7 @@ menuBtn.addEventListener("click", function(){
 });
 scrim.addEventListener("click", closeDrawer);
 
-/* ---------- login + kebab + edit (UI preview) ---------- */
+/* ---------- login + kebab + edit ---------- */
 var toast = document.getElementById("toast");
 var toastTimer = null;
 function showToast(msg){
@@ -2054,7 +2054,7 @@ function checkBackendSession(){
     backendAuth = true;
     if (d && d.user) setEditorMode(true, d.user.username);
     else setEditorMode(false);
-  }).catch(function(){ /* static preview: keep local editor preview */ });
+  }).catch(function(){ /* backend unreachable: keep the locally cached editor state */ });
 }
 var kebabMenu = document.getElementById("kebabMenu");
 var kebabBtn = document.getElementById("kebabBtn");
@@ -2148,8 +2148,8 @@ document.getElementById("saveEdit").addEventListener("click", function(){
   render();
   window.scrollTo(0, 0);
   showToast(saved
-    ? title + " saved in this preview's local browser."
-    : title + " is shown for this session, but local storage is full so it could not be saved permanently in this preview.");
+    ? title + " saved."
+    : title + " is shown for this session, but local storage is full; backend save was still attempted.");
 });
 
 /* ---------- tambah hero baru ---------- */

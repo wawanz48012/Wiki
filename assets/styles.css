@@ -27,7 +27,7 @@ img{max-width:100%;display:block}
 .login-btn:hover{filter:brightness(1.12)}
 .login-btn svg{width:20px;height:20px;fill:#fff}
 .login-text-short{display:none}
-/* indikator kecil mode editor, hanya setelah login Discord preview */
+/* indikator kecil mode editor, hanya setelah login admin/editor */
 .editor-mode-bar{display:none;position:sticky;top:var(--topbar);z-index:59;align-items:center;gap:9px;
   padding:8px 16px;background:linear-gradient(90deg,rgba(124,108,255,.30),rgba(88,101,242,.18));
   border-bottom:1px solid var(--accent);color:#e6e1ff;font-size:13.5px;font-weight:700}
