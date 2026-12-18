@@ -990,3 +990,17 @@ button.tip-entity-chip:hover{border-color:var(--accent)}
 .tier-hero-edit .mini.frame-red{box-shadow:inset 0 0 0 3px #ef4444}
 .tier-hero-edit .mini.frame-green{box-shadow:inset 0 0 0 3px #22c55e}
 .tier-hero-edit .mini.frame-blue{box-shadow:inset 0 0 0 3px #3b82f6}
+
+/* tabel guide lebar: geser di dalam tabel, kolom pertama freeze */
+.guide-table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:6px 0 18px}
+.guide-table-wrap .guide-table{margin:0}
+.guide-table-wrap.wide .guide-table{min-width:680px;border-collapse:separate;border-spacing:0}
+.guide-table-wrap.wide .guide-table th:first-child,
+.guide-table-wrap.wide .guide-table td:first-child{position:sticky;left:0;z-index:2;width:190px;min-width:170px;background:var(--panel);box-shadow:1px 0 0 var(--line)}
+.guide-table-wrap.wide .guide-table th:first-child{z-index:3;background:var(--bg2)}
+html,body{max-width:100%;overflow-x:hidden}
+/* grup sidebar collapsible */
+.nav-group-toggle{display:flex;align-items:center;justify-content:space-between;width:calc(100% - 20px);background:transparent;border:0;cursor:pointer;text-align:left;padding:6px 0;min-height:36px}
+.nav-group-arrow{font-size:17px;line-height:1;transition:transform .18s ease}
+.nav-group-toggle.collapsed .nav-group-arrow{transform:rotate(-90deg)}
+.nav-item[hidden]{display:none!important}

@@ -875,13 +875,14 @@ function guideBlockHtml(block){
   if (block.t === "ul") return '<ul>'+(block.items || []).map(function(it){
     return '<li>'+guideText(it)+'</li>'; }).join("")+'</ul>';
   if (block.t === "table") {
-    return '<table class="guide-table"><thead><tr>'
+    var wide = (block.head || []).length > 3;
+    return '<div class="guide-table-wrap'+(wide ? ' wide' : '')+'"><table class="guide-table"><thead><tr>'
       + (block.head || []).map(function(h){ return '<th>'+guideText(h)+'</th>'; }).join("")
       + '</tr></thead><tbody>'
       + (block.rows || []).map(function(r){
           return '<tr>'+(r || []).map(function(c){ return '<td>'+guideText(c)+'</td>'; }).join("")+'</tr>';
         }).join("")
-      + '</tbody></table>';
+      + '</tbody></table></div>';
   }
   if (block.t === "links") return '<div class="guide-links">'
     + (block.items || []).map(function(l){

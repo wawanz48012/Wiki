@@ -1996,6 +1996,32 @@ document.addEventListener("change", function(e){
 });
 
 /* ---------- drawer ---------- */
+/* grup sidebar bisa disembunyikan: Database, Tier Lists, Modes, Summon, About */
+(function initNavGroups(){
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem("isekai-gate-wiki-nav-groups") || "{}") || {}; } catch (e) {}
+  document.querySelectorAll("[data-nav-group]").forEach(function(btn){
+    var key = btn.getAttribute("data-nav-group");
+    var items = [];
+    var el = btn.nextElementSibling;
+    while (el && !el.classList.contains("nav-group")) {
+      if (el.classList.contains("nav-item")) items.push(el);
+      el = el.nextElementSibling;
+    }
+    function apply(open){
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      btn.classList.toggle("collapsed", !open);
+      items.forEach(function(item){ item.hidden = !open; });
+    }
+    apply(saved[key] !== false);
+    btn.addEventListener("click", function(){
+      var open = btn.getAttribute("aria-expanded") !== "true";
+      saved[key] = open;
+      try { localStorage.setItem("isekai-gate-wiki-nav-groups", JSON.stringify(saved)); } catch (e) {}
+      apply(open);
+    });
+  });
+})();
 var sidebar = document.getElementById("sidebar");
 var scrim = document.getElementById("scrim");
 var menuBtn = document.getElementById("menuBtn");
