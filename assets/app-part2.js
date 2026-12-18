@@ -762,7 +762,7 @@ function routeForTarget(page, heroId, itemId, tierMode){
     return "/tier-list/" + (isTierModeKey(tm) ? tm : "gate-defense");
   }
   if (page && page.indexOf("mode:") === 0) return "/modes/" + encodeURIComponent(page.slice(5));
-  if (page && page.indexOf("guide:") === 0 || page.indexOf("summon:") === 0) return "/summon/" + encodeURIComponent(page.slice(7));
+  if (page && page.indexOf("summon:") === 0) return "/summon/" + encodeURIComponent(page.slice(7));
   if (page && page.indexOf("guide:") === 0) return "/guides/" + encodeURIComponent(page.slice(6));
   if (page && page.indexOf("about:") === 0) return "/about/" + encodeURIComponent(page.slice(6));
   if (ROUTE_PAGES[page]) return "/" + page;
@@ -814,7 +814,7 @@ function parseRoute(input){
     if (target.page === "tierlist") target.tierMode = "gate-defense";
   }
   if (!target) return { page:"introduction", hero:null, item:null, route:"/introduction", invalid:true };
-  if ((target.page.indexOf("mode:") === 0 || target.page.indexOf("guide:") === 0 || target.page.indexOf("guide:") === 0 || page.indexOf("summon:") === 0 || target.page.indexOf("about:") === 0) && !GUIDES[target.page]) {
+  if ((target.page.indexOf("mode:") === 0 || target.page.indexOf("guide:") === 0 || target.page.indexOf("summon:") === 0 || target.page.indexOf("about:") === 0) && !GUIDES[target.page]) {
     return { page:"introduction", hero:null, item:null, route:"/introduction", invalid:true };
   }
   target.route = routeForTarget(target.page, target.hero, target.item, target.tierMode);
@@ -1058,7 +1058,7 @@ function render(){
   else if (state.page === "others") html = pageStatusList("other");
   else if (state.page === "aram-pass") html = pageAramPass();
   else if (state.page.indexOf("guide:") === 0) html = pageGuidePage(state.page.slice(6));
-  else if (state.page.indexOf("guide:") === 0 || page.indexOf("summon:") === 0) html = pageSummon(state.page.slice(7));
+  else if (state.page.indexOf("summon:") === 0) html = pageSummon(state.page.slice(7));
   else if (state.page.indexOf("mode:") === 0) html = pageMode(state.page.slice(5));
   else if (state.page.indexOf("about:") === 0) html = pageAbout(state.page.slice(6));
   else html = pageIntroduction();
@@ -2143,7 +2143,7 @@ function openPageEdit(){
   if (!isEditor()) { showToast("Log in to edit this page."); return; }
   if (state.editing) { showToast("Edit mode is already active on this page."); return; }
   if (state.page === "introduction") { startEntityEdit("guide", "introduction"); return; }
-  if (state.page.indexOf("mode:") === 0 || state.page.indexOf("guide:") === 0 || page.indexOf("summon:") === 0 || state.page.indexOf("about:") === 0 || state.page === "aram-pass") { startEntityEdit("guide", state.page); return; }
+  if (state.page.indexOf("mode:") === 0 || state.page.indexOf("guide:") === 0 || state.page.indexOf("summon:") === 0 || state.page.indexOf("about:") === 0 || state.page === "aram-pass") { startEntityEdit("guide", state.page); return; }
   if (state.page === "profile" && state.hero) { startEntityEdit("hero", state.hero); return; }
   if (state.page === "item" && state.item) { editReturnPage = "item"; startItemEdit(); return; }
   if (state.page === "tierlist") { startEntityEdit("tier", "tierlist"); return; }
