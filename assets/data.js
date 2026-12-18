@@ -1170,6 +1170,28 @@ var GUIDES = {
   "about:patch-notes": { title:"Patch Notes", desc:"Official ISEKAI GATE update sheets, collected by version and date. New entries are added as sections, newest first.", sections:[ gSec("No patch notes yet", [ gP("Editors: add a new section for each official Thursday update sheet, titled with its version and date, then paste the notes and upload its image.") ]) ] },
   "about:updates": { title:"Updates", desc:"Game announcements, maintenance notices, and general updates.", sections:[ gSec("No updates yet", [ gP("Editors: add a new dated section for each announcement.") ]) ] },
   "about:events": { title:"Events", desc:"Current and upcoming in-game events and their schedules.", sections:[ gSec("No events listed yet", [ gP("Editors: add a section per event with its schedule, rewards, and image.") ]) ] },
+  "about:editor-history": {
+    title:"Editor History",
+    desc:"Notes and contributions from the editors who help build this wiki, kept as part of its history.",
+    sections:[
+      gSec("Editor Note: Shiori", [
+        gP("Shiori here, dont know why but they havent updated the description for the aram pass stam thing and also i think i added all the runes and added some badges :D"),
+        gList([
+          "aram pass adds +15 stam making the max stamina to 45",
+          "Stam recharge with aram pass is +3 per 90 mins",
+          "Gold can be earned in pinata party. cannot be earned in quests. can be used in shop too",
+          "Seal can be earned in summon rewards and first clears",
+          "Seal, gold, gems, figure ticket and exp can be earned in first clear rewards",
+          "I think nm without secret boss is 1050, with 2x= 1750, new boss with 2x 4250",
+          "I think Imp normal =950, Imp w 2x = 1550, imp w 2x and secret boss 2550"
+        ])
+      ]),
+      gSec("Admin Reply: Feline", [
+        gP("Thank you so much, Shiori, for contributing to the wiki and for catching these details. Your corrections have been added: the Aram Pass stamina bonus is now written as +15 Max Stamina (45 total) with +3 recharge per 90 minutes, the Gold and Seal sources are in the Currency section, and your mastery estimates are noted on the Map and Difficulty page as estimates to verify."),
+        gP("Your original note is kept here as part of the wiki's editor history. Thank you for helping make this wiki better! — **Feline**")
+      ])
+    ]
+  },
   "about:this-wiki": { title:"About This Wiki", desc:"A non-profit fan wiki for ISEKAI GATE, maintained by community editors.", sections:[ gSec("About", [ gP("This is a **non-profit fan wiki** and is not affiliated with the developers of ISEKAI GATE. Game names and images belong to their respective owners.") ]), gSec("Editors", [ gP("Admin and editor accounts can edit every page in place: tap **Edit**, change the text, upload images, and Save. New patch notes, updates, and events are added as dated sections on their pages.") ]) ] }
 };
 /* edit judul/deskripsi versi lama tetap dipakai */
