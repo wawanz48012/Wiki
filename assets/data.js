@@ -1176,7 +1176,7 @@ var GUIDES = {
     sections:[
       gSec("Editor Note: Shiori", [
         gP("Shiori here, dont know why but they havent updated the description for the aram pass stam thing and also i think i added all the runes and added some badges :D"),
-        gList([
+        gUl([
           "aram pass adds +15 stam making the max stamina to 45",
           "Stam recharge with aram pass is +3 per 90 mins",
           "Gold can be earned in pinata party. cannot be earned in quests. can be used in shop too",
