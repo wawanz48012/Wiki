@@ -26,9 +26,28 @@
   <button class="brand" data-nav="introduction" aria-label="ISEKAI GATE Wiki — Introduction"><img class="brand-logo" src="https://res.cloudinary.com/fk0u6wco/image/upload/v1797423155/isekai-gate/logo-transparent.png" alt="" aria-hidden="true">ISEKAI&nbsp;<em>GATE</em>&nbsp;Wiki</button>
   <div class="topbar-spacer"></div>
   <div class="translate-wrap">
-    <button class="translate-btn" id="translateBtn" type="button" aria-label="Translate this page" title="Translate" aria-haspopup="true">
+    <button class="translate-btn" id="translateBtn" type="button" aria-label="Translate this page" title="Translate" aria-haspopup="true" aria-expanded="false" aria-controls="translateMenu">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a13.5 13.5 0 0 1 0 18"/><path d="M12 3a13.5 13.5 0 0 0 0 18"/></svg>
     </button>
+    <div class="translate-menu notranslate" id="translateMenu" role="menu" aria-label="Choose language" translate="no" hidden>
+      <div class="translate-menu-title">Choose Language</div>
+      <button type="button" role="menuitemradio" aria-checked="false" data-lang="id">Indonesia</button>
+      <button type="button" role="menuitemradio" aria-checked="false" data-lang="ja">Japanese</button>
+      <button type="button" role="menuitemradio" aria-checked="false" data-lang="ko">Korean</button>
+      <button type="button" role="menuitemradio" aria-checked="false" data-lang="ar">Arabic</button>
+      <button type="button" role="menuitemradio" aria-checked="false" data-lang="zh-CN">Chinese (Simplified)</button>
+      <button type="button" role="menuitemradio" aria-checked="false" data-lang="zh-TW">Chinese (Traditional)</button>
+      <button type="button" role="menuitemradio" aria-checked="false" data-lang="es">Spanish</button>
+      <button type="button" role="menuitemradio" aria-checked="false" data-lang="pt">Portuguese</button>
+      <button type="button" role="menuitemradio" aria-checked="false" data-lang="fr">French</button>
+      <button type="button" role="menuitemradio" aria-checked="false" data-lang="de">German</button>
+      <button type="button" role="menuitemradio" aria-checked="false" data-lang="ru">Russian</button>
+      <button type="button" role="menuitemradio" aria-checked="false" data-lang="hi">Hindi</button>
+      <button type="button" role="menuitemradio" aria-checked="false" data-lang="th">Thai</button>
+      <button type="button" role="menuitemradio" aria-checked="false" data-lang="vi">Vietnamese</button>
+      <button type="button" role="menuitemradio" aria-checked="false" data-lang="ms">Malay</button>
+      <button type="button" role="menuitemradio" aria-checked="false" data-lang="tl">Tagalog</button>
+    </div>
     <div id="google_translate_element" class="translate-widget" aria-hidden="true"></div>
   </div>
   <button class="login-btn" id="loginBtn">
@@ -240,17 +259,60 @@
 <script src="/assets/app-part1.js"></script>
 <script src="/assets/app-part2.js"></script>
 <script>
-  document.getElementById('translateBtn').addEventListener('click', function () {
-    var target = document.querySelector('#google_translate_element .goog-te-gadget-simple') ||
-      document.querySelector('#google_translate_element .goog-te-menu-value') ||
-      document.querySelector('#google_translate_element a');
-    if (target) target.click();
-  });
+  (function () {
+    var btn = document.getElementById('translateBtn');
+    var menu = document.getElementById('translateMenu');
+    function currentLanguage() {
+      var combo = document.querySelector('#google_translate_element .goog-te-combo');
+      if (combo && combo.value) return combo.value;
+      var match = document.cookie.match(/(?:^|;\s*)googtrans=\/en\/([^;]+)/);
+      return match ? decodeURIComponent(match[1]) : '';
+    }
+    function markSelected() {
+      var current = currentLanguage();
+      menu.querySelectorAll('[data-lang]').forEach(function (item) {
+        var selected = item.getAttribute('data-lang') === current;
+        item.classList.toggle('selected', selected);
+        item.setAttribute('aria-checked', selected ? 'true' : 'false');
+      });
+    }
+    function setOpen(open) {
+      menu.hidden = !open;
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) markSelected();
+    }
+    btn.addEventListener('click', function (event) {
+      event.stopPropagation();
+      setOpen(menu.hidden);
+    });
+    menu.addEventListener('click', function (event) {
+      var item = event.target.closest('[data-lang]');
+      if (!item) return;
+      var lang = item.getAttribute('data-lang');
+      var combo = document.querySelector('#google_translate_element .goog-te-combo');
+      setOpen(false);
+      if (combo) {
+        combo.value = lang;
+        combo.dispatchEvent(new Event('change', { bubbles: true }));
+      } else {
+        document.cookie = 'googtrans=/en/' + lang + '; path=/; max-age=31536000; SameSite=Lax';
+        window.location.reload();
+      }
+    });
+    document.addEventListener('click', function (event) {
+      if (!menu.hidden && !event.target.closest('.translate-wrap')) setOpen(false);
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && !menu.hidden) {
+        setOpen(false);
+        btn.focus();
+      }
+    });
+  })();
   function googleTranslateElementInit() {
     new google.translate.TranslateElement({
       pageLanguage: 'en',
       includedLanguages: 'id,ja,ko,ar,zh-CN,zh-TW,es,pt,fr,de,ru,hi,th,vi,ms,tl',
-      layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
       autoDisplay: false
     }, 'google_translate_element');
   }

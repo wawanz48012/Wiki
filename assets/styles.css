@@ -27,15 +27,23 @@ img{max-width:100%;display:block}
 .login-btn:hover{filter:brightness(1.12)}
 .login-btn svg{width:20px;height:20px;fill:#fff}
 /* Google Translate: globe outline button beside Log in.
-   The Google gadget stays mounted (invisible) so clicking the globe
-   can open Google's own language menu. */
+   Google's gadget stays mounted invisibly; the visible language picker
+   is a custom one-column panel matching the wiki theme. */
 .translate-wrap{position:relative;flex:0 0 42px;width:42px;height:42px}
 .translate-btn{width:42px;height:42px;min-height:42px;display:grid;place-items:center;border-radius:10px;color:var(--text);background:transparent}
-.translate-btn:hover{background:var(--panel2);color:var(--accent2)}
+.translate-btn:hover,.translate-btn[aria-expanded="true"]{background:var(--panel2);color:var(--accent2)}
 .translate-btn svg{width:23px;height:23px;fill:none;stroke:currentColor}
+.translate-menu{position:absolute;top:calc(100% + 8px);right:0;z-index:90;width:min(248px,calc(100vw - 24px));max-height:min(70vh,540px);overflow-y:auto;overscroll-behavior:contain;padding:8px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 44px rgba(0,0,0,.58);scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.translate-menu[hidden]{display:none}
+.translate-menu::-webkit-scrollbar{width:6px}
+.translate-menu::-webkit-scrollbar-thumb{background:var(--line);border-radius:999px}
+.translate-menu-title{padding:8px 12px 7px;color:var(--muted);font-family:"Public Sans",system-ui,sans-serif;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.translate-menu button{display:flex;width:100%;min-height:44px;align-items:center;padding:10px 12px;border-radius:9px;color:#fff;font-family:"Public Sans",system-ui,sans-serif;font-size:15px;font-weight:500;line-height:1.35;text-align:left}
+.translate-menu button:hover,.translate-menu button:focus-visible,.translate-menu button.selected{background:rgba(56,214,232,.13);color:var(--accent2)}
+.translate-menu button.selected{font-weight:700}
 .translate-widget{position:absolute;inset:0;width:42px;height:42px;overflow:hidden;opacity:0;pointer-events:none}
 .translate-widget .goog-te-gadget{font-size:0!important;color:transparent!important;white-space:nowrap}
-.translate-widget .goog-te-gadget-simple{display:flex!important;align-items:center;width:42px;height:42px;padding:0!important;background:transparent!important;border:0!important}
+.translate-widget .goog-te-combo{width:42px;height:42px;margin:0!important}
 .translate-widget .goog-te-gadget-icon{display:none!important}
 .goog-te-banner-frame.skiptranslate{display:none!important}
 body{top:0!important}
