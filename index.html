@@ -16,7 +16,21 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/styles.css?v=20261218-bannerfix">
+<link rel="stylesheet" href="/assets/styles.css?v=20261218-translatefix">
+<script>
+  /* Restore the saved Google Translate language before Google's script loads,
+     so the choice survives reloads. */
+  (function () {
+    try {
+      var lang = localStorage.getItem('isekai-gate-lang');
+      if (lang && lang !== 'en') {
+        document.cookie = 'googtrans=/en/' + lang + '; path=/; max-age=31536000; SameSite=Lax';
+      } else if (lang === 'en') {
+        document.cookie = 'googtrans=; path=/; max-age=0; SameSite=Lax';
+      }
+    } catch (e) {}
+  })();
+</script>
 </head>
 <body>
 <header class="topbar">
@@ -31,6 +45,7 @@
     </button>
     <div class="translate-menu notranslate" id="translateMenu" role="menu" aria-label="Choose language" translate="no" hidden>
       <div class="translate-menu-title">Choose Language</div>
+      <button type="button" role="menuitemradio" aria-checked="false" data-lang="en">English (Original)</button>
       <button type="button" role="menuitemradio" aria-checked="false" data-lang="id">Indonesia</button>
       <button type="button" role="menuitemradio" aria-checked="false" data-lang="ja">Japanese</button>
       <button type="button" role="menuitemradio" aria-checked="false" data-lang="ko">Korean</button>
@@ -263,6 +278,7 @@
     var btn = document.getElementById('translateBtn');
     var menu = document.getElementById('translateMenu');
     function currentLanguage() {
+      try { var saved = localStorage.getItem('isekai-gate-lang'); if (saved) return saved; } catch (e) {}
       var combo = document.querySelector('#google_translate_element .goog-te-combo');
       if (combo && combo.value) return combo.value;
       var match = document.cookie.match(/(?:^|;\s*)googtrans=\/en\/([^;]+)/);
@@ -289,15 +305,19 @@
       var item = event.target.closest('[data-lang]');
       if (!item) return;
       var lang = item.getAttribute('data-lang');
-      var combo = document.querySelector('#google_translate_element .goog-te-combo');
       setOpen(false);
-      if (combo) {
-        combo.value = lang;
-        combo.dispatchEvent(new Event('change', { bubbles: true }));
+      /* Persist the choice, then reload: Google Translate reads the
+         googtrans cookie on load and translates the whole page.
+         (Programmatically firing the hidden combo's change event proved
+         unreliable, and the banner cleanup could cancel it.) */
+      try { localStorage.setItem('isekai-gate-lang', lang); } catch (e) {}
+      if (lang === 'en') {
+        document.cookie = 'googtrans=; path=/; max-age=0; SameSite=Lax';
+        document.cookie = 'googtrans=/en/en; path=/; max-age=31536000; SameSite=Lax';
       } else {
         document.cookie = 'googtrans=/en/' + lang + '; path=/; max-age=31536000; SameSite=Lax';
-        window.location.reload();
       }
+      window.location.reload();
     });
     document.addEventListener('click', function (event) {
       if (!menu.hidden && !event.target.closest('.translate-wrap')) setOpen(false);
@@ -313,9 +333,9 @@
      Remove the banner nodes and undo the offset so the wiki header
      is never pushed down or covered. */
   (function hideGoogleBanner() {
-    var selectors = '.goog-te-banner-frame, body > .skiptranslate, body > iframe, .VIpgJd-ZVi9od-ORHb-OEVmcd, .VIpgJd-ZVi9od-ORHb';
     function clean() {
-      document.querySelectorAll(selectors).forEach(function (node) { node.remove(); });
+      /* Only undo Google's body offset. The banner itself is hidden by CSS;
+         removing Google's iframe nodes cancels the translation. */
       [document.body, document.documentElement].forEach(function (el) {
         if (!el) return;
         ['top', 'margin-top', 'padding-top'].forEach(function (prop) {
@@ -335,6 +355,25 @@
       includedLanguages: 'id,ja,ko,ar,zh-CN,zh-TW,es,pt,fr,de,ru,hi,th,vi,ms,tl',
       autoDisplay: false
     }, 'google_translate_element');
+    /* Second mechanism: once Google's combo exists, apply the saved
+       language through it as well (cookie alone is not always honoured). */
+    var saved = null;
+    try { saved = localStorage.getItem('isekai-gate-lang'); } catch (e) {}
+    if (saved && saved !== 'en') {
+      var tries = 0;
+      var applyTimer = setInterval(function () {
+        var combo = document.querySelector('#google_translate_element .goog-te-combo');
+        if (combo) {
+          if (combo.value !== saved) {
+            combo.value = saved;
+            var ev = document.createEvent('HTMLEvents');
+            ev.initEvent('change', true, false);
+            combo.dispatchEvent(ev);
+          }
+          clearInterval(applyTimer);
+        } else if (++tries > 40) clearInterval(applyTimer);
+      }, 250);
+    }
   }
 </script>
 <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
