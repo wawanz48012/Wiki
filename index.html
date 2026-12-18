@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/styles.css">
+<link rel="stylesheet" href="/assets/styles.css?v=20261218-bannerfix">
 </head>
 <body>
 <header class="topbar">
@@ -308,6 +308,26 @@
         btn.focus();
       }
     });
+  })();
+  /* Google injects a top banner + body offset after translating.
+     Remove the banner nodes and undo the offset so the wiki header
+     is never pushed down or covered. */
+  (function hideGoogleBanner() {
+    var selectors = '.goog-te-banner-frame, body > .skiptranslate, body > iframe.skiptranslate, .VIpgJd-ZVi9od-ORHb-OEVmcd, .VIpgJd-ZVi9od-ORHb';
+    function clean() {
+      document.querySelectorAll(selectors).forEach(function (node) { node.remove(); });
+      [document.body, document.documentElement].forEach(function (el) {
+        if (!el) return;
+        ['top', 'margin-top', 'padding-top'].forEach(function (prop) {
+          if (el.style.getPropertyValue(prop) !== '0px') el.style.setProperty(prop, '0px', 'important');
+        });
+      });
+    }
+    clean();
+    new MutationObserver(clean).observe(document.documentElement, { childList: true, subtree: false });
+    if (document.body) new MutationObserver(clean).observe(document.body, { childList: true, subtree: false, attributes: true, attributeFilter: ['style'] });
+    var tries = 0;
+    var timer = setInterval(function () { clean(); if (++tries > 40) clearInterval(timer); }, 250);
   })();
   function googleTranslateElementInit() {
     new google.translate.TranslateElement({
