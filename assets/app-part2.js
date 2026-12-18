@@ -224,8 +224,8 @@ function saveAnyEdit(){
     if (bad) { showToast("Every tier row needs a label, e.g. T0."); return; }
     var tierMode = isTierModeKey(draft.mode) ? draft.mode : currentTierModeKey();
     setTierRowsForMode(tierMode, draft.rows.map(function(r){
-      return { tier:r.tier.trim(), cls:tierClsFor(r.tier, r.cls), note:String(r.note || "").trim(),
-        ids:(r.ids || []).filter(function(id){ return heroById(id); }) };
+      return normalizeTierRow({ tier:r.tier.trim(), cls:tierClsFor(r.tier, r.cls),
+        note:String(r.note || "").trim(), ids:r.ids || [], frames:r.frames || {} });
     }));
     finishSave(tierModeLabel(tierMode) + " Tier List", function(){
       state.page = "tierlist"; state.tierMode = tierMode;
@@ -670,8 +670,15 @@ function pageTierEdit(){
       var moveOptions = d.rows.map(function(other, oi){
         return '<option value="'+oi+'"'+(oi === ri ? ' selected' : '')+'>Move to '+esc(other.tier || ("Row " + (oi + 1)))+'</option>';
       }).join("");
-      return '<div class="tier-hero-edit"><span class="tname"><span class="mini">'+thumbHtml(h)+'</span>'+esc(h.name)+'</span>'
+      var frame = normalizeTierFrame(r.frames && r.frames[h.id]);
+      var frameOptions = [["", "Frame: No frame"], ["red", "Frame: Red — Basic Attack build"],
+        ["green", "Frame: Green — Dash build"], ["blue", "Frame: Blue — Ultimate build"]]
+        .map(function(o){ return '<option value="'+o[0]+'"'+(o[0] === frame ? ' selected' : '')+'>'+o[1]+'</option>'; }).join("");
+      return '<div class="tier-hero-edit"><span class="tname"><span class="mini'+(frame ? ' frame-'+frame : '')+'">'+thumbHtml(h)+'</span>'+esc(h.name)+'</span>'
+        + '<span class="tier-hero-controls">'
         + '<select data-tier-move="'+h.id+'" data-tier-from="'+ri+'" aria-label="Move '+escAttr(h.name)+' to another tier">'+moveOptions+'</select>'
+        + '<select data-tier-frame="'+h.id+'" data-tier-from="'+ri+'" aria-label="Frame for '+escAttr(h.name)+'">'+frameOptions+'</select>'
+        + '</span>'
         + '<button type="button" class="mini-btn del" data-tier-remove="'+h.id+'" data-tier-from="'+ri+'">Remove</button></div>';
     }).join("");
     var notInAny = HEROES.filter(function(h){
@@ -1294,6 +1301,7 @@ function handleEditorClick(e){
     if (select && select.value) {
       editDraft.rows.forEach(function(r){
         r.ids = (r.ids || []).filter(function(id){ return id !== select.value; });
+        if (r.frames) delete r.frames[select.value];
       });
       editDraft.rows[targetRow].ids.push(select.value);
       renderKeepScroll();
@@ -1305,6 +1313,7 @@ function handleEditorClick(e){
     var fromRow = editDraft.rows[Number(el.getAttribute("data-tier-from"))];
     if (fromRow) {
       fromRow.ids = (fromRow.ids || []).filter(function(id){ return id !== el.getAttribute("data-tier-remove"); });
+      if (fromRow.frames) delete fromRow.frames[el.getAttribute("data-tier-remove")];
       renderKeepScroll();
     }
     return true;
@@ -1907,10 +1916,28 @@ document.addEventListener("change", function(e){
     var fromIdx = Number(e.target.getAttribute("data-tier-from"));
     var toIdx = Number(e.target.value);
     if (toIdx !== fromIdx && editDraft.rows[toIdx]) {
+      var movedFrame = "";
       editDraft.rows.forEach(function(r){
+        if (r.frames && r.frames[tierMove]) movedFrame = r.frames[tierMove];
         r.ids = (r.ids || []).filter(function(id){ return id !== tierMove; });
+        if (r.frames) delete r.frames[tierMove];
       });
       editDraft.rows[toIdx].ids.push(tierMove);
+      if (movedFrame) {
+        if (!editDraft.rows[toIdx].frames) editDraft.rows[toIdx].frames = {};
+        editDraft.rows[toIdx].frames[tierMove] = movedFrame;
+      }
+      renderKeepScroll();
+    }
+    return;
+  }
+  var tierFrame = e.target.getAttribute && e.target.getAttribute("data-tier-frame");
+  if (tierFrame && editDraft && editKind === "tier") {
+    var frameRow = editDraft.rows[Number(e.target.getAttribute("data-tier-from"))];
+    if (frameRow) {
+      if (!frameRow.frames) frameRow.frames = {};
+      if (e.target.value) frameRow.frames[tierFrame] = e.target.value;
+      else delete frameRow.frames[tierFrame];
       renderKeepScroll();
     }
     return;
