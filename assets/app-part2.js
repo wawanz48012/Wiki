@@ -1827,8 +1827,6 @@ document.addEventListener("click", function(e){
   if (itemCardEl) { go("item", { item:itemCardEl.getAttribute("data-item") }); return; }
   var runeChip = e.target.closest("[data-rune-cat]");
   if (runeChip) { state.runeCat = runeChip.getAttribute("data-rune-cat"); render(); return; }
-  var itemChip = e.target.closest("[data-item-rarity]");
-  if (itemChip) { state.itemRarity = itemChip.getAttribute("data-item-rarity"); render(); return; }
   var skinTab = e.target.closest("[data-skin-tab]");
   if (skinTab) { state.skinTab = skinTab.getAttribute("data-skin-tab"); render(); return; }
   var tab = e.target.closest("[data-tab]");
@@ -1899,7 +1897,7 @@ function onEditInput(e){
 document.addEventListener("input", onEditInput);
 document.addEventListener("change", function(e){
   var filterKey = e.target.getAttribute && e.target.getAttribute("data-filter-select");
-  if (filterKey && ["rarity", "heroType", "badgeHero", "badgeRarity", "runeCat", "runeTile"].indexOf(filterKey) !== -1) {
+  if (filterKey && ["rarity", "heroType", "badgeHero", "badgeRarity", "runeCat", "runeTile", "itemRarity", "figureCat", "figureRarity", "legionCat", "legionAttack", "bossCat", "bossAttack"].indexOf(filterKey) !== -1) {
     state[filterKey] = e.target.value;
     renderKeepScroll();
     return;

@@ -638,7 +638,7 @@ function restoreEditorPreview(){
   document.body.classList.toggle("logged-in", on);
   document.body.classList.toggle("viewer", !on);
 }
-var state = { page:"introduction", hero:null, item:null, tab:"ba", skinTab:"hero", tierMode:"gate-defense", query:"", rarity:"All", heroType:"All", itemRarity:"All", runeCat:"All", runeTile:"All", badgeHero:"All", badgeRarity:"All", editing:false };
+var state = { page:"introduction", hero:null, item:null, tab:"ba", skinTab:"hero", tierMode:"gate-defense", query:"", rarity:"All", heroType:"All", itemRarity:"All", runeCat:"All", runeTile:"All", badgeHero:"All", badgeRarity:"All", figureCat:"All", figureRarity:"All", legionCat:"All", legionAttack:"All", bossCat:"All", bossAttack:"All", editing:false };
 /* UI komentar tier list: hero terpilih di kartu [+], picker terbuka,
    draft teks, dan komentar yang sedang diedit inline */
 var tierCommentHeroId = null;
@@ -1097,23 +1097,28 @@ function pageProfile(h){
 var ITEM_RARITIES = ["Legendary", "Epic", "Rare", "Normal"];
 function pageItems(){
   pageTitle = "Items";
-  var chips = ["All"].concat(ITEM_RARITIES).map(function(r){
-    return '<button class="chip'+(state.itemRarity===r?" active":"")+'" data-item-rarity="'+r+'">'+r+'</button>';
-  }).join("");
+  var rarityOptions = [{ value:"All", label:"All rarities ("+ITEMS.length+")" }].concat(ITEM_RARITIES.map(function(r){
+    return { value:r, label:r+" ("+ITEMS.filter(function(it){ return (it.rarity || "Normal")===r; }).length+")" };
+  }));
+  var filtered = ITEMS.filter(function(it){
+    return state.itemRarity==="All" || (it.rarity || "Normal")===state.itemRarity;
+  });
   var sections = ITEM_RARITIES.filter(function(r){
     return state.itemRarity==="All" || state.itemRarity===r;
   }).map(function(r){
-    var list = ITEMS.filter(function(it){ return (it.rarity || "Normal")===r; });
+    var list = filtered.filter(function(it){ return (it.rarity || "Normal")===r; });
     if (!list.length) return '';
     return '<div class="db-section-head"><h2>'+r+'</h2><span class="hint">'+list.length+' items</span></div>'
       + '<div class="acc-grid">'+list.map(function(it){ return itemAccordion(it, "db-item"); }).join("")+'</div>';
   }).join("");
   return pageHead("Items",
-      ITEMS.length+' items currently listed, grouped by rarity: Legendary, Epic, Rare, and Normal. Tap a card to view its stats and passive, then open the full item page for its build path.'
+      ITEMS.length+' items currently listed, grouped by rarity: Legendary, Epic, Rare, and Normal. Use the dropdown filter to show one rarity. Tap a card to view its stats and passive, then open the full item page for its build path.'
       + (isEditor() ? ' Tap <b>+ Add Item</b> for a new item, or <b>✎ Edit</b> on any card — inside the edit form there is also <b>Delete</b> for items removed from the game.' : ''),
       addBtn("item", "Item"))
-    + '<div class="toolbar">'+chips+'</div>'
-    + (sections || '<div class="empty-note"><strong>No results</strong>Try another rarity filter.</div>');
+    + '<div class="toolbar filter-toolbar">'
+    + filterSelectHtml("Rarity", 'data-filter-select="itemRarity"', state.itemRarity, rarityOptions)
+    + '<span class="filter-count" aria-live="polite">'+filtered.length+' of '+ITEMS.length+' items</span></div>'
+    + (sections || '<div class="empty-note"><strong>No items match this filter</strong>Try another rarity.</div>');
 }
 
 /* Cabang maksimum jalur build item adalah 4 anak per node.
@@ -1558,18 +1563,39 @@ function pageRunes(){
 
 function pageFigures(){
   pageTitle = "Figures";
-  var sections = FIGURE_CATS.map(function(cat){
-    var list = FIGURES.filter(function(f){ return f.cat === cat.key; });
+  var catOptions = [{ value:"All", label:"All categories ("+FIGURES.length+")" }].concat(FIGURE_CATS.map(function(cat){
+    return { value:cat.key, label:cat.label+" ("+FIGURES.filter(function(f){ return f.cat === cat.key; }).length+")" };
+  }));
+  var rarities = ["Limited", "Premium", "Normal"];
+  FIGURES.forEach(function(f){
+    if (f.rarity && rarities.indexOf(f.rarity) === -1) rarities.push(f.rarity);
+  });
+  var rarityOptions = [{ value:"All", label:"All rarities ("+FIGURES.length+")" }].concat(rarities.map(function(r){
+    return { value:r, label:r+" ("+FIGURES.filter(function(f){ return f.rarity === r; }).length+")" };
+  }));
+  var filtered = FIGURES.filter(function(f){
+    return (state.figureCat === "All" || f.cat === state.figureCat)
+      && (state.figureRarity === "All" || f.rarity === state.figureRarity);
+  });
+  var sections = FIGURE_CATS.filter(function(cat){
+    return state.figureCat === "All" || state.figureCat === cat.key;
+  }).map(function(cat){
+    var list = filtered.filter(function(f){ return f.cat === cat.key; });
+    if (!list.length && (state.figureCat !== "All" || state.figureRarity !== "All")) return '';
     return '<div class="db-section-head"><h2>'+esc(cat.label)+'</h2><span class="hint">'+esc(cat.hint)+'</span></div>'
       + (list.length
         ? '<div class="acc-grid">'+list.map(function(f){ return figureAccordion(f, "db-figure"); }).join("")+'</div>'
         : '<div class="empty-note"><strong>No figures in this category yet</strong>'+(isEditor() ? 'Tap + Add Figure above and choose this category.' : 'Editors will fill this in later.')+'</div>');
   }).join("");
   return pageHead("Figures",
-      'All Figures in ISEKAI GATE, grouped by kind: Special (Limited), Economy, Stat Up, and Boss Rush Reward. Tap a card to view its effect.'
+      'All Figures in ISEKAI GATE, grouped by kind: Special (Limited), Economy, Stat Up, and Boss Rush Reward. Use the dropdown filters for category and rarity. Tap a card to view its effect.'
       + (isEditor() ? ' Tap <b>+ Add Figure</b> for a new figure, or <b>✎ Edit</b> on any card to change its name, category, icon, effect, level, and rarity — Delete is inside the edit form.' : ''),
       addBtn("figure", "Figure"))
-    + sections;
+    + '<div class="toolbar filter-toolbar">'
+    + filterSelectHtml("Category", 'data-filter-select="figureCat"', state.figureCat, catOptions)
+    + filterSelectHtml("Rarity", 'data-filter-select="figureRarity"', state.figureRarity, rarityOptions)
+    + '<span class="filter-count" aria-live="polite">'+filtered.length+' of '+FIGURES.length+' figures</span></div>'
+    + (sections || '<div class="empty-note"><strong>No figures match these filters</strong>Try another category or rarity.</div>');
 }
 
 function unitCatLabel(cats, key){
@@ -1597,9 +1623,24 @@ function pageUnits(kind){
   var list = isBoss ? BOSSES : LEGION;
   var cats = isBoss ? BOSS_CATS : LEGION_CATS;
   var title = isBoss ? "Bosses" : "Legion";
+  var catKey = isBoss ? "bossCat" : "legionCat";
+  var attackKey = isBoss ? "bossAttack" : "legionAttack";
   pageTitle = title;
-  var sections = cats.map(function(cat){
-    var inCat = list.filter(function(u){ return u.cat === cat.key; });
+  var catOptions = [{ value:"All", label:"All categories ("+list.length+")" }].concat(cats.map(function(cat){
+    return { value:cat.key, label:cat.label+" ("+list.filter(function(u){ return u.cat === cat.key; }).length+")" };
+  }));
+  var attackOptions = [{ value:"All", label:"All attack types ("+list.length+")" }].concat(["Melee", "Ranged"].map(function(a){
+    return { value:a, label:a+" ("+list.filter(function(u){ return u.attackType === a; }).length+")" };
+  }));
+  var filtered = list.filter(function(u){
+    return (state[catKey] === "All" || u.cat === state[catKey])
+      && (state[attackKey] === "All" || u.attackType === state[attackKey]);
+  });
+  var sections = cats.filter(function(cat){
+    return state[catKey] === "All" || state[catKey] === cat.key;
+  }).map(function(cat){
+    var inCat = filtered.filter(function(u){ return u.cat === cat.key; });
+    if (!inCat.length && (state[catKey] !== "All" || state[attackKey] !== "All")) return '';
     return '<div class="db-section-head"><h2>'+esc(cat.label)+'</h2><span class="hint">'+esc(cat.hint)+'</span></div>'
       + (inCat.length
         ? '<div class="acc-grid">'+inCat.map(function(u){ return unitAccordion(u, isBoss ? "db-boss" : "db-legion", kind, cats); }).join("")+'</div>'
@@ -1607,11 +1648,15 @@ function pageUnits(kind){
   }).join("");
   return pageHead(title,
       list.length + (isBoss
-        ? ' bosses with their HP, ATK, and move speed from the game data. Tap a card to view its stats.'
-        : ' legion monsters with their HP, ATK, and move speed from the game data, grouped by chapter. Tap a card to view its stats.')
+        ? ' bosses with their HP, ATK, and move speed from the game data. Use the dropdown filters for category and attack type. Tap a card to view its stats.'
+        : ' legion monsters with their HP, ATK, and move speed from the game data, grouped by chapter. Use the dropdown filters for category and attack type. Tap a card to view its stats.')
       + (isEditor() ? ' Tap <b>+ Add '+(isBoss ? "Boss" : "Legion")+'</b> for a new entry, or <b>✎ Edit</b> on any card to change its name, category, sprite, stats, and notes — Delete is inside the edit form.' : ''),
       addBtn(kind, isBoss ? "Boss" : "Legion"))
-    + sections;
+    + '<div class="toolbar filter-toolbar">'
+    + filterSelectHtml("Category", 'data-filter-select="'+catKey+'"', state[catKey], catOptions)
+    + filterSelectHtml("Attack Type", 'data-filter-select="'+attackKey+'"', state[attackKey], attackOptions)
+    + '<span class="filter-count" aria-live="polite">'+filtered.length+' of '+list.length+' '+(isBoss ? "bosses" : "legion monsters")+'</span></div>'
+    + (sections || '<div class="empty-note"><strong>No '+(isBoss ? "bosses" : "legion monsters")+' match these filters</strong>Try another category or attack type.</div>');
 }
 function statusAccordion(b, prefix, kind, cats){
   var isBuff = kind === "buff";
