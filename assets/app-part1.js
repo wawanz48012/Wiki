@@ -1962,6 +1962,11 @@ function pageAbout(key){
     + (guide.updated ? '<p class="guide-updated">Last updated: <b>'+esc(guide.updated)+'</b></p>' : '')
     + (guide.cover ? '<img class="guide-cover" src="'+escAttr(guide.cover)+'" alt="">' : '')
     + guideSectionsHtml(guide)
+    + (key === "this-wiki"
+      ? '<section class="guide-sec"><h2>Contact Admin</h2>'
+        + '<p>For corrections, editor requests, or content removal requests from the rights holder, contact the wiki admin <b>Feline</b> on Discord (<b>itsuki0142</b>).</p>'
+        + '<p><a class="btn primary" style="display:inline-flex;align-items:center;text-decoration:none" href="https://discord.com/users/290773394952290305" target="_blank" rel="noopener">Contact Admin on Discord</a></p></section>'
+      : '')
     + '</article>';
 }
 
