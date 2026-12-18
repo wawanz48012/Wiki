@@ -638,7 +638,7 @@ function restoreEditorPreview(){
   document.body.classList.toggle("logged-in", on);
   document.body.classList.toggle("viewer", !on);
 }
-var state = { page:"introduction", hero:null, item:null, tab:"ba", skinTab:"hero", tierMode:"gate-defense", query:"", rarity:"All", heroType:"All", itemRarity:"All", runeCat:"All", runeSizes:[3,2,1], editing:false };
+var state = { page:"introduction", hero:null, item:null, tab:"ba", skinTab:"hero", tierMode:"gate-defense", query:"", rarity:"All", heroType:"All", itemRarity:"All", runeCat:"All", runeTile:"All", badgeHero:"All", badgeRarity:"All", editing:false };
 /* UI komentar tier list: hero terpilih di kartu [+], picker terbuka,
    draft teks, dan komentar yang sedang diedit inline */
 var tierCommentHeroId = null;
@@ -717,6 +717,14 @@ function ownerChipsHtml(b){
       + '<span class="mini">'+thumbHtml(h)+'</span>'
       + '<span>'+esc(h.name)+' <small class="'+rarityClass(h.rarity)+'">'+esc(h.rarity)+'</small></span></button>';
   }).join("") + '</div>';
+}
+function filterSelectHtml(label, attr, value, options){
+  return '<label class="filter-field"><span>'+esc(label)+'</span>'
+    + '<select class="filter-select" '+attr+' aria-label="'+escAttr(label)+'">'
+    + options.map(function(o){
+        return '<option value="'+escAttr(o.value)+'"'+(String(value)===String(o.value)?' selected':'')+'>'+esc(o.label)+'</option>';
+      }).join("")
+    + '</select></label>';
 }
 function badgeAccordion(b, prefix, heroCtx){
   /* card hanya ikon besar + nama; tanda Equipped tampil di dalam dropdown */
@@ -1476,41 +1484,68 @@ function pageTierList(){
 
 function pageBadges(){
   pageTitle = "Badges";
-  var rows = BADGES.map(function(b){ return badgeAccordion(b, "db-badge"); }).join("");
+  var heroOptions = [{ value:"All", label:"All heroes ("+BADGES.length+")" }].concat(sortedHeroes(HEROES).map(function(h){
+    var count = BADGES.filter(function(b){
+      return badgeOwners(b).some(function(owner){ return owner.id === h.id; }) || b.hero === h.name;
+    }).length;
+    return { value:h.id, label:h.name+" ("+count+")" };
+  }));
+  var rarities = ["Legendary", "Epic", "Rare"];
+  BADGES.forEach(function(b){
+    if (b.rarity && rarities.indexOf(b.rarity) === -1) rarities.push(b.rarity);
+  });
+  var rarityOptions = [{ value:"All", label:"All rarities" }].concat(rarities.map(function(r){
+    return { value:r, label:r+" ("+BADGES.filter(function(b){ return b.rarity === r; }).length+")" };
+  }));
+  var selectedHero = state.badgeHero === "All" ? null : heroById(state.badgeHero);
+  var list = BADGES.filter(function(b){
+    var heroMatch = !selectedHero
+      || badgeOwners(b).some(function(owner){ return owner.id === selectedHero.id; })
+      || b.hero === selectedHero.name;
+    var rarityMatch = state.badgeRarity === "All" || b.rarity === state.badgeRarity;
+    return heroMatch && rarityMatch;
+  });
+  var rows = list.map(function(b){ return badgeAccordion(b, "db-badge"); }).join("");
   return pageHead("Badges",
-      'Badge choices and their effects. Tap a card to view its effect and the heroes who have it.'
+      'Badge choices and their effects. Use the dropdown filters to show badges for one hero or rarity. Tap a card to view its effect and the heroes who have it.'
       + (isEditor() ? ' Tap <b>+ Add Badge</b> for a new badge, or <b>✎ Edit</b> on any card to change its name, icon, effect, and owners — Delete is inside the edit form.' : ''),
       addBtn("badge", "Badge"))
+    + '<div class="toolbar filter-toolbar">'
+    + filterSelectHtml("Hero", 'data-filter-select="badgeHero"', state.badgeHero, heroOptions)
+    + filterSelectHtml("Rarity", 'data-filter-select="badgeRarity"', state.badgeRarity, rarityOptions)
+    + '<span class="filter-count" aria-live="polite">'+list.length+' of '+BADGES.length+' badges</span></div>'
     + (rows ? '<div class="acc-grid">'+rows+'</div>'
-      : '<div class="empty-note"><strong>No badges yet</strong>'+(isEditor() ? 'Tap + Add Badge to add the first one.' : 'Editors will fill this in later.')+'</div>');
+      : '<div class="empty-note"><strong>'+(BADGES.length ? 'No badges match these filters' : 'No badges yet')+'</strong>'
+        +(BADGES.length ? 'Try another hero or rarity.' : (isEditor() ? 'Tap + Add Badge to add the first one.' : 'Editors will fill this in later.'))+'</div>');
 }
 
 function pageRunes(){
   pageTitle = "Runes";
-  var cats = ["All", "Basic Attack", "Dash", "Ultimate"];
-  var chips = cats.map(function(c){
-    return '<button class="chip'+(state.runeCat===c?" active":"")+'" data-rune-cat="'+c+'" aria-pressed="'+(state.runeCat===c)+'">'
-      + (c === "All" ? "" : '<span class="rune-cat-dot" aria-hidden="true"></span>') + c + '</button>';
-  }).join("");
-  var sizeChecks = '<label class="rune-size-check"><input type="checkbox" data-rune-size-all'
-    + (state.runeSizes.length === 3 ? ' checked' : '') + '> Show All</label>'
-    + [3,2,1].map(function(s){
-        return '<label class="rune-size-check"><input type="checkbox" data-rune-size="'+s+'"'
-          + (state.runeSizes.indexOf(s) !== -1 ? ' checked' : '') + '> '+s+' tile</label>';
-      }).join("");
+  var categoryOptions = ["All", "Basic Attack", "Dash", "Ultimate"].map(function(c){
+    var count = c === "All" ? RUNES.length : RUNES.filter(function(r){ return runeCategory(r) === c; }).length;
+    return { value:c, label:(c === "All" ? "All colors" : ({ "Basic Attack":"Red — Basic Attack", "Dash":"Green — Dash", "Ultimate":"Blue — Ultimate" }[c] || c))+" ("+count+")" };
+  });
+  var tileOptions = [
+    { value:"All", label:"All tile sizes ("+RUNES.length+")" },
+    { value:"1", label:"1 tile — Normal ("+RUNES.filter(function(r){ return runeSize(r) === 1; }).length+")" },
+    { value:"2", label:"2 tile — Large ("+RUNES.filter(function(r){ return runeSize(r) === 2; }).length+")" },
+    { value:"3", label:"3 tile ("+RUNES.filter(function(r){ return runeSize(r) === 3; }).length+")" }
+  ];
   var list = RUNES.filter(function(r){
     return (state.runeCat === "All" || runeCategory(r) === state.runeCat)
-      && state.runeSizes.indexOf(runeSize(r)) !== -1;
+      && (state.runeTile === "All" || runeSize(r) === Number(state.runeTile));
   });
   var rows = list.map(function(r){ return runeAccordion(r, "db-rune"); }).join("");
   return pageHead("Runes",
-      RUNES.length + ' runes and their effects. Card borders follow rarity — Normal brown, Rare blue, Epic gold, Legendary diamond. Filter by icon color: red Basic Attack, green Dash, blue Ultimate, and tick the tile sizes to show. Tap a card to view its effect.'
+      RUNES.length + ' runes and their effects. Card borders follow rarity — Normal brown, Rare blue, Epic gold, Legendary diamond. Use the dropdown filters for color (red Basic Attack, green Dash, blue Ultimate) and tile size/cost. Tap a card to view its effect.'
       + (isEditor() ? ' Tap <b>+ Add Rune</b> for a new rune, or <b>✎ Edit</b> on any card to change its name, icon, rarity, level, and effect — Delete is inside the edit form.' : ''),
       addBtn("rune", "Rune"))
-    + '<div class="toolbar">' + chips + '</div>'
-    + '<div class="toolbar rune-size-toolbar" role="group" aria-label="Rune tile size">' + sizeChecks + '</div>'
+    + '<div class="toolbar filter-toolbar">'
+    + filterSelectHtml("Color", 'data-filter-select="runeCat"', state.runeCat, categoryOptions)
+    + filterSelectHtml("Tile Size", 'data-filter-select="runeTile"', state.runeTile, tileOptions)
+    + '<span class="filter-count" aria-live="polite">'+list.length+' of '+RUNES.length+' runes</span></div>'
     + (rows ? '<div class="acc-grid">'+rows+'</div>'
-      : '<div class="empty-note"><strong>No runes match these filters</strong>Tick a tile size or try another category filter.</div>');
+      : '<div class="empty-note"><strong>No runes match these filters</strong>Try another color or tile size.</div>');
 }
 
 function pageFigures(){
