@@ -313,7 +313,7 @@
      Remove the banner nodes and undo the offset so the wiki header
      is never pushed down or covered. */
   (function hideGoogleBanner() {
-    var selectors = '.goog-te-banner-frame, body > .skiptranslate, body > iframe.skiptranslate, .VIpgJd-ZVi9od-ORHb-OEVmcd, .VIpgJd-ZVi9od-ORHb';
+    var selectors = '.goog-te-banner-frame, body > .skiptranslate, body > iframe, .VIpgJd-ZVi9od-ORHb-OEVmcd, .VIpgJd-ZVi9od-ORHb';
     function clean() {
       document.querySelectorAll(selectors).forEach(function (node) { node.remove(); });
       [document.body, document.documentElement].forEach(function (el) {
