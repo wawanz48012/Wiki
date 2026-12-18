@@ -983,6 +983,106 @@ var GUIDES = {
       ])
     ]
   },
+  "guide:backstory": {
+    title:"Backstory",
+    desc:"How an ordinary player was pulled from a rented room into defending ISEKAI GATE, and who Aram is.",
+    sections:[
+      gSec("A Portal in the Closet", [
+        gP("The player is living an ordinary life in a rented room when **Aram** suddenly comes out of the closet door with a huge backpack, calls the player a new hero, and asks for help: monsters from another world are invading."),
+        gP("The player insists they are not a hero, but Aram hands over a club, pushes them through the closet portal, and asks them to hold the line. After the first defense, Aram gives the player a **dimension book** to help them grow stronger."),
+        gP("When the exhausted player asks why an ordinary person has to keep doing this, Aram warns that if the monsters are not stopped, the player's own room will become a **monster den**.")
+      ]),
+      gSec("The Portal Cannot Simply Be Closed", [
+        gP("Aram admits the portal into the player's room was opened deliberately. Once opened, a dimensional portal cannot be closed by ordinary means — only by a **special method** Aram keeps avoiding explaining."),
+        gP("Aram keeps changing the subject: first praising the player's growth, then revealing the player can take the appearance of other heroes. When pressed, Aram looks caught out, as if the way to close the portal is not actually known."),
+        gP("The tutorial ends with a simpler promise: keep defeating the monsters trying to cross over, and eventually there will be none left to come through. The player agrees to keep helping from the rented room.")
+      ]),
+      gSec("Aram and the Rented Room", [
+        gP("**Aram** is the player's guide and summon contact in the Rented Room. Talking to Aram is how the player reaches summoning, where Gold, EXP Books, Runes, new Heroes, and Badges can be obtained."),
+        gLinks([["ISEKAI Summon →","summon:isekai"],["Figure Summon →","summon:figure"],["Introduction →","introduction"]])
+      ])
+    ]
+  },
+  "guide:build-cost": {
+    title:"Build Cost",
+    desc:"Level-up and upgrade costs for heroes, figures, premium figures, and equipment.",
+    sections:[
+      gSec("Hero Level-Up Cost", [
+        gP("Heroes level up with **EXP Books** and **Gold**. The cost is the same for every hero rarity. Levels that are multiples of 10 cost **10x** the normal step in that range, and milestone levels unlock extra growth and slots."),
+        gTable(["Level reached","EXP Book","Gold"], [
+          ["2–9","5","80"],["10","50","800"],["11–19","8","130"],["20","80","1,300"],
+          ["21–29","13","210"],["30","130","2,100"],["31–39","21","340"],["40","210","3,400"],
+          ["41–49","34","550"],["50","340","5,500"],["51–59","55","890"],["60","550","8,900"],
+          ["61–69","89","1,440"],["70","890","14,400"],["71–79","144","2,330"],["80","1,440","23,300"],
+          ["81–89","233","3,770"],["90","2,330","37,700"],["91–99","377","6,100"],["100","3,770","61,000"]
+        ])
+      ]),
+      gSec("Figure Level-Up Cost", [
+        gP("Normal and Limited Figures level up with duplicate figures and Gold. Premium Figures use one duplicate per step."),
+        gTable(["Upgrade step","Duplicates needed","Gold"], [
+          ["1","1","0"],["2","2","2,000"],["3","4","4,000"],["4","10","10,000"],["5","15","15,000"],
+          ["6","20","20,000"],["7","25","25,000"],["8","30","30,000"],["9","35","35,000"],["10","40","40,000"],["11","45","45,000"]
+        ]),
+        gH("Premium Figure"),
+        gTable(["Upgrade step","Duplicates needed","Gold"], [
+          ["1","1","1,000"],["2","1","1,000"],["3","1","1,000"],["4","1","1,000"],["5","1","1,000"]
+        ])
+      ]),
+      gSec("Equipment Upgrade EXP", [
+        gP("Equipment needs upgrade EXP by rarity. Higher rarity equipment needs fewer EXP items per step."),
+        gTable(["Step","Normal","Rare","Epic","Legendary"], [
+          ["1","10","5","3","1"],["2","25","10","6","2"],["3","50","15","9","3"],["4","100","25","15","5"],
+          ["5","160","40","24","7"],["6","260","65","39","10"],["7","420","105","63","13"],["8","680","170","102","16"],
+          ["9","1,100","275","165","20"],["10","1,780","445","267","25"],["11","1,966","495","297","44"],
+          ["12","2,387","601","361","53"],["13","2,808","707","424","62"],["14","3,230","813","488","72"],["15","3,651","921","552","81"]
+        ]),
+        gH("Equipment Upgrade Gold"),
+        gTable(["Step","Normal","Rare","Epic","Legendary"], [
+          ["1","500","1,000","1,000","1,000"],["2","1,000","2,000","2,000","2,000"],["3","2,000","4,000","4,000","4,000"],
+          ["4","3,000","6,000","6,000","6,000"],["5","5,000","8,000","10,000","10,000"],["6","7,000","12,000","14,000","14,000"],
+          ["7","10,000","17,000","20,000","20,000"],["8","13,000","22,000","26,000","26,000"],
+          ["9","17,000","28,000","34,000","34,000"],["10","21,000","35,000","42,000","42,000"]
+        ])
+      ])
+    ]
+  },
+  "guide:map-and-difficulty": {
+    title:"Map and Difficulty",
+    desc:"Gate Defense maps, recommended hero level by difficulty, clear rewards, and the secret boss.",
+    sections:[
+      gSec("Maps", [
+        gTable(["Map","Notes"], [
+          ["Dangerous Grassland","The first map. Watch for squirrels throwing high-damage grenades from range."],
+          ["Wasted Land","The desert map. Beware long stuns and fast, annoying hyena-type monsters."],
+          ["Frozen Land","The snow map. Large splitting ice golems, ranged penguins, and buffing statues make it hard."],
+          ["Safety First Beach","The beach map, with a wide wave field built for higher difficulties."]
+        ])
+      ]),
+      gSec("Difficulty and Recommended Level", [
+        gTable(["Difficulty","Recommended hero level","Maps","Notes"], [
+          ["Normal","1","Dangerous Grassland, Wasted Land","The entry difficulty."],
+          ["Hard","30","Grassland, Wasted Land, Frozen Land, Beach","Clear Normal to unlock. Monsters are stronger and faster."],
+          ["Impossible","60","Grassland, Wasted Land, Frozen Land, Beach","Secret tunnel and secret boss appear in defense wave 4."],
+          ["Nightmare","90","Frozen Land, Safety First Beach","The highest difficulty. Two bosses can appear in defense waves 1–5, plus the secret boss."]
+        ]),
+        gCallout("**Secret boss:** on Impossible and Nightmare, a secret tunnel appears during defense wave 4. One player can fight the secret boss while the others defend; after the wave boss falls, the defenders can join too.")
+      ]),
+      gSec("Wave Clear Rewards", [
+        gP("First-clear wave rewards by difficulty. Stamina scaling still applies to match rewards after a run."),
+        gTable(["Difficulty","Wave rewards"], [
+          ["Normal","Figure Ticket x1 · EXP Book x10 · Gems x50 · Gold x500 · ISEKAI Scroll x30 · Normal Rune Key x10"],
+          ["Hard","Figure Ticket x2 · EXP Book x100 · Gems x50 · Gold x1,000 · ISEKAI Scroll x100 · Rare Rune Key x10"],
+          ["Impossible","Figure Ticket x3 · EXP Book x200 · Gems x50 · Gold x3,000 · ISEKAI Scroll x200 · Epic Rune Key x5"],
+          ["Nightmare","Figure Ticket x4 · EXP Book x300 · Gems x50 · Gold x5,000 · ISEKAI Scroll x300 · Legendary Rune Key x1"]
+        ]),
+        gH("Clear Reward Scaling"),
+        gTable(["Difficulty","Mastery per region","Mastery per wave","Gold per stamina","ISEKAI Scroll per stamina"], [
+          ["Normal","2","10","50","5"],["Hard","3","15","75","5"],
+          ["Impossible","4","20","100","5"],["Nightmare","5","25","125","5"]
+        ])
+      ])
+    ]
+  },
   "summon:isekai": {
     title:"ISEKAI Summon",
     desc:"ISEKAI Summon rules and drop rates: 5 independent rolls, Tier 1–5 selection rates, every Tier Reward, and Fallback Rewards.",
