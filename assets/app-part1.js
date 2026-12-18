@@ -888,7 +888,7 @@ function guideSectionsHtml(guide){
   }).join("");
 }
 function rarityClass(r){ if (!r) return ""; r=String(r).toLowerCase(); if (r.indexOf("legend")===0) return "legendary"; if (r.indexOf("player")!==-1 || r==="mc") return "player"; return r; }
-var HERO_TYPES = ["Range","Melee","Strafing Melee","Strafing Range","Rooted Attack Melee","Rooted Attack Range","Hybrid (Rooted Attack Melee / Strafing Range AoE)"];
+var HERO_TYPES = ["Strafing Melee","Strafing Range","Rooted Attack Melee","Rooted Attack Range","Hybrid (Rooted Attack Melee / Strafing Range AoE)"];
 function typeClass(t){ t=String(t||"").toLowerCase(); if (t.indexOf("hybrid")!==-1) return "hybrid"; if (t.indexOf("rooted")!==-1) return t.indexOf("range")!==-1 ? "rooted-range" : "rooted-melee"; if (t.indexOf("strafing")!==-1) return t.indexOf("range")!==-1 ? "strafing-range" : "strafing-melee"; if (t==="range") return "range"; if (t==="melee") return "melee"; return ""; }
 
 function tagsHtml(h){
@@ -940,17 +940,25 @@ function pageHeroes(){
     var typeOk = state.heroType==="All" || h.type===state.heroType;
     return rarityOk && typeOk && h.name.toLowerCase().indexOf(q) !== -1;
   }));
-  var chips = ["All","Player (MC)","Legendary","Epic","Rare"].map(function(r){
-    return '<button class="chip'+(state.rarity===r?" active":"")+'" data-rarity="'+r+'">'+r+'</button>';
-  }).join("");
-  var typeChips = ["All"].concat(HERO_TYPES).map(function(t){
-    return '<button class="chip type-chip '+typeClass(t)+(state.heroType===t?" active":"")+'" data-hero-type="'+escAttr(t)+'">'+esc(t)+'</button>';
-  }).join("");
+  var rarityOptions = ["All","Player (MC)","Legendary","Epic","Rare"].map(function(r){
+    var count = r === "All" ? HEROES.length : HEROES.filter(function(h){
+      return h.rarity === r || (r === "Legendary" && h.rarity === "Legend");
+    }).length;
+    return { value:r, label:(r === "All" ? "All rarities" : r)+" ("+count+")" };
+  });
+  var typeOptions = ["All"].concat(HERO_TYPES).map(function(t){
+    var count = t === "All" ? HEROES.length : HEROES.filter(function(h){ return h.type === t; }).length;
+    return { value:t, label:(t === "All" ? "All attack types" : t)+" ("+count+")" };
+  });
   return pageHead("Heroes",
       'All '+HEROES.length+' heroes in ISEKAI GATE. Tap a card to view its profile.'
       + (isEditor() ? ' New hero released? Tap <b>+ Add Hero</b>, fill the full form, and its card + profile are created right away. Tap <b>✎ Edit</b> on any card to change it.' : ''),
       addBtn("hero", "Hero"))
-    + '<div class="toolbar"><input class="search" id="heroSearch" type="search" placeholder="Search heroes…" value="'+esc(state.query)+'" aria-label="Search heroes">'+chips+'</div><div class="toolbar type-toolbar" aria-label="Filter by hero type">'+typeChips+'</div>'
+    + '<div class="toolbar"><input class="search" id="heroSearch" type="search" placeholder="Search heroes…" value="'+esc(state.query)+'" aria-label="Search heroes"></div>'
+    + '<div class="toolbar filter-toolbar">'
+    + filterSelectHtml("Rarity", 'data-filter-select="rarity"', state.rarity, rarityOptions)
+    + filterSelectHtml("Attack Type", 'data-filter-select="heroType"', state.heroType, typeOptions)
+    + '<span class="filter-count" aria-live="polite">'+list.length+' of '+HEROES.length+' heroes</span></div>'
     + heroGrid(list);
 }
 
