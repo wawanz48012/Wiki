@@ -983,6 +983,97 @@ var GUIDES = {
       ])
     ]
   },
+  "summon:isekai": {
+    title:"ISEKAI Summon",
+    desc:"ISEKAI Summon rules and drop rates: 5 independent rolls, Tier 1–5 selection rates, every Tier Reward, and Fallback Rewards.",
+    sections:[
+      gSec("How ISEKAI Summon Works", [
+        gUl([
+          "**ISEKAI Summon** gives rewards by running **5 independent rolls** based on the rates in the tables below.",
+          "The bag shown in the animation is decided by the **highest-tier reward** out of the 5 rewards.",
+          "After the tier is decided, a product group is chosen independently based on the **Tier Rewards** table below.",
+          "Items in the same product group have the same probability.",
+          "If you already have everything in the set group, you will receive the **Fallback Reward** below."
+        ]),
+        gH("Tier Selection Rates"),
+        gTable(["Tier","Probability","Animation at Highest Tier"], [
+          ["Tier 1","50%","Tier 1 Bag"],
+          ["Tier 2","30%","Tier 1 Bag"],
+          ["Tier 3","15%","Tier 2 Bag"],
+          ["Tier 4","4%","Tier 3 Bag"],
+          ["Tier 5","1%","Tier 4 Bag"]
+        ])
+      ]),
+      gSec("Tier Rewards", [
+        gP("Percentages below are the chance within that tier, after the tier has been selected."),
+        gTable(["Contents","Tier 1","Tier 2","Tier 3","Tier 4","Tier 5"], [
+          ["EXP Book x5","25%","","","",""],
+          ["EXP Book x10","","25.5475%","","",""],
+          ["EXP Book x20","","","28%","",""],
+          ["EXP Book x50","","","","28.6885%",""],
+          ["EXP Book x100","","","","","31.5315%"],
+          ["New Hero (Rare)","","","","3.2787%","7.2072%"],
+          ["New Hero (Epic)","","","","1.6393%","2.7027%"],
+          ["New Hero (Legendary)","","","","0.8197%","1.8018%"],
+          ["Gold x200","28.5714%","","","",""],
+          ["Gold x500","","21.8978%","","",""],
+          ["Gold x1000","","","16%","",""],
+          ["Gold x2000","","","","16.3934%",""],
+          ["Gold x5000","","","","","18.018%"],
+          ["Gems x10","","7.2993%","8%","",""],
+          ["Gems x30","","","","8.1967%",""],
+          ["Gems x100","","","","","9.009%"],
+          ["Seal x20","14.2857%","","","",""],
+          ["Seal x50","","14.5985%","","",""],
+          ["Seal x100","","","16%","",""],
+          ["Seal x200","","","","16.3934%",""],
+          ["Seal x500","","","","","18.018%"],
+          ["New Badge (10000)","","","","4.0984%",""],
+          ["New Badge (15000)","","","","2.459%","3.6036%"],
+          ["New Badge (20000)","","","","","3.6036%"],
+          ["Aram Pass Doubler x50","10.7143%","","","",""],
+          ["Aram Pass Doubler x100","","8.7591%","","",""],
+          ["Aram Pass Doubler x300","","","8%","",""],
+          ["New Rune (Normal)","21.4286%","14.5985%","","",""],
+          ["New Rune (Rare)","","7.2993%","16%","",""],
+          ["New Rune (Epic)","","","8%","16.3934%",""],
+          ["New Rune (Legendary)","","","","1.6393%","4.5045%"]
+        ])
+      ]),
+      gSec("Fallback Reward", [
+        gP("If you already have everything in the set group, the summon gives this fallback instead."),
+        gTable(["Contents","Reward"], [
+          ["New Hero (Rare)","EXP Book x500"],
+          ["New Hero (Epic)","EXP Book x1000"],
+          ["New Hero (Legendary)","EXP Book x1750"],
+          ["New Badge (10000)","Gold x10000"],
+          ["New Badge (15000)","Gold x15000"],
+          ["New Badge (20000)","Gold x20000"]
+        ])
+      ])
+    ]
+  },
+  "summon:figure": {
+    title:"Figure Summon",
+    desc:"Figure Summon (Figure Draw) rules and drop rates: Normal, Limited, and Premium figures.",
+    sections:[
+      gSec("How Figure Summon Works", [
+        gUl([
+          "**Limited Figures** can only be obtained once. If you get all Limited Figures, they will no longer appear.",
+          "**Normal Figures** can be obtained many times to level up.",
+          "**Premium Figures** are added to Figure Draw after **3 Seasons** from release. You can get up to **5** of each Premium Figure. If there are no Premium Figures left to get, a Normal Figure will appear.",
+          "Figures of the same tier have the same drop rate."
+        ]),
+        gH("Tier Chance"),
+        gTable(["Tier","Probability"], [
+          ["Normal","94.5%"],
+          ["Limited","5%"],
+          ["Premium","0.5%"]
+        ]),
+        gLinks([["Browse Figures →","figures"]])
+      ])
+    ]
+  },
   "about:patch-notes": { title:"Patch Notes", desc:"Official ISEKAI GATE update sheets, collected by version and date. New entries are added as sections, newest first.", sections:[ gSec("No patch notes yet", [ gP("Editors: add a new section for each official Thursday update sheet, titled with its version and date, then paste the notes and upload its image.") ]) ] },
   "about:updates": { title:"Updates", desc:"Game announcements, maintenance notices, and general updates.", sections:[ gSec("No updates yet", [ gP("Editors: add a new dated section for each announcement.") ]) ] },
   "about:events": { title:"Events", desc:"Current and upcoming in-game events and their schedules.", sections:[ gSec("No events listed yet", [ gP("Editors: add a section per event with its schedule, rewards, and image.") ]) ] },

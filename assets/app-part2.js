@@ -386,7 +386,7 @@ function guideBlockEdit(secIdx, block, blockIdx){
       ["tierlist:gate-defense","Tier List — Gate Defense"],["tierlist:pinata-party","Tier List — Pinata Party"],
       ["tierlist:boss-rush","Tier List — Boss Rush"],["tierlist:rift-raid","Tier List — Rift Raid"],
       ["mode:gate-defense","Gate Defense"],["mode:pinata-party","Pinata Party"],
-      ["mode:boss-rush","Boss Rush"],["mode:rift-raid","Rift Raid"],["aram-pass","Aram Pass"],
+      ["mode:boss-rush","Boss Rush"],["mode:rift-raid","Rift Raid"],["aram-pass","Aram Pass"],["summon:isekai","ISEKAI Summon"],["summon:figure","Figure Summon"],
       ["about:patch-notes","Patch Notes"],["about:updates","Updates"],["about:events","Events"],["about:this-wiki","About This Wiki"]];
     body = '<div class="dyn-rows">' + (block.items || []).map(function(l, i){
       return '<div class="dyn-row">' + fField("Button label", fText(base + ".items." + i + ".label", l.label, "e.g. Browse Heroes →"))
@@ -762,6 +762,7 @@ function routeForTarget(page, heroId, itemId, tierMode){
     return "/tier-list/" + (isTierModeKey(tm) ? tm : "gate-defense");
   }
   if (page && page.indexOf("mode:") === 0) return "/modes/" + encodeURIComponent(page.slice(5));
+  if (page && page.indexOf("summon:") === 0) return "/summon/" + encodeURIComponent(page.slice(7));
   if (page && page.indexOf("about:") === 0) return "/about/" + encodeURIComponent(page.slice(6));
   if (ROUTE_PAGES[page]) return "/" + page;
   return "/introduction";
@@ -778,7 +779,9 @@ function parseRoute(input){
   var parts = raw.split("/").filter(function(x){ return x !== ""; }).map(decodeRoutePart);
   var head = parts[0] || "";
   var target = null;
-  if (head.indexOf("mode:") === 0 && parts.length === 1) {
+  if (head.indexOf("summon:") === 0 && parts.length === 1) {
+    target = { page:head, hero:null, item:null };
+  } else if (head.indexOf("mode:") === 0 && parts.length === 1) {
     target = { page:head, hero:null, item:null };
   } else if (head.indexOf("about:") === 0 && parts.length === 1) {
     target = { page:head, hero:null, item:null };
@@ -786,12 +789,15 @@ function parseRoute(input){
     target = { page:"profile", hero:parts.slice(1).join("/"), item:null };
   } else if ((head === "items" || head === "item") && parts.length >= 2) {
     target = { page:"item", hero:null, item:parts.slice(1).join("/") };
+  } else if (head === "summon" && parts.length >= 2) {
+    target = { page:"summon:" + parts.slice(1).join("/"), hero:null, item:null };
   } else if ((head === "modes" || head === "mode") && parts.length >= 2) {
     target = { page:"mode:" + parts.slice(1).join("/"), hero:null, item:null };
   } else if (head === "about" && parts.length >= 2) {
     target = { page:"about:" + parts.slice(1).join("/"), hero:null, item:null };
   } else if ((head === "guides" || head === "guide") && parts.length >= 2) {
     if (parts[1] === "introduction") target = { page:"introduction", hero:null, item:null };
+    else if (GUIDES["summon:" + parts[1]]) target = { page:"summon:" + parts[1], hero:null, item:null };
     else if (GUIDES["mode:" + parts[1]]) target = { page:"mode:" + parts[1], hero:null, item:null };
     else if (GUIDES["about:" + parts[1]]) target = { page:"about:" + parts[1], hero:null, item:null };
   } else if ((head === "tier-list" || head === "tierlist" || head === "tier_list") && parts.length >= 2) {
@@ -804,7 +810,7 @@ function parseRoute(input){
     if (target.page === "tierlist") target.tierMode = "gate-defense";
   }
   if (!target) return { page:"introduction", hero:null, item:null, route:"/introduction", invalid:true };
-  if ((target.page.indexOf("mode:") === 0 || target.page.indexOf("about:") === 0) && !GUIDES[target.page]) {
+  if ((target.page.indexOf("mode:") === 0 || target.page.indexOf("summon:") === 0 || target.page.indexOf("about:") === 0) && !GUIDES[target.page]) {
     return { page:"introduction", hero:null, item:null, route:"/introduction", invalid:true };
   }
   target.route = routeForTarget(target.page, target.hero, target.item, target.tierMode);
@@ -1047,6 +1053,7 @@ function render(){
   else if (state.page === "field-items") html = pageStatusList("fieldItem");
   else if (state.page === "others") html = pageStatusList("other");
   else if (state.page === "aram-pass") html = pageAramPass();
+  else if (state.page.indexOf("summon:") === 0) html = pageSummon(state.page.slice(7));
   else if (state.page.indexOf("mode:") === 0) html = pageMode(state.page.slice(5));
   else if (state.page.indexOf("about:") === 0) html = pageAbout(state.page.slice(6));
   else html = pageIntroduction();
@@ -1056,7 +1063,7 @@ function render(){
 
   document.querySelectorAll(".nav-item").forEach(function(el){
     var key = el.getAttribute("data-nav");
-    if (key && (key.indexOf("mode:") === 0 || key.indexOf("about:") === 0 || key === "aram-pass") && GUIDES[key]) {
+    if (key && (key.indexOf("mode:") === 0 || key.indexOf("summon:") === 0 || key.indexOf("about:") === 0 || key === "aram-pass") && GUIDES[key]) {
       var label = GUIDES[key].title;
       var svg = el.querySelector("svg");
       el.textContent = "";
@@ -1097,7 +1104,7 @@ function go(page, opts){
     showToast("That link points to an unknown page: " + page);
     return;
   }
-  if ((page && (page.indexOf("mode:") === 0 || page.indexOf("about:") === 0)) && !GUIDES[page]) {
+  if ((page && (page.indexOf("mode:") === 0 || page.indexOf("summon:") === 0 || page.indexOf("about:") === 0)) && !GUIDES[page]) {
     showToast("That link points to an unknown page: " + page);
     return;
   }
@@ -2105,7 +2112,7 @@ function openPageEdit(){
   if (!isEditor()) { showToast("Log in to edit this page."); return; }
   if (state.editing) { showToast("Edit mode is already active on this page."); return; }
   if (state.page === "introduction") { startEntityEdit("guide", "introduction"); return; }
-  if (state.page.indexOf("mode:") === 0 || state.page.indexOf("about:") === 0 || state.page === "aram-pass") { startEntityEdit("guide", state.page); return; }
+  if (state.page.indexOf("mode:") === 0 || state.page.indexOf("summon:") === 0 || state.page.indexOf("about:") === 0 || state.page === "aram-pass") { startEntityEdit("guide", state.page); return; }
   if (state.page === "profile" && state.hero) { startEntityEdit("hero", state.hero); return; }
   if (state.page === "item" && state.item) { editReturnPage = "item"; startItemEdit(); return; }
   if (state.page === "tierlist") { startEntityEdit("tier", "tierlist"); return; }

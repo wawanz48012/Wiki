@@ -1916,6 +1916,22 @@ function pageAramPass(){
     + '</article>';
 }
 
+function pageSummon(key){
+  var guide = GUIDES["summon:" + key];
+  if (!guide) return pageEmpty("Summon");
+  pageTitle = guide.title;
+  return '<article class="guide-page">'
+    + '<nav class="breadcrumb" aria-label="Breadcrumb"><span>Summon</span>'
+    + '<span class="sep">/</span><span>'+esc(guide.title)+'</span>'
+    + pageEditBtn(guide.title + " guide") + '</nav>'
+    + '<h1>'+esc(guide.title)+'</h1>'
+    + '<p class="guide-desc">'+esc(guide.desc || "")+'</p>'
+    + (guide.updated ? '<p class="guide-updated">Last updated: <b>'+esc(guide.updated)+'</b></p>' : '')
+    + (guide.cover ? '<img class="guide-cover" src="'+escAttr(guide.cover)+'" alt="">' : '')
+    + guideSectionsHtml(guide)
+    + '</article>';
+}
+
 function pageAbout(key){
   var guide = GUIDES["about:" + key];
   if (!guide) return pageEmpty("About");
