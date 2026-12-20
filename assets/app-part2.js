@@ -2040,6 +2040,33 @@ menuBtn.addEventListener("click", function(){
   menuBtn.setAttribute("aria-expanded", String(open));
 });
 scrim.addEventListener("click", closeDrawer);
+function openDrawer(){
+  sidebar.classList.add("open"); scrim.classList.add("show");
+  menuBtn.setAttribute("aria-expanded", "true");
+}
+/* gesture HP (<768px): swipe kanan dari tepi kiri membuka menu,
+   swipe kiri menutupnya. Swipe yang mulai di tabel lebar tidak
+   membuka menu agar geser tabel tetap berfungsi. */
+(function initDrawerGesture(){
+  var startX = null, startY = null, startInTable = false;
+  document.addEventListener("touchstart", function(e){
+    if (window.innerWidth >= 768 || e.touches.length !== 1) { startX = null; return; }
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    startInTable = !!(e.target.closest && e.target.closest(".guide-table-wrap"));
+  }, { passive:true });
+  document.addEventListener("touchend", function(e){
+    if (startX === null || window.innerWidth >= 768) return;
+    var dx = e.changedTouches[0].clientX - startX;
+    var dy = e.changedTouches[0].clientY - startY;
+    var fromEdge = startX <= 32;
+    var wasInTable = startInTable;
+    startX = null;
+    if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+    if (dx > 0 && fromEdge && !wasInTable && !sidebar.classList.contains("open")) openDrawer();
+    else if (dx < 0 && sidebar.classList.contains("open")) closeDrawer();
+  }, { passive:true });
+})();
 
 /* ---------- login + kebab + edit ---------- */
 var toast = document.getElementById("toast");
