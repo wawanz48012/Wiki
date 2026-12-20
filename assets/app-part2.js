@@ -387,7 +387,7 @@ function guideBlockEdit(secIdx, block, blockIdx){
       ["tierlist:boss-rush","Tier List — Boss Rush"],["tierlist:rift-raid","Tier List — Rift Raid"],
       ["mode:gate-defense","Gate Defense"],["mode:pinata-party","Pinata Party"],
       ["mode:boss-rush","Boss Rush"],["mode:rift-raid","Rift Raid"],["aram-pass","Aram Pass"],["summon:isekai","ISEKAI Summon"],["summon:figure","Figure Summon"],
-      ["about:patch-notes","Patch Notes"],["about:updates","Updates"],["about:events","Events"],["about:editor-history","Editor History"],["about:this-wiki","About This Wiki"]];
+      ["about:updates","Updates"],["about:events","Events"],["about:editor-history","Editor History"],["about:this-wiki","About This Wiki"]];
     body = '<div class="dyn-rows">' + (block.items || []).map(function(l, i){
       return '<div class="dyn-row">' + fField("Button label", fText(base + ".items." + i + ".label", l.label, "e.g. Browse Heroes →"))
         + fField("Opens page", fSelect(base + ".items." + i + ".page", l.page, pageOptions))
@@ -813,6 +813,8 @@ function parseRoute(input){
     target = { page:ROUTE_PAGES[head], hero:null, item:null };
     if (target.page === "tierlist") target.tierMode = "gate-defense";
   }
+  /* Patch Notes digabung ke Updates: link lama tetap membuka page gabungan. */
+  if (target && target.page === "about:patch-notes") target.page = "about:updates";
   if (!target) return { page:"introduction", hero:null, item:null, route:"/introduction", invalid:true };
   if ((target.page.indexOf("mode:") === 0 || target.page.indexOf("guide:") === 0 || target.page.indexOf("summon:") === 0 || target.page.indexOf("about:") === 0) && !GUIDES[target.page]) {
     return { page:"introduction", hero:null, item:null, route:"/introduction", invalid:true };
@@ -1467,6 +1469,13 @@ document.addEventListener("keydown", function(e){
 });
 
 document.addEventListener("click", function(e){
+  var secToggle = e.target.closest(".guide-sec-toggle");
+  if (secToggle) {
+    var sec = secToggle.closest(".guide-sec");
+    var collapsed = sec.classList.toggle("collapsed");
+    secToggle.setAttribute("aria-expanded", collapsed ? "false" : "true");
+    return;
+  }
   if (handleEditorClick(e)) return;
   if (e.target.closest("[data-page-edit]")) { openPageEdit(); return; }
   if (e.target.closest("[data-edit-save]")) { saveAnyEdit(); return; }

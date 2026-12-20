@@ -398,6 +398,11 @@ function applyWikiStore(store){
   if (store.guides && typeof store.guides === "object") {
     Object.keys(GUIDES).forEach(function(key){
       var g = store.guides[key];
+      /* Patch Notes digabung ke Updates (21 Des 2026): placeholder lama
+         Updates jangan menimpa deskripsi gabungan bawaan. Isi editor
+         sungguhan tetap dipakai. */
+      if (key === "about:updates" && g && Array.isArray(g.sections) && g.sections.length === 1
+          && g.sections[0] && g.sections[0].title === "No updates yet") return;
       if (g && typeof g === "object" && Array.isArray(g.sections)) GUIDES[key] = g;
     });
   }
@@ -895,11 +900,14 @@ function guideBlockHtml(block){
   }
   return '<p>'+guideText(block.text)+'</p>';
 }
-function guideSectionsHtml(guide){
-  return (guide.sections || []).map(function(sec){
-    return '<section class="guide-sec"><h2>'+esc(sec.title)+'</h2>'
+function guideSectionsHtml(guide, defaultCollapsed){
+  return (guide.sections || []).map(function(sec, i){
+    var bodyId = "guide-sec-body-" + i;
+    return '<section class="guide-sec'+(defaultCollapsed ? ' collapsed' : '')+'"><h2><button type="button" class="guide-sec-toggle" aria-expanded="'+(defaultCollapsed ? 'false' : 'true')+'" aria-controls="'+bodyId+'">'
+      + '<span>'+esc(sec.title)+'</span><span class="guide-sec-chevron" aria-hidden="true"></span></button></h2>'
+      + '<div class="guide-sec-body" id="'+bodyId+'">'
       + (sec.image ? '<img class="guide-sec-image" src="'+escAttr(sec.image)+'" alt="">' : '')
-      + (sec.blocks || []).map(guideBlockHtml).join("") + '</section>';
+      + (sec.blocks || []).map(guideBlockHtml).join("") + '</div></section>';
   }).join("");
 }
 function rarityClass(r){ if (!r) return ""; r=String(r).toLowerCase(); if (r.indexOf("legend")===0) return "legendary"; if (r.indexOf("player")!==-1 || r==="mc") return "player"; return r; }
@@ -1961,11 +1969,11 @@ function pageAbout(key){
     + '<p class="guide-desc">'+esc(guide.desc || "")+'</p>'
     + (guide.updated ? '<p class="guide-updated">Last updated: <b>'+esc(guide.updated)+'</b></p>' : '')
     + (guide.cover ? '<img class="guide-cover" src="'+escAttr(guide.cover)+'" alt="">' : '')
-    + guideSectionsHtml(guide)
+    + guideSectionsHtml(guide, key === "updates")
     + (key === "this-wiki"
-      ? '<section class="guide-sec"><h2>Contact Admin</h2>'
+      ? '<section class="guide-sec"><h2><button type="button" class="guide-sec-toggle" aria-expanded="true" aria-controls="guide-sec-body-contact"><span>Contact Admin</span><span class="guide-sec-chevron" aria-hidden="true"></span></button></h2><div class="guide-sec-body" id="guide-sec-body-contact">'
         + '<p>For corrections, editor requests, or content removal requests from the rights holder, contact the wiki admin <b>Feline</b> on Discord (<b>itsuki0142</b>).</p>'
-        + '<p><a class="btn primary" style="display:inline-flex;align-items:center;text-decoration:none" href="https://discord.com/users/290773394952290305" target="_blank" rel="noopener">Contact Admin on Discord</a></p></section>'
+        + '<p><a class="btn primary" style="display:inline-flex;align-items:center;text-decoration:none" href="https://discord.com/users/290773394952290305" target="_blank" rel="noopener">Contact Admin on Discord</a></p></div></section>'
       : '')
     + '</article>';
 }

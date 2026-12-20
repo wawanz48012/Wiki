@@ -1038,3 +1038,10 @@ main,footer{transition:margin-left .25s ease}
 @media (min-width:769px){
   .guide-cover{width:min(640px,100%);margin-left:auto;margin-right:auto}
 }
+
+/* Section guide bisa dilipat dari judulnya, default terbuka.
+   Berlaku HP dan PC, semua halaman yang memakai guide section. */
+.guide-sec-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;padding:0;background:none;border:0;color:inherit;font:inherit;letter-spacing:inherit;text-align:left;cursor:pointer}
+.guide-sec-chevron{flex:none;width:10px;height:10px;margin-right:4px;border-right:2.5px solid var(--accent2);border-bottom:2.5px solid var(--accent2);transform:rotate(45deg);transition:transform .18s ease}
+.guide-sec.collapsed .guide-sec-chevron{transform:rotate(-45deg)}
+.guide-sec.collapsed .guide-sec-body{display:none}

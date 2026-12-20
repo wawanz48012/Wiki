@@ -1167,8 +1167,7 @@ var GUIDES = {
       ])
     ]
   },
-  "about:patch-notes": { title:"Patch Notes", desc:"Official ISEKAI GATE update sheets, collected by version and date. New entries are added as sections, newest first.", sections:[ gSec("No patch notes yet", [ gP("Editors: add a new section for each official Thursday update sheet, titled with its version and date, then paste the notes and upload its image.") ]) ] },
-  "about:updates": { title:"Updates", desc:"Game announcements, maintenance notices, and general updates.", sections:[ gSec("No updates yet", [ gP("Editors: add a new dated section for each announcement.") ]) ] },
+  "about:updates": { title:"Updates", desc:"Official ISEKAI GATE patch notes, announcements, and maintenance notices, collected by version and date, newest first.", sections:[ gSec("No patch notes yet", [ gP("Editors: add a new section for each official update, titled like \"Patchnote <version> — <date>\", then paste the notes and upload its image. Sections here start collapsed; readers tap a title to open it.") ]) ] },
   "about:events": { title:"Events", desc:"Current and upcoming in-game events and their schedules.", sections:[ gSec("No events listed yet", [ gP("Editors: add a section per event with its schedule, rewards, and image.") ]) ] },
   "about:editor-history": {
     title:"Editor History",
@@ -1192,7 +1191,7 @@ var GUIDES = {
       ])
     ]
   },
-  "about:this-wiki": { title:"About This Wiki", desc:"A non-profit fan wiki for ISEKAI GATE, maintained by community editors.", sections:[ gSec("About", [ gP("This is a **non-profit fan wiki** and is not affiliated with the developers of ISEKAI GATE. Game names and images belong to their respective owners.") ]), gSec("Editors", [ gP("Admin and editor accounts can edit every page in place: tap **Edit**, change the text, upload images, and Save. New patch notes, updates, and events are added as dated sections on their pages.") ]) ] }
+  "about:this-wiki": { title:"About This Wiki", desc:"A non-profit fan wiki for ISEKAI GATE, maintained by community editors.", sections:[ gSec("About", [ gP("This is a **non-profit fan wiki** and is not affiliated with the developers of ISEKAI GATE. Game names and images belong to their respective owners.") ]), gSec("Editors", [ gP("Admin and editor accounts can edit every page in place: tap **Edit**, change the text, upload images, and Save. New patch notes and updates are added as dated sections on the Updates page, and events on the Events page.") ]) ] }
 };
 /* edit judul/deskripsi versi lama tetap dipakai */
 Object.keys(GUIDE_EDITS).forEach(function(key){
