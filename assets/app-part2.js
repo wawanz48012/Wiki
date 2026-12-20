@@ -2030,23 +2030,32 @@ document.addEventListener("change", function(e){
 var sidebar = document.getElementById("sidebar");
 var scrim = document.getElementById("scrim");
 var menuBtn = document.getElementById("menuBtn");
-function closeDrawer(){
-  sidebar.classList.remove("open"); scrim.classList.remove("show");
-  menuBtn.setAttribute("aria-expanded", "false");
-}
-menuBtn.addEventListener("click", function(){
-  var open = sidebar.classList.toggle("open");
-  scrim.classList.toggle("show", open);
+/* HP (<768px): sidebar selalu tampil sebagai rail icon; hamburger
+   melebarkannya (label muncul, body terdorong) atau mengecilkannya
+   lagi ke rail. Tanpa scrim. Di >=768px sidebar teks permanen. */
+document.querySelectorAll(".nav-item").forEach(function(el){
+  var label = el.textContent.trim();
+  if (label) { el.title = label; el.setAttribute("aria-label", label); }
+});
+function setDrawerExpanded(open){
+  document.body.classList.toggle("sidebar-expanded", open);
+  sidebar.classList.toggle("open", open);
+  scrim.classList.remove("show");
   menuBtn.setAttribute("aria-expanded", String(open));
+  menuBtn.setAttribute("aria-label", open ? "Collapse menu" : "Expand menu");
+}
+function closeDrawer(){ setDrawerExpanded(false); }
+function openDrawer(){ setDrawerExpanded(true); }
+menuBtn.addEventListener("click", function(){
+  setDrawerExpanded(!document.body.classList.contains("sidebar-expanded"));
 });
 scrim.addEventListener("click", closeDrawer);
-function openDrawer(){
-  sidebar.classList.add("open"); scrim.classList.add("show");
-  menuBtn.setAttribute("aria-expanded", "true");
-}
-/* gesture HP (<768px): swipe kanan dari tepi kiri membuka menu,
-   swipe kiri menutupnya. Swipe yang mulai di tabel lebar tidak
-   membuka menu agar geser tabel tetap berfungsi. */
+window.addEventListener("resize", function(){
+  if (window.innerWidth >= 768) closeDrawer();
+});
+/* gesture HP (<768px): swipe kanan dari tepi kiri melebarkan menu,
+   swipe kiri mengecilkannya lagi ke rail. Swipe yang mulai di tabel
+   lebar tidak melebarkan menu agar geser tabel tetap berfungsi. */
 (function initDrawerGesture(){
   var startX = null, startY = null, startInTable = false;
   document.addEventListener("touchstart", function(e){
@@ -2065,6 +2074,9 @@ function openDrawer(){
     if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
     if (dx > 0 && fromEdge && !wasInTable && !sidebar.classList.contains("open")) openDrawer();
     else if (dx < 0 && sidebar.classList.contains("open")) closeDrawer();
+  }, { passive:true });
+  document.addEventListener("touchcancel", function(){
+    startX = null; startY = null; startInTable = false;
   }, { passive:true });
 })();
 

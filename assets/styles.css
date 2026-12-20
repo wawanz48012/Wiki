@@ -1010,3 +1010,32 @@ html,body{overflow-x:clip}
 .topbar{position:fixed;top:0;left:0;right:0;width:100%}
 body{padding-top:var(--topbar)!important}
 .editor-mode-bar{top:var(--topbar)}
+
+/* ---------- sidebar icon rail HP (<768px) ----------
+   Rail icon selalu tampil; hamburger melebarkan sidebar dan
+   mendorong body (tanpa scrim). Di >=768px sidebar teks permanen. */
+:root{--rail:60px;--sidebar-expanded:192px}
+.sidebar{transition:width .25s ease,transform .25s ease}
+main,footer{transition:margin-left .25s ease}
+@media (min-width:768px){
+  .sidebar{display:block}
+  main,footer{margin-left:var(--sidebar)}
+  #menuBtn{display:none}
+  .scrim{display:none!important}
+}
+@media (max-width:767px){
+  .sidebar{display:block;width:var(--rail);padding:14px 10px calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));box-shadow:none;overflow-x:hidden}
+  body.sidebar-expanded .sidebar{width:var(--sidebar-expanded)}
+  main,footer{margin-left:var(--rail)}
+  body.sidebar-expanded main,body.sidebar-expanded footer{margin-left:var(--sidebar-expanded)}
+  main{padding:20px 14px 52px}
+  .scrim{display:none!important}
+  .nav-item{white-space:nowrap;overflow:hidden}
+  /* mode rail: label masuk ke icon, grup jadi garis pemisah */
+  body:not(.sidebar-expanded) .nav-group-toggle{height:1px;min-height:1px;width:auto;margin:14px 6px;padding:0;background:var(--line);pointer-events:none}
+  body:not(.sidebar-expanded) .nav-group-toggle:first-child{margin-top:2px}
+  body:not(.sidebar-expanded) .nav-group-toggle span{display:none}
+  body:not(.sidebar-expanded) .nav-item{justify-content:center;gap:0;padding:9px 0;font-size:0}
+  /* grup yang dilipat di mode expanded tetap bisa diakses dari rail */
+  body:not(.sidebar-expanded) .nav-item[hidden]{display:flex!important}
+}
