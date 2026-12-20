@@ -2030,32 +2030,39 @@ document.addEventListener("change", function(e){
 var sidebar = document.getElementById("sidebar");
 var scrim = document.getElementById("scrim");
 var menuBtn = document.getElementById("menuBtn");
-/* HP (<768px): sidebar selalu tampil sebagai rail icon; hamburger
-   melebarkannya (label muncul, body terdorong) atau mengecilkannya
-   lagi ke rail. Tanpa scrim. Di >=768px sidebar teks permanen. */
+/* Non-HP (>=769px): sidebar selalu tampil sebagai rail icon;
+   hamburger melebarkannya (label muncul, body terdorong, tanpa
+   scrim) atau mengecilkannya lagi ke rail.
+   HP (<=768px): drawer lama, sidebar melayang + scrim. */
 document.querySelectorAll(".nav-item").forEach(function(el){
   var label = el.textContent.trim();
   if (label) { el.title = label; el.setAttribute("aria-label", label); }
 });
 function setDrawerExpanded(open){
-  document.body.classList.toggle("sidebar-expanded", open);
+  var isPhone = window.innerWidth <= 768;
+  document.body.classList.toggle("sidebar-expanded", open && !isPhone);
   sidebar.classList.toggle("open", open);
-  scrim.classList.remove("show");
+  scrim.classList.toggle("show", open && isPhone);
   menuBtn.setAttribute("aria-expanded", String(open));
-  menuBtn.setAttribute("aria-label", open ? "Collapse menu" : "Expand menu");
+  menuBtn.setAttribute("aria-label", isPhone
+    ? (open ? "Close menu" : "Open menu")
+    : (open ? "Collapse menu" : "Expand menu"));
 }
 function closeDrawer(){ setDrawerExpanded(false); }
 function openDrawer(){ setDrawerExpanded(true); }
+setDrawerExpanded(false);
 menuBtn.addEventListener("click", function(){
-  setDrawerExpanded(!document.body.classList.contains("sidebar-expanded"));
+  setDrawerExpanded(!sidebar.classList.contains("open"));
 });
 scrim.addEventListener("click", closeDrawer);
+var lastIsPhone = window.innerWidth <= 768;
 window.addEventListener("resize", function(){
-  if (window.innerWidth >= 768) closeDrawer();
+  var isPhone = window.innerWidth <= 768;
+  if (isPhone !== lastIsPhone) { lastIsPhone = isPhone; closeDrawer(); }
 });
-/* gesture HP (<768px): swipe kanan dari tepi kiri melebarkan menu,
-   swipe kiri mengecilkannya lagi ke rail. Swipe yang mulai di tabel
-   lebar tidak melebarkan menu agar geser tabel tetap berfungsi. */
+/* gesture HP (<768px): swipe kanan dari tepi kiri membuka menu,
+   swipe kiri menutupnya. Swipe yang mulai di tabel lebar tidak
+   membuka menu agar geser tabel tetap berfungsi. */
 (function initDrawerGesture(){
   var startX = null, startY = null, startInTable = false;
   document.addEventListener("touchstart", function(e){

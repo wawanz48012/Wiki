@@ -1011,24 +1011,17 @@ html,body{overflow-x:clip}
 body{padding-top:var(--topbar)!important}
 .editor-mode-bar{top:var(--topbar)}
 
-/* ---------- sidebar icon rail HP (<768px) ----------
+/* ---------- sidebar icon rail non-HP (>=769px) ----------
    Rail icon selalu tampil; hamburger melebarkan sidebar dan
-   mendorong body (tanpa scrim). Di >=768px sidebar teks permanen. */
-:root{--rail:60px;--sidebar-expanded:192px}
+   mendorong body (tanpa scrim). HP (<=768px) tetap drawer lama. */
+:root{--rail:60px}
 .sidebar{transition:width .25s ease,transform .25s ease}
 main,footer{transition:margin-left .25s ease}
-@media (min-width:768px){
-  .sidebar{display:block}
-  main,footer{margin-left:var(--sidebar)}
-  #menuBtn{display:none}
-  .scrim{display:none!important}
-}
-@media (max-width:767px){
-  .sidebar{display:block;width:var(--rail);padding:14px 10px calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));box-shadow:none;overflow-x:hidden}
-  body.sidebar-expanded .sidebar{width:var(--sidebar-expanded)}
+@media (min-width:769px){
+  .sidebar{display:block;width:var(--rail);padding:18px 10px calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));box-shadow:none;overflow-x:hidden}
+  body.sidebar-expanded .sidebar{width:var(--sidebar)}
   main,footer{margin-left:var(--rail)}
-  body.sidebar-expanded main,body.sidebar-expanded footer{margin-left:var(--sidebar-expanded)}
-  main{padding:20px 14px 52px}
+  body.sidebar-expanded main,body.sidebar-expanded footer{margin-left:var(--sidebar)}
   .scrim{display:none!important}
   .nav-item{white-space:nowrap;overflow:hidden}
   /* mode rail: label masuk ke icon, grup jadi garis pemisah */
