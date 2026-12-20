@@ -1032,3 +1032,9 @@ main,footer{transition:margin-left .25s ease}
   /* grup yang dilipat di mode expanded tetap bisa diakses dari rail */
   body:not(.sidebar-expanded) .nav-item[hidden]{display:flex!important}
 }
+
+/* Cover guide di non-HP: diperkecil utuh di tengah agar rasio
+   gambar ke teks tidak raksasa. HP tetap lebar penuh. */
+@media (min-width:769px){
+  .guide-cover{width:min(640px,100%);margin-left:auto;margin-right:auto}
+}
