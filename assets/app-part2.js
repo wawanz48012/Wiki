@@ -1468,6 +1468,9 @@ document.addEventListener("keydown", function(e){
   moveTierRowTo(context, from, from + (e.key === "ArrowUp" ? -1 : 1));
 });
 
+var footerYearEl = document.getElementById("footerYear");
+if (footerYearEl) footerYearEl.textContent = new Date().getFullYear();
+
 document.addEventListener("click", function(e){
   var secToggle = e.target.closest(".guide-sec-toggle");
   if (secToggle) {

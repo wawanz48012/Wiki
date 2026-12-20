@@ -1045,3 +1045,11 @@ main,footer{transition:margin-left .25s ease}
 .guide-sec-chevron{flex:none;width:10px;height:10px;margin-right:4px;border-right:2.5px solid var(--accent2);border-bottom:2.5px solid var(--accent2);transform:rotate(45deg);transition:transform .18s ease}
 .guide-sec.collapsed .guide-sec-chevron{transform:rotate(-45deg)}
 .guide-sec.collapsed .guide-sec-body{display:none}
+
+/* Footer ala Prydwen: brand + deskripsi rata kiri, disclaimer, lalu ©. */
+footer{text-align:left;line-height:1.65}
+.footer-brand{font-family:"Rajdhani",sans-serif;font-size:26px;font-weight:800;letter-spacing:.04em;color:#fff}
+.footer-brand span{color:var(--accent2)}
+.footer-desc{margin:10px 0 0;max-width:680px;color:#c9d2e8;font-size:15.5px}
+.footer-disclaimer{margin:22px 0 0;padding-top:18px;border-top:1px solid var(--line);max-width:680px;color:var(--faint);font-size:12.5px}
+.footer-copyright{margin:14px 0 0;max-width:680px;color:var(--muted);font-size:13px}
