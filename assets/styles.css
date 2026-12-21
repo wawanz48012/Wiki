@@ -1056,3 +1056,10 @@ footer{text-align:left;line-height:1.65}
 .footer-desc{margin:10px 0 0;max-width:680px;color:#c9d2e8;font-size:15.5px}
 .footer-disclaimer{margin:22px 0 0;padding-top:18px;border-top:1px solid var(--line);max-width:680px;color:var(--faint);font-size:12.5px}
 .footer-copyright{margin:14px 0 0;max-width:680px;color:var(--muted);font-size:13px}
+
+/* frame build harus di atas .mini yang menutupi seluruh kotak */
+.tier-hero[class*="frame-"]::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none}
+.tier-hero.frame-red::after{box-shadow:inset 0 0 0 4px #ef4444}
+.tier-hero.frame-green::after{box-shadow:inset 0 0 0 4px #22c55e}
+.tier-hero.frame-blue::after{box-shadow:inset 0 0 0 4px #3b82f6}
+.tier-hero.frame-yellow::after{box-shadow:inset 0 0 0 4px #eab308}
