@@ -1167,6 +1167,18 @@ var GUIDES = {
       ])
     ]
   },
+  "about:redeem-code": {
+    title:"Redeem Code",
+    desc:"Active ISEKAI GATE redeem codes and how to claim them.",
+    sections:[
+      gSec("Active Codes", [
+        gP("No active redeem codes are listed yet. Editors: add each code as a new section with its rewards and expiry date, newest first, and remove codes after they expire.")
+      ]),
+      gSec("How to Redeem", [
+        gP("Open the game, go to the redeem code menu, enter the code exactly as written, and claim the rewards from your mailbox.")
+      ])
+    ]
+  },
   "about:updates": { title:"Updates", desc:"Official ISEKAI GATE patch notes, announcements, and maintenance notices, collected by version and date, newest first.", sections:[ gSec("No patch notes yet", [ gP("Editors: add a new section for each official update, titled like \"Patchnote <version> — <date>\", then paste the notes and upload its image. Sections here start collapsed; readers tap a title to open it.") ]) ] },
   "about:events": { title:"Events", desc:"Current and upcoming in-game events and their schedules.", sections:[ gSec("No events listed yet", [ gP("Editors: add a section per event with its schedule, rewards, and image.") ]) ] },
   "about:editor-history": {

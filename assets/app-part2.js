@@ -387,7 +387,7 @@ function guideBlockEdit(secIdx, block, blockIdx){
       ["tierlist:boss-rush","Tier List — Boss Rush"],["tierlist:rift-raid","Tier List — Rift Raid"],
       ["mode:gate-defense","Gate Defense"],["mode:pinata-party","Pinata Party"],
       ["mode:boss-rush","Boss Rush"],["mode:rift-raid","Rift Raid"],["aram-pass","Aram Pass"],["summon:isekai","ISEKAI Summon"],["summon:figure","Figure Summon"],
-      ["about:updates","Updates"],["about:events","Events"],["about:editor-history","Editor History"],["about:this-wiki","About This Wiki"]];
+      ["about:redeem-code","Redeem Code"],["about:updates","Updates"],["about:events","Events"],["about:editor-history","Editor History"],["about:this-wiki","About This Wiki"]];
     body = '<div class="dyn-rows">' + (block.items || []).map(function(l, i){
       return '<div class="dyn-row">' + fField("Button label", fText(base + ".items." + i + ".label", l.label, "e.g. Browse Heroes →"))
         + fField("Opens page", fSelect(base + ".items." + i + ".page", l.page, pageOptions))
