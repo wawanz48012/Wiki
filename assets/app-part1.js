@@ -170,26 +170,30 @@ function tierClsStep(cls, delta){
   return "heat-" + n;
 }
 function normalizeTierFrame(v){
-  return ["red","green","blue"].indexOf(v) !== -1 ? v : "";
+  return ["red","green","blue","yellow"].indexOf(v) !== -1 ? v : "";
 }
 function tierFrameLabel(v){
   return v === "red" ? "Red frame — Basic Attack build"
     : v === "green" ? "Green frame — Dash build"
-    : v === "blue" ? "Blue frame — Ultimate build" : "";
+    : v === "blue" ? "Blue frame — Ultimate build"
+    : v === "yellow" ? "Yellow frame — Item/proc build" : "";
 }
 function normalizeTierRow(r){
-  var seen = {};
-  var ids = (Array.isArray(r.ids) ? r.ids : []).filter(function(id){
-    if (!heroById(id) || seen[id]) return false;
-    seen[id] = true; return true;
-  });
-  var frames = {};
-  ids.forEach(function(id){
-    var frame = normalizeTierFrame(r.frames && r.frames[id]);
-    if (frame) frames[id] = frame;
+  /* satu hero boleh muncul beberapa kali (build berbeda); frames adalah
+     array sejajar ids, format lama objek {heroId:frame} tetap dibaca */
+  var ids = [], frames = [];
+  (Array.isArray(r.ids) ? r.ids : []).forEach(function(id, i){
+    if (!heroById(id)) return;
+    ids.push(id);
+    frames.push(normalizeTierFrame(Array.isArray(r.frames) ? r.frames[i]
+      : (r.frames && r.frames[id])));
   });
   return { tier:String(r.tier), cls:tierClsFor(r.tier, r.cls), note:r.note || "",
     ids:ids, frames:frames };
+}
+function tierFrameAt(r, i){
+  return normalizeTierFrame(Array.isArray(r.frames) ? r.frames[i]
+    : (r.frames && r.frames[(r.ids || [])[i]]));
 }
 function migrateTierRows(rows){
   var used = {}, byLabel = {};
@@ -205,15 +209,13 @@ function migrateTierRows(rows){
   });
   rows.forEach(function(r, i){ if (!used[i]) out.push(normalizeTierRow(r)); });
   /* Player pindah ke MC, dari tier mana pun dia sebelumnya */
-  out.forEach(function(r){ r.ids = (r.ids || []).filter(function(id){ return id !== "player"; }); });
-  if (heroById("player")) out[0].ids.unshift("player");
-  var seen = {};
   out.forEach(function(r){
-    r.ids = (r.ids || []).filter(function(id){
-      if (!heroById(id) || seen[id]) return false;
-      seen[id] = true; return true;
-    });
+    var keep = [];
+    (r.ids || []).forEach(function(id, i){ if (id !== "player") keep.push(i); });
+    r.frames = keep.map(function(i){ return tierFrameAt(r, i); });
+    r.ids = keep.map(function(i){ return r.ids[i]; });
   });
+  if (heroById("player")) { out[0].ids.unshift("player"); out[0].frames.unshift("blue"); }
   return out;
 }
 function syncTierHeroLabels(){
@@ -1490,8 +1492,9 @@ function pageTierList(){
   var modeLabel = tierModeLabel(currentTierModeKey());
   var rowsList = currentTierRows();
   var rows = rowsList.map(function(r, ri){
-    var heroes = (r.ids || []).map(heroById).filter(function(h){ return h; }).map(function(h){
-      var frame = normalizeTierFrame(r.frames && r.frames[h.id]);
+    var heroes = (r.ids || []).map(function(id, hi){
+      var h = heroById(id); if (!h) return "";
+      var frame = tierFrameAt(r, hi);
       var frameText = frame ? " — " + tierFrameLabel(frame) : "";
       return '<button class="tier-hero '+rarityClass(h.rarity)+(frame ? ' frame-'+frame : '')+'" data-hero="'+h.id+'" title="'+escAttr(h.name+frameText)+'" aria-label="View profile of '+escAttr(h.name+frameText)+'"><span class="mini">'+thumbHtml(h)+'</span><span class="tier-hero-name" aria-hidden="true">'+esc(h.name)+'</span></button>';
     }).join("");
@@ -1518,7 +1521,7 @@ function pageTierList(){
       + (editor ? ' Drag the <b>⠿ handle</b> on a tier row to shift it up or down right here, or tap <b>✎ Edit Tier List</b> to add a tier above/below, edit labels and colors, delete a tier, and move heroes between tiers in '+esc(modeLabel)+'.' : ''),
       pageEditBtn(modeLabel + " Tier List"))
     + tierModeTabsHtml()
-    + '<div class="tier-frame-legend" aria-label="Tier frame colors"><span><i class="frame-swatch frame-red"></i>Red frame — Basic Attack build</span><span><i class="frame-swatch frame-green"></i>Green frame — Dash build</span><span><i class="frame-swatch frame-blue"></i>Blue frame — Ultimate build</span></div>'
+    + '<div class="tier-frame-legend" aria-label="Tier frame colors"><span><i class="frame-swatch frame-red"></i>Red frame — Basic Attack build</span><span><i class="frame-swatch frame-green"></i>Green frame — Dash build</span><span><i class="frame-swatch frame-blue"></i>Blue frame — Ultimate build</span><span><i class="frame-swatch frame-yellow"></i>Yellow frame — Item/proc build</span></div>'
     + '<div class="tier-rows">'+rows+'</div>'
     + tierCommentsHtml(rowsList);
 }

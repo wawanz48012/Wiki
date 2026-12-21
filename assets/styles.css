@@ -982,15 +982,17 @@ button.tip-entity-chip:hover{border-color:var(--accent)}
 .tier-frame-legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0 0 12px;color:var(--muted);font-size:13.5px;font-weight:700}
 .tier-frame-legend span{display:inline-flex;align-items:center;gap:7px}
 .frame-swatch{width:16px;height:16px;border:3px solid #fff;border-radius:4px;display:inline-block}
-.frame-swatch.frame-red{border-color:#ef4444}.frame-swatch.frame-green{border-color:#22c55e}.frame-swatch.frame-blue{border-color:#3b82f6}
+.frame-swatch.frame-red{border-color:#ef4444}.frame-swatch.frame-green{border-color:#22c55e}.frame-swatch.frame-blue{border-color:#3b82f6}.frame-swatch.frame-yellow{border-color:#eab308}
 .tier-hero.frame-red{box-shadow:inset 0 0 0 4px #ef4444}
 .tier-hero.frame-green{box-shadow:inset 0 0 0 4px #22c55e}
 .tier-hero.frame-blue{box-shadow:inset 0 0 0 4px #3b82f6}
+.tier-hero.frame-yellow{box-shadow:inset 0 0 0 4px #eab308}
 .tier-hero-controls{display:grid;gap:8px;flex:1 1 240px}
 .tier-hero-controls select{width:100%}
 .tier-hero-edit .mini.frame-red{box-shadow:inset 0 0 0 3px #ef4444}
 .tier-hero-edit .mini.frame-green{box-shadow:inset 0 0 0 3px #22c55e}
 .tier-hero-edit .mini.frame-blue{box-shadow:inset 0 0 0 3px #3b82f6}
+.tier-hero-edit .mini.frame-yellow{box-shadow:inset 0 0 0 3px #eab308}
 
 /* tabel guide lebar: geser di dalam tabel, kolom pertama freeze */
 .guide-table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:6px 0 18px}

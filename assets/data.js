@@ -365,12 +365,15 @@ var FIGURES = [
    heat-8 (biru gelap padam). Hero yang sudah ada dipertahankan apa adanya,
    Player masuk tier MC, tingkat baru mulai kosong untuk diisi editor. */
 var TIER_ROWS = [
-  { tier:"MC",   cls:"heat-1", ids:["player"] },
-  { tier:"T0",   cls:"heat-2", ids:["tanya","narae"] },
-  { tier:"T0.5", cls:"heat-3", ids:["sion","tippi"] },
-  { tier:"T1",   cls:"heat-4", ids:[] },
-  { tier:"T2",   cls:"heat-5", ids:[] },
-  { tier:"T3",   cls:"heat-6", ids:["arian","carrot","bardrey"] },
+  { tier:"MC",   cls:"heat-1", ids:["player"], frames:["blue"] },
+  { tier:"T0",   cls:"heat-2", ids:["tanya"], frames:["red"] },
+  { tier:"T0.5", cls:"heat-3", ids:["sion","narae"], frames:["blue","red"] },
+  { tier:"T1",   cls:"heat-4", ids:["sheffer","olivia","fla","rumi","tippi"],
+    frames:["blue","red","yellow","blue","green"] },
+  { tier:"T2",   cls:"heat-5", ids:["hez","kanon","zuo-ryu","feiling","carrot","rumi","summer","windel"],
+    frames:["red","red","red","blue","green","red","red","red"] },
+  { tier:"T3",   cls:"heat-6", ids:["arian","carrot","gun-e","mel","bardrey","miko","rai","rai","rai"],
+    frames:["red","blue","red","yellow","red","green","green","blue","yellow"] },
   { tier:"T4",   cls:"heat-7", ids:[] },
   { tier:"T5",   cls:"heat-8", ids:[] }
 ];
