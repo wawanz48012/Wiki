@@ -891,6 +891,8 @@ function guideBlockHtml(block){
   }
   if (block.t === "links") return '<div class="guide-links">'
     + (block.items || []).map(function(l){
+        if (l.url && /^https:\/\//.test(l.url))
+          return '<a href="'+escAttr(l.url)+'" target="_blank" rel="noopener noreferrer">'+esc(l.label)+'</a>';
         return '<button data-nav="'+escAttr(l.page)+'">'+esc(l.label)+'</button>'; }).join("") + '</div>';
   if (block.t === "callout") return '<div class="callout">'+guideText(block.text)+'</div>';
   if (block.t === "image") {

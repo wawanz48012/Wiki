@@ -734,8 +734,9 @@ footer{margin-left:var(--sidebar);padding:0 28px 44px;color:var(--faint);font-si
 .swatch.cover{background:#f5c542} .swatch.sustain{background:#14b8a6}
 .swatch.ba{background:#ef4444} .swatch.dash{background:#22c55e} .swatch.ult{background:#3b82f6}
 .guide-links{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0 4px}
-.guide-links button{padding:0 16px;min-height:42px;border-radius:999px;border:1px solid var(--accent);background:rgba(124,108,255,.14);color:#d8d2ff;font-weight:700;font-size:14px}
-.guide-links button:hover{background:var(--accent);color:#fff}
+.guide-links button,.guide-links a{padding:0 16px;min-height:42px;border-radius:999px;border:1px solid var(--accent);background:rgba(124,108,255,.14);color:#d8d2ff;font-weight:700;font-size:14px}
+.guide-links a{display:inline-flex;align-items:center;text-decoration:none}
+.guide-links button:hover,.guide-links a:hover{background:var(--accent);color:#fff}
 .callout{border:1px solid rgba(56,214,232,.5);background:rgba(56,214,232,.07);padding:14px 16px;margin:0 0 16px;color:#c9d2e8;line-height:1.65}
 .callout strong{color:#a5ecf5}
 @media (max-width:560px){

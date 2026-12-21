@@ -206,7 +206,12 @@ function saveAnyEdit(){
           b.rows = (b.rows || []).map(function(r){ return (r || []).map(function(c){ return String(c).trim(); }); })
             .filter(function(r){ return r.some(Boolean); });
         }
-        else if (b.t === "links") b.items = (b.items || []).filter(function(l){ return l.label && l.page; });
+        else if (b.t === "links") b.items = (b.items || []).map(function(l){
+          l.label = String(l.label || "").trim();
+          l.url = String(l.url || "").trim();
+          if (!/^https:\/\//.test(l.url)) delete l.url;
+          return l;
+        }).filter(function(l){ return l.label && (l.page || l.url); });
         else b.text = String(b.text || "").trim();
         return b;
       });
@@ -391,6 +396,7 @@ function guideBlockEdit(secIdx, block, blockIdx){
     body = '<div class="dyn-rows">' + (block.items || []).map(function(l, i){
       return '<div class="dyn-row">' + fField("Button label", fText(base + ".items." + i + ".label", l.label, "e.g. Browse Heroes →"))
         + fField("Opens page", fSelect(base + ".items." + i + ".page", l.page, pageOptions))
+        + fField("External URL (optional, overrides page)", fText(base + ".items." + i + ".url", l.url || "", "https://…"))
         + rowDelBtn(base + ".items", i, "link button") + '</div>';
     }).join("") + '</div>' + addRowBtn(base + ".items", "link", "Add Link Button");
   } else if (block.t === "image") {
