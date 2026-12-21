@@ -1196,7 +1196,56 @@ var GUIDES = {
       ])
     ]
   },
-  "about:updates": { title:"Updates", desc:"Official ISEKAI GATE patch notes, announcements, and maintenance notices, collected by version and date, newest first.", sections:[ gSec("No patch notes yet", [ gP("Editors: add a new section for each official update, titled like \"Patchnote <version> — <date>\", then paste the notes and upload its image. Sections here start collapsed; readers tap a title to open it.") ]) ] },
+  "about:updates": {
+    title:"Updates",
+    desc:"ISEKAI GATE patch notes from the official notice website. The latest update is summarized here; older announcements link to the official posts.",
+    sections:[
+      gSec("Patch Note — December 10, 2026", [
+        gP("New Epic Hero Feiling arrives, wielding the wind with a giant fan. App version 1.09.10 (Google Play and App Store). Maintenance was scheduled 2:00–3:00 PM (KST) on December 10, 2026."),
+        gUl([
+          "Feiling — Basic Attack (Giant Fan): swings her fan to damage and push back enemies in front; the recoil makes her step back.",
+          "Feiling — Dash (Whirlwind): dashes back and creates a whirlwind that damages enemies and pulls them to the center.",
+          "Feiling — Skill (Tornado): launches a vortex that pulls in nearby enemies, deals damage over time, then explodes; press Skill again to detonate it early.",
+          "New skins added for Tippi, Fla, Gun.E, and Feiling.",
+          "Gate Defense: if more than 20 seconds remain until the next Wave after all enemies are defeated, the remaining time is reduced to 20 seconds.",
+          "Figure Draw: a 5x draw option was added, using saved Figure Tickets.",
+          "Each Figure now has a brief description.",
+          "Improved visibility of some Hero effects; clarified The Last Ember item description; adjusted the Wave 4 entrance HP bar; optimized Rift Raid stuttering.",
+          "Bug fixes: Whetstone/Chainsaw enhancement consumption at high Attack Speed, Heavenly Cross FX/sound after cancel, Join Reward Chest rewards after reconnect, consecutive kill count-up display, abnormal rewards from THE Z, and Jaryu skill activation."
+        ]),
+        { t:"links", items:[{ label:"Official Patch Note — December 10, 2026", url:"https://isekai-notice.awesomepiece.com/4321c2e0-6f0e-8026-aa90-f78d45518d91" }] }
+      ]),
+      gSec("Previous Announcements", [
+        gP("Older patch notes, developer notes, and notices on the official website, newest first."),
+        { t:"links", items:[
+          { label:"Update | November 26th \u2014 2026/11/26", url:"https://isekai-notice.awesomepiece.com/4221c2e0-6f0e-808a-952c-cbacff40bd4d" },
+          { label:"Update | November 12th \u2014 2026/11/11", url:"https://isekai-notice.awesomepiece.com/4151c2e0-6f0e-80cd-b44f-f2ca54b01caf" },
+          { label:"Update | October 29th \u2014 2026/10/29", url:"https://isekai-notice.awesomepiece.com/40b1c2e0-6f0e-80da-a6f8-dccf3a1b13b7" },
+          { label:"Update | October 15th \u2014 2026/10/14", url:"https://isekai-notice.awesomepiece.com/3f91c2e0-6f0e-8048-a3ba-d45c286eb01d" },
+          { label:"Notice on Reverting Reductions to Some Items \u2014 2026/09/30", url:"https://isekai-notice.awesomepiece.com/3eb1c2e0-6f0e-8080-b598-c4d2ac9c4c8c" },
+          { label:"Update | October 1st \u2014 2026/09/30", url:"https://isekai-notice.awesomepiece.com/3eb1c2e0-6f0e-802e-afae-e8c7c3117b1b" },
+          { label:"Update | September 17th \u2014 2026/09/16", url:"https://isekai-notice.awesomepiece.com/3dd1c2e0-6f0e-80fe-b1ea-e679ddfa616a" },
+          { label:"Update | September 3rd \u2014 2026/09/02", url:"https://isekai-notice.awesomepiece.com/3cf1c2e0-6f0e-80d5-a47a-f3a9e5028e33" },
+          { label:"Notice Regarding the Gate Defense Rune Drop Bug and Compensation \u2014 2026/08/25", url:"https://isekai-notice.awesomepiece.com/3c71c2e0-6f0e-809d-8bb6-ef9e59fae8c7" },
+          { label:"Update | August 20th \u2014 2026/08/19", url:"https://isekai-notice.awesomepiece.com/3c01c2e0-6f0e-80c4-8b50-f265c429dfcc" },
+          { label:"Update | August 6th \u2014 2026/08/05", url:"https://isekai-notice.awesomepiece.com/3b21c2e0-6f0e-8046-bdd9-e837e85c28bc" },
+          { label:"Update | July 23rd \u2014 2026/07/22", url:"https://isekai-notice.awesomepiece.com/3a51c2e0-6f0e-8023-9b19-f564e79f5485" },
+          { label:"Second Roadmap Update \u2014 2026/07/08", url:"https://isekai-notice.awesomepiece.com/3971c2e0-6f0e-8003-b82a-ecf77f07a2e6" },
+          { label:"Update | July 9th \u2014 2026/07/08", url:"https://isekai-notice.awesomepiece.com/3971c2e0-6f0e-80eb-9231-fb985e5e7234" },
+          { label:"Update | June 25th \u2014 2026/06/25", url:"https://isekai-notice.awesomepiece.com/3891c2e0-6f0e-806a-a8cc-fd9196dc7abe" },
+          { label:"iOS Rune System bug notification \u2014 2026/06/11", url:"https://isekai-notice.awesomepiece.com/37c1c2e0-6f0e-80f4-83f2-d8095e6fa230" },
+          { label:"Update | June 11th \u2014 2026/06/10", url:"https://isekai-notice.awesomepiece.com/37b1c2e0-6f0e-8006-bf79-c958976af79d" },
+          { label:"Apology for the Timer Update and Notice of Upcoming Adjustments \u2014 2026/05/29", url:"https://isekai-notice.awesomepiece.com/36f1c2e0-6f0e-8062-a6ef-ea06dc74718b" },
+          { label:"Update | May 28th \u2014 2026/05/28", url:"https://isekai-notice.awesomepiece.com/36c1c2e0-6f0e-8064-8bbf-dd6a6cb48673" },
+          { label:"Update | May 14th \u2014 2026/05/14", url:"https://isekai-notice.awesomepiece.com/3561c2e0-6f0e-80b2-bd2c-f5797e1822e6" },
+          { label:"Server Maintenance | May 4th \u2014 2026/05/04", url:"https://isekai-notice.awesomepiece.com/3521c2e0-6f0e-80e7-901e-f97445345ee9" },
+          { label:"Update | April 30th \u2014 2026/04/30", url:"https://isekai-notice.awesomepiece.com/3511c2e0-6f0e-80c6-9d9a-f44890d0a807" },
+          { label:"The First Developer Notes \u2014 2026/04/23", url:"https://isekai-notice.awesomepiece.com/34b1c2e0-6f0e-8088-8315-c3c2ec5c259e" },
+          { label:"Update | April 23rd \u2014 2026/04/23", url:"https://isekai-notice.awesomepiece.com/34b1c2e0-6f0e-80ce-9d78-e2d9cd34916e" }
+        ]}
+      ])
+    ]
+  },
   "about:events": { title:"Events", desc:"Current and upcoming in-game events and their schedules.", sections:[ gSec("No events listed yet", [ gP("Editors: add a section per event with its schedule, rewards, and image.") ]) ] },
   "about:editor-history": {
     title:"Editor History",
