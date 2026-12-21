@@ -1169,26 +1169,29 @@ var GUIDES = {
   },
   "about:redeem-code": {
     title:"Redeem Code",
-    desc:"ISEKAI GATE coupon codes, their validity periods and status, and how to redeem them.",
+    desc:"ISEKAI GATE coupon codes, their validity periods, and how to redeem them.",
     sections:[
       gSec("How to Redeem", [
-        gP("Coupon codes can be redeemed **in-game** or on the **official coupon website**. On the website, enter your **Player ID** (shown at the top of the Settings menu in-game) and the coupon code; rewards are sent to your mailbox. Each coupon can only be used **once per account**, and codes are **not case-sensitive**."),
-        { t:"links", items:[{ label:"Open Official Coupon Website →", url:"https://isekai-coupon.awesomepiece.com/coupon?lang=en" }] }
+        gP("Codes can be redeemed in-game, or on the official coupon website using your Player ID (shown at the top of the in-game Settings menu). Rewards are sent to your in-game mailbox. Each coupon can only be used once per account, and codes are not case-sensitive."),
+        { t:"links", items:[
+          { label:"Official Notice Website", url:"https://isekai-notice.awesomepiece.com/en" },
+          { label:"Official Coupon Redeem", url:"https://isekai-coupon.awesomepiece.com/coupon?lang=en" }
+        ]}
       ]),
       gSec("Coupon Codes", [
-        gTable(["Code","Valid Until (KST)","Status"], [
-          ["**THANKYOU100K**","No expiration","Available"],
-          ["TY2026ISEKAI","October 31, 2026, 23:59:59","Expired"],
-          ["WELCOMENARAE","September 30, 2026, 23:59:59","Expired"],
-          ["ISEKAICHUSEOK","September 30, 2026, 23:59:59","Expired"],
-          ["YT2KISEKAIGATE","June 6, 2026, 23:59:59","Expired"],
-          ["STARTISEKAILIFE","May 4, 23:59:59","Expired"],
-          ["PLAYISEKAINOW","May 3, 23:59:59","Expired"],
-          ["TOGETHERINISEKAI","May 2, 23:59:59","Expired"],
-          ["ENTERTHEGATE","May 1, 23:59:59","Expired"],
-          ["ISEKAIADVENTURE","April 30, 23:59:59","Expired"],
-          ["ISEKAIGATE1ST","April 29, 23:59:59","Expired"],
-          ["HELLOISEKAIGATE","April 28, 23:59:59","Expired"]
+        gTable(["Code","Valid Until","Status"], [
+          ["THANKYOU100K","No expiration","Available"],
+          ["TY2026ISEKAI","Oct 31, 2026, 23:59:59 (KST)","Expired"],
+          ["WELCOMENARAE","Sep 30, 2026, 23:59:59 (KST)","Expired"],
+          ["ISEKAICHUSEOK","Sep 30, 2026, 23:59:59 (KST)","Expired"],
+          ["YT2KISEKAIGATE","Jun 6, 2026, 23:59:59 (KST)","Expired"],
+          ["STARTISEKAILIFE","May 4, 23:59:59 (KST)","Expired"],
+          ["PLAYISEKAINOW","May 3, 23:59:59 (KST)","Expired"],
+          ["TOGETHERINISEKAI","May 2, 23:59:59 (KST)","Expired"],
+          ["ENTERTHEGATE","May 1, 23:59:59 (KST)","Expired"],
+          ["ISEKAIADVENTURE","Apr 30, 23:59:59 (KST)","Expired"],
+          ["ISEKAIGATE1ST","Apr 29, 23:59:59 (KST)","Expired"],
+          ["HELLOISEKAIGATE","Apr 28, 23:59:59 (KST)","Expired"]
         ])
       ])
     ]
