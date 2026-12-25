@@ -385,6 +385,12 @@ var WIKI_STORE = loadStore();
 var SEASON10_UPDATES_SECTION = (GUIDES["about:updates"] && GUIDES["about:updates"].sections[0]) || null;
 var SEASON10_UPDATES_DEC10 = (GUIDES["about:updates"] && GUIDES["about:updates"].sections[1]) || null;
 var SEASON10_UPDATES_PREVIOUS = (GUIDES["about:updates"] && GUIDES["about:updates"].sections[2]) || null;
+var SEASON10_EVENTS_SECTIONS = (GUIDES["about:events"] && GUIDES["about:events"].sections) || null;
+var SEASON10_EVENTS_DESC = (GUIDES["about:events"] && GUIDES["about:events"].desc) || "";
+var SEASON10_LOGIN_SECTION = null;
+if (GUIDES["introduction"]) (GUIDES["introduction"].sections || []).forEach(function(sec){
+  if (sec.title === "Login Reward") SEASON10_LOGIN_SECTION = sec;
+});
 
 /* ---------- Season 10 (24 Dec 2026) one-time migration ----------
    DB store lama menimpa data bawaan, jadi konten Season 10 digabung sekali
@@ -412,6 +418,47 @@ function applySeason10PatchDetail(store){
   if (idx < 0) { upd.sections.unshift(fresh); return; }
   if (JSON.stringify(upd.sections[idx]).indexOf("1,965,600") < 0)
     upd.sections[idx] = fresh;
+}
+var SEASON10_EVENTS_LOGIN_APPLIED = false;
+/* Events Season 10 + Login Reward + revisi pasif item buff/nerf (25 Des 2026).
+   Sekali jalan: mengisi Events bila masih placeholder, mengganti section
+   Editor Note di Introduction dengan Login Reward (asli Shiori tetap utuh di
+   Editor History), dan memperbarui pasif 4 item sesuai data 1.10.02. */
+function applySeason10EventsLogin(store){
+  if (!store || store.season10EventsLoginApplied) {
+    SEASON10_EVENTS_LOGIN_APPLIED = !!(store && store.season10EventsLoginApplied);
+    return;
+  }
+  SEASON10_EVENTS_LOGIN_APPLIED = true;
+  var ev = GUIDES["about:events"];
+  if (ev && SEASON10_EVENTS_SECTIONS
+      && !(ev.sections || []).some(function(sec){ return /Bag Cleanup/.test(sec.title || ""); })) {
+    ev.sections = JSON.parse(JSON.stringify(SEASON10_EVENTS_SECTIONS));
+    if (SEASON10_EVENTS_DESC) ev.desc = SEASON10_EVENTS_DESC;
+  }
+  var intro = GUIDES["introduction"];
+  if (intro && SEASON10_LOGIN_SECTION) {
+    var secs = intro.sections || [];
+    var hasLogin = secs.some(function(sec){ return sec.title === "Login Reward"; });
+    if (!hasLogin) {
+      var idx = -1;
+      secs.forEach(function(sec, i){ if (/^Editor Note/.test(sec.title || "")) idx = i; });
+      var fresh = JSON.parse(JSON.stringify(SEASON10_LOGIN_SECTION));
+      if (idx >= 0) secs[idx] = fresh; else secs.push(fresh);
+      intro.sections = secs;
+    }
+  }
+  var passives = {
+    "item-30027":"Create a spinning mace for 5s. Enemies hit take damage equal to 7% of your max HP (Cooldown 15s). Rotation speed increased by 50% in Season 10",
+    "item-40027":"Create a spinning mace for 5s. Enemies hit take damage equal to 12% of your max HP (Cooldown 15s). Rotation speed increased in Season 10",
+    "item-30033":"When an Ult deals damage to an enemy farther than 6 range, fire an explosive shot that deals extra damage equal to 90% of Ult Damage Amount (max 1 time per Ult)",
+    "item-40033":"When an Ult deals damage to an enemy farther than 6 range, fire an explosive shot that deals extra damage equal to 150% of Ult Damage Amount (max 1 time per Ult)",
+    "item-30034":"When using Ult, gain a shield equal to 15% of max HP for 3s. Then deal extra damage to nearby enemies equal to 65% of Ult Damage Amount",
+    "item-40034":"When using Ult, gain a shield equal to 30% of max HP for 3s. Then deal extra damage to nearby enemies equal to 100% of Ult Damage Amount",
+    "item-30043":"After using Dash, gain a shield equal to 5% of your max HP per nearby enemy for 3s",
+    "item-40043":"After using Dash, gain a shield equal to 10% of your max HP per nearby enemy for 3s"
+  };
+  ITEMS.forEach(function(it){ if (passives[it.id]) it.passive = passives[it.id]; });
 }
 function applySeason10(store){
   if (!store || store.season10Applied) { SEASON10_APPLIED = !!(store && store.season10Applied); return; }
@@ -510,6 +557,7 @@ function applyWikiStore(store){
   }
   applySeason10(store);
   applySeason10PatchDetail(store);
+  applySeason10EventsLogin(store);
   syncTierHeroLabels();
   return true;
 }
@@ -521,6 +569,7 @@ function wikiStoreSnapshot(){
     buffs:BUFFS, fieldItems:FIELD_ITEMS, others:OTHERS, blessings:BLESSINGS,
     season10Applied:SEASON10_APPLIED,
     season10PatchDetailApplied:SEASON10_PATCH_DETAIL_APPLIED,
+    season10EventsLoginApplied:SEASON10_EVENTS_LOGIN_APPLIED,
     tierRows:TIER_LISTS["gate-defense"].rows, tierLists:TIER_LISTS, tierVersion:2,
     guides:GUIDES, itemHeroes:ITEM_HEROES, modeTips:MODE_TIPS
   };

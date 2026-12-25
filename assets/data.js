@@ -832,6 +832,41 @@ var GUIDES = {
         gUl(["Basic Attack Damage Up","Dash Damage Up","Ultimate Damage Up","HP Up"]),
         gP("Some Figures change these choices — Goddess of Blessings grants a bonus level up at the start of the game, Goddess of War adds a random item option, and Goddess of Greed adds a Silver option."),
         gCallout("**Silver and the in-match Shop:** Silver earned from killing monsters and defending the Gate is spent during the match to buy items, so farming well in the early waves sets up your build for the later defense waves.")
+      ]),
+      gSec("Login Reward", [
+        gP("Logging in on consecutive days earns **attendance rewards**. There is a regular 7-day attendance board that repeats, and special event boards during seasonal events."),
+        gH("Daily Attendance (7 days, repeatable)"),
+        gTable(["Day","Reward"], [
+          ["Day 1","ISEKAI Scroll x30"],
+          ["Day 2","Figure Ticket x1"],
+          ["Day 3","Gold x1,500"],
+          ["Day 4","ISEKAI Scroll x60"],
+          ["Day 5","EXP Book x50"],
+          ["Day 6","Gold x1,500"],
+          ["Day 7","Figure Ticket x3"]
+        ]),
+        gH("Happy New Year Attendance (Season 10 event)"),
+        gP("During the Season 10 winter event (**December 24, 2026 \u2013 January 21, 2027**), tap the **Christmas tree in the Rented Room** to open the special Attendance Event board. Rewards are earned based on the number of days logged in during the event, up to 16 days:"),
+        gTable(["Day","Reward"], [
+          ["Day 1","Gold x5,000"],
+          ["Day 2","EXP Book x200"],
+          ["Day 3","Figure Ticket x5"],
+          ["Day 4","ISEKAI Scroll x150"],
+          ["Day 5","Energy Drink x5"],
+          ["Day 6","Gold x5,000"],
+          ["Day 7","EXP Book x200"],
+          ["Day 8","Rune Key x3"],
+          ["Day 9","Gold x5,000"],
+          ["Day 10","EXP Book x200"],
+          ["Day 11","ISEKAI Scroll x75"],
+          ["Day 12","Free Gems x500"],
+          ["Day 13","Energy Drink x5"],
+          ["Day 14","Gold x5,000"],
+          ["Day 15","ISEKAI Scroll x75"],
+          ["Day 16","Random Legendary Rune x1"],
+          ["Full Attendance","Legendary Rune Selection x1"]
+        ]),
+        gLinks([["Events \u2192","about:events"]])
       ])
     ]
   },
@@ -1326,7 +1361,36 @@ var GUIDES = {
       ])
     ]
   },
-  "about:events": { title:"Events", desc:"Current and upcoming in-game events and their schedules.", sections:[ gSec("No events listed yet", [ gP("Editors: add a section per event with its schedule, rewards, and image.") ]) ] },
+  "about:events": {
+    title:"Events",
+    desc:"Current and upcoming in-game events and their schedules. Season 10 winter events began December 24, 2026.",
+    sections:[
+      gSec("Attendance Event \u2014 Happy New Year Attendance", [
+        gP("Winter has arrived in ISEKAI GATE. Tap the **Christmas tree in the Rented Room** to open the special **Attendance Event** board and earn rewards based on the number of days logged in during the event."),
+        gUl([
+          "Period: **December 24, 2026 \u2013 January 21, 2027** (16 attendance days).",
+          "Daily rewards include Gold, EXP Books, Figure Tickets, ISEKAI Scrolls, Energy Drinks, Rune Keys, and Free Gems.",
+          "Day 16 reward: **Random Legendary Rune x1**.",
+          "Full Attendance Reward: **Legendary Rune Selection x1**.",
+          "See the Login Reward section on the Introduction page for the full day-by-day reward table."
+        ]),
+        gLinks([["Introduction \u2014 Login Reward \u2192","introduction"]])
+      ]),
+      gSec("Christmas Pi\u00f1ata", [
+        gP("During the Season 10 winter event, a **Christmas Pi\u00f1ata** appears in **Gate Defense**. Defeating one earns **twice as much Silver** as a regular Pi\u00f1ata.")
+      ]),
+      gSec("Aram\u2019s Bag Cleanup (Season 10)", [
+        gP("**Aram\u2019s Bag Cleanup** returns for Season 10. Spend **Stamina** to earn **Event Tokens** as waves are cleared, then use the tokens to start a game of Aram\u2019s Bag Cleanup."),
+        gUl([
+          "Choose one of **three bags**, each with a different layout of obstacles and bonus points for a different type of item: **weapons, armor, or gems**.",
+          "Buy items from the shop **one at a time** and arrange them in the bag. The shop **refreshes after each purchase**, and items can be moved around in the bag at any time.",
+          "After **6 purchases**, a reward is earned based on the bag\u2019s final score.",
+          "Extra rewards are earned based on how many bags are completed during the season."
+        ]),
+        { t:"links", items:[{ label:"Official Patch Note \u2014 December 24, 2026", url:"https://isekai-notice.awesomepiece.com/43f1c2e0-6f0e-8017-937c-cb495d3038fa" }] }
+      ])
+    ]
+  },
   "about:editor-history": {
     title:"Editor History",
     desc:"Notes and contributions from the editors who help build this wiki, kept as part of its history.",
