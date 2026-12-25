@@ -128,6 +128,7 @@ function normalizeOther(b){
     .replace(/\bhero skin \d+\b/gi, "hero skin");
   return b;
 }
+if (typeof BLESSINGS !== "undefined") BLESSINGS.forEach(normalizeBuff);
 LEGION.forEach(normalizeUnit);
 BOSSES.forEach(normalizeUnit);
 BUFFS.forEach(normalizeBuff);
@@ -381,6 +382,77 @@ function loadStore(){
 }
 function validList(list){ return Array.isArray(list) && list.every(function(x){ return x && typeof x === "object" && x.id && x.name; }); }
 var WIKI_STORE = loadStore();
+var SEASON10_UPDATES_SECTION = (GUIDES["about:updates"] && GUIDES["about:updates"].sections[0]) || null;
+var SEASON10_UPDATES_DEC10 = (GUIDES["about:updates"] && GUIDES["about:updates"].sections[1]) || null;
+var SEASON10_UPDATES_PREVIOUS = (GUIDES["about:updates"] && GUIDES["about:updates"].sections[2]) || null;
+
+/* ---------- Season 10 (24 Dec 2026) one-time migration ----------
+   DB store lama menimpa data bawaan, jadi konten Season 10 digabung sekali
+   ke store yang sudah ada tanpa menghapus editan editor (tier list, catatan
+   Shiori, komentar). Penanda season10Applied ikut tersimpan saat editor
+   menyimpan, sesudah itu penghapusan/editan editor dihormati apa adanya. */
+var SEASON10_APPLIED = false;
+function applySeason10(store){
+  if (!store || store.season10Applied) { SEASON10_APPLIED = !!(store && store.season10Applied); return; }
+  SEASON10_APPLIED = true;
+  function mergeById(list, additions){
+    var seen = {};
+    list.forEach(function(x){ seen[x.id] = true; });
+    additions.forEach(function(x){ if (!seen[x.id]) list.push(JSON.parse(JSON.stringify(x))); });
+  }
+  if (typeof SEASON10_ITEMS !== "undefined") mergeById(ITEMS, SEASON10_ITEMS);
+  if (typeof SEASON10_BOSSRUSH !== "undefined") mergeById(BOSSES, SEASON10_BOSSRUSH.map(normalizeUnit));
+  var heroAtk = { player:"70", carrot:"50" };
+  HEROES.forEach(function(h){
+    if (heroAtk[h.id]) (h.statsRows || []).forEach(function(r){ if (r.key === "ATK") r.value = heroAtk[h.id]; });
+    (h.skillDetails || []).forEach(function(sk){
+      if (h.id === "carrot" && sk.kind === "Dash") sk.pct = "330%";
+      if (h.id === "carrot" && sk.kind === "Ultimate") sk.pct = "360%";
+      if (h.id === "carrot" && sk.kind === "Basic Attack") sk.stacks = "5 / 1.5s";
+      if (h.id === "tippi" && sk.kind === "Dash") sk.pct = "170%";
+      if (h.id === "mel" && sk.kind === "Ultimate") sk.cooldown = "20";
+      if (h.id === "kanon" && sk.kind === "Ultimate") sk.cooldown = "21";
+    });
+    if (h.id === "miko") {
+      h.skinsHero = h.skinsHero || [];
+      [["Winter Forest Miko","https://res.cloudinary.com/fk0u6wco/image/upload/v1798174434/isekai-gate/heroes/fullbody/10704-miko-skin-10704.png"],
+       ["Snow Blossom Miko","https://res.cloudinary.com/fk0u6wco/image/upload/v1798174435/isekai-gate/heroes/fullbody/10705-miko-skin-10705.png"]]
+      .forEach(function(pair){
+        if (!h.skinsHero.some(function(x){ return x.name === pair[0]; }))
+          h.skinsHero.push({ icon:pair[1], name:pair[0], note:"Season 10 Aram Pass" });
+      });
+    }
+  });
+  var itemPassive = {
+    "item-30034":"When using Ult, gain a shield equal to 15% of max HP for 3s. Then deal extra damage to nearby enemies equal to 65% of Ult Damage Amount",
+    "item-40034":"When using Ult, gain a shield equal to 30% of max HP for 3s. Then deal extra damage to nearby enemies equal to 100% of Ult Damage Amount"
+  };
+  ITEMS.forEach(function(it){ if (itemPassive[it.id]) it.passive = itemPassive[it.id]; });
+  FIGURES.forEach(function(f){
+    if (f.id === "goddess-of-war") f.desc = "Adds Challenge Blessing to Level Up Blessings";
+    if (f.id === "goddess-of-greed") f.desc = "Adds Core Silver Blessing to Level Up Blessings";
+  });
+  var bossHp = { "unit-20900":"34500", "unit-20910":"85000", "unit-20920":"210000",
+    "unit-21900":"27500", "unit-21910":"80000", "unit-21920":"175000",
+    "unit-22900":"80000", "unit-22910":"210000", "unit-22920":"675000",
+    "unit-23900":"90000", "unit-23910":"210000", "unit-23920":"750000", "unit-23922":"750000" };
+  BOSSES.forEach(function(b){ if (bossHp[b.id] && b.cat === "chapter") b.hp = bossHp[b.id]; });
+  var upd = GUIDES["about:updates"];
+  var fresh = null;
+  try { fresh = JSON.parse(JSON.stringify(SEASON10_UPDATES_SECTION)); } catch (e) {}
+  if (upd && fresh && !(upd.sections || []).some(function(sec){ return /December 24, 2026/.test(sec.title || ""); })) {
+    var secs = (upd.sections || []).filter(function(sec){
+      return sec.title !== "No patch notes yet" && sec.title !== "No updates yet";
+    });
+    if (!secs.some(function(sec){ return /December 10, 2026/.test(sec.title || ""); }) && typeof SEASON10_UPDATES_DEC10 !== "undefined")
+      secs.unshift(JSON.parse(JSON.stringify(SEASON10_UPDATES_DEC10)));
+    if (!secs.some(function(sec){ return sec.title === "Previous Announcements"; })
+        && GUIDES["about:updates"] && SEASON10_UPDATES_PREVIOUS)
+      secs.push(JSON.parse(JSON.stringify(SEASON10_UPDATES_PREVIOUS)));
+    secs.unshift(fresh);
+    upd.sections = secs;
+  }
+}
 function applyWikiStore(store){
   if (!store || typeof store !== "object") return false;
   if (validList(store.heroes)) HEROES = store.heroes.map(normalizeHero);
@@ -393,6 +465,7 @@ function applyWikiStore(store){
   if (validList(store.buffs)) BUFFS = store.buffs.map(normalizeBuff);
   if (validList(store.fieldItems)) FIELD_ITEMS = store.fieldItems.map(normalizeBuff);
   if (validList(store.others)) OTHERS = store.others.map(normalizeOther);
+  if (validList(store.blessings)) BLESSINGS = store.blessings.map(normalizeBuff);
   if (store.tierLists || Array.isArray(store.tierRows)) {
     TIER_LISTS = tierListsFromStore(store);
     TIER_ROWS = TIER_LISTS["gate-defense"].rows;
@@ -414,6 +487,7 @@ function applyWikiStore(store){
   if (store.modeTips && typeof store.modeTips === "object" && !Array.isArray(store.modeTips)) {
     MODE_TIPS = normalizeModeTips(store.modeTips);
   }
+  applySeason10(store);
   syncTierHeroLabels();
   return true;
 }
@@ -422,7 +496,8 @@ syncTierHeroLabels();
 function wikiStoreSnapshot(){
   return {
     heroes:HEROES, items:ITEMS, figures:FIGURES, badges:BADGES, runes:RUNES, legion:LEGION, bosses:BOSSES,
-    buffs:BUFFS, fieldItems:FIELD_ITEMS, others:OTHERS,
+    buffs:BUFFS, fieldItems:FIELD_ITEMS, others:OTHERS, blessings:BLESSINGS,
+    season10Applied:SEASON10_APPLIED,
     tierRows:TIER_LISTS["gate-defense"].rows, tierLists:TIER_LISTS, tierVersion:2,
     guides:GUIDES, itemHeroes:ITEM_HEROES, modeTips:MODE_TIPS
   };
@@ -659,7 +734,7 @@ function restoreEditorPreview(){
   document.body.classList.toggle("logged-in", on);
   document.body.classList.toggle("viewer", !on);
 }
-var state = { page:"introduction", hero:null, item:null, tab:"ba", skinTab:"hero", tierMode:"gate-defense", query:"", rarity:"All", heroType:"All", itemRarity:"All", runeCat:"All", runeTile:"All", badgeHero:"All", badgeRarity:"All", figureCat:"All", figureRarity:"All", legionCat:"All", legionAttack:"All", bossCat:"All", bossAttack:"All", editing:false };
+var state = { page:"introduction", hero:null, item:null, tab:"ba", skinTab:"hero", tierMode:"gate-defense", query:"", rarity:"All", heroType:"All", itemRarity:"All", runeCat:"All", runeTile:"All", badgeHero:"All", badgeRarity:"All", figureCat:"All", figureRarity:"All", legionCat:"All", legionAttack:"All", bossCat:"All", bossAttack:"All", blessingCat:"All", editing:false };
 /* UI komentar tier list: hero terpilih di kartu [+], picker terbuka,
    draft teks, dan komentar yang sedang diedit inline */
 var tierCommentHeroId = null;
@@ -1692,6 +1767,7 @@ function pageUnits(kind){
 function statusAccordion(b, prefix, kind, cats){
   var isBuff = kind === "buff";
   var isOther = kind === "other";
+  var isBlessing = kind === "blessing";
   var card = '<span class="acc-card-icon '+(isBuff ? "buff" : isOther ? "other" : "field")+'">'
     + (b.icon ? '<img src="'+escAttr(b.icon)+'" alt="">'
       : '<span aria-hidden="true" style="font-family:Rajdhani,sans-serif;font-size:40px;font-weight:700;color:#7c4a03">'+esc(b.name.charAt(0))+'</span>')
@@ -1702,31 +1778,46 @@ function statusAccordion(b, prefix, kind, cats){
     + (b.duration ? '<div class="acc-stat-list"><span>Duration <b>'+esc(b.duration)+'</b></span></div>' : '')
     + '<div class="acc-effect"><span class="acc-effect-label">'+(isOther ? "Use / Description" : "Effect")+'</span><p>'+esc(b.desc || "Not filled yet")+'</p></div>';
   return accItem(prefix, b.id, "", card, panel,
-    "View " + (isBuff ? "buff" : isOther ? "icon" : "field item") + ": " + b.name, kind);
+    "View " + (isBuff ? "buff" : isOther ? "icon" : isBlessing ? "blessing" : "field item") + ": " + b.name, kind);
 }
 function pageStatusList(kind){
   var isBuff = kind === "buff";
   var isOther = kind === "other";
-  var list = isBuff ? BUFFS : isOther ? OTHERS : FIELD_ITEMS;
-  var cats = isBuff ? BUFF_CATS : isOther ? OTHER_CATS : FIELD_CATS;
-  var title = isBuff ? "Buffs" : isOther ? "Others" : "Field Items";
+  var isBlessing = kind === "blessing";
+  var list = isBuff ? BUFFS : isOther ? OTHERS : isBlessing ? BLESSINGS : FIELD_ITEMS;
+  var cats = isBuff ? BUFF_CATS : isOther ? OTHER_CATS : isBlessing ? BLESSING_CATS : FIELD_CATS;
+  var title = isBuff ? "Buffs" : isOther ? "Others" : isBlessing ? "Blessings" : "Field Items";
   pageTitle = title;
-  var sections = cats.map(function(cat){
+  var sections = cats.filter(function(cat){
+    return !isBlessing || state.blessingCat === "All" || state.blessingCat === cat.key;
+  }).map(function(cat){
     var inCat = list.filter(function(b){ return b.cat === cat.key; });
     return '<div class="db-section-head"><h2>'+esc(cat.label)+'</h2><span class="hint">'+esc(cat.hint)+'</span></div>'
       + (inCat.length
         ? '<div class="acc-grid">'+inCat.map(function(b){ return statusAccordion(b, isBuff ? "db-buff" : isOther ? "db-other" : "db-field", kind, cats); }).join("")+'</div>'
-        : '<div class="empty-note"><strong>No '+(isBuff ? "buffs" : isOther ? "icons" : "field items")+' in this category yet</strong>'
-          + (isEditor() ? 'Tap + Add '+(isBuff ? "Buff" : isOther ? "Other Icon" : "Field Item")+' above and choose this category.' : 'Editors will fill this in later.')+'</div>');
+        : '<div class="empty-note"><strong>No '+(isBuff ? "buffs" : isOther ? "icons" : isBlessing ? "blessings" : "field items")+' in this category yet</strong>'
+          + (isEditor() ? 'Tap + Add '+(isBuff ? "Buff" : isOther ? "Other Icon" : isBlessing ? "Blessing" : "Field Item")+' above and choose this category.' : 'Editors will fill this in later.')+'</div>');
   }).join("");
   return pageHead(title,
       list.length + (isBuff
         ? ' buffs and status effects from the game data, grouped by where they come from: hero skills, equip items, bosses/units, Figures, and general status. Tap a card to view its source, duration, and effect.'
         : isOther
         ? ' other icons and sprites from the game files — hero portraits, clan icons, inventory items, profile frames, emojis, stat icons, and more. Tap a card to view its name, category, and use or source.'
+        : isBlessing
+        ? ' Level-Up Blessings offered when your hero levels up in Gate Defense: Standard choices, Core choices at Levels 3, 6, and 10, and Challenge missions from the Goddess of War Figure. Blessing Synergy: collecting 3 / 6 / 9 Blessings of the same type (Basic Attack, Dash, Ult, HP) grants +5% / +10% / +20% to that type; only the highest bonus per type applies. Tap a card to view its effect.'
         : ' field items that drop in the arena, grouped by kind. Tap a card to view its effect.')
-      + (isEditor() ? ' Tap <b>+ Add '+(isBuff ? "Buff" : isOther ? "Other Icon" : "Field Item")+'</b> for a new entry, or <b>✎ Edit</b> on any card to change its name, category, source, icon, duration, and description — Delete is inside the edit form.' : ''),
-      addBtn(kind, isBuff ? "Buff" : isOther ? "Other Icon" : "Field Item"))
+      + (isEditor() ? ' Tap <b>+ Add '+(isBuff ? "Buff" : isOther ? "Other Icon" : isBlessing ? "Blessing" : "Field Item")+'</b> for a new entry, or <b>✎ Edit</b> on any card to change its name, category, source, icon, duration, and description — Delete is inside the edit form.' : ''),
+      addBtn(kind, isBuff ? "Buff" : isOther ? "Other Icon" : isBlessing ? "Blessing" : "Field Item"))
+    + (isBlessing
+      ? '<div class="toolbar filter-toolbar">'
+        + filterSelectHtml("Type", 'data-filter-select="blessingCat"', state.blessingCat,
+            [{ value:"All", label:"All types ("+list.length+")" }].concat(cats.map(function(cat){
+              return { value:cat.key, label:cat.label+" ("+list.filter(function(b){ return b.cat === cat.key; }).length+")" };
+            })))
+        + '<span class="filter-count" aria-live="polite">'
+        + list.filter(function(b){ return state.blessingCat === "All" || b.cat === state.blessingCat; }).length
+        + ' of '+list.length+' blessings</span></div>'
+      : '')
     + sections;
 }
 function pageEmpty(title){

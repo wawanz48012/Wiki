@@ -277,7 +277,8 @@ var BOSS_CATS = [
   { key:"chapter", label:"Chapter Bosses", hint:"Bosses at the end of each chapter's defense waves. Grassland and Wasteland bosses also appear in Boss Rush." },
   { key:"elite", label:"Elite Bosses", hint:"Optional secret bosses behind the secret tunnel on Impossible and Nightmare." },
   { key:"rift", label:"Rift Raid Bosses", hint:"Endgame Rift Raid bosses." },
-  { key:"pinata", label:"Piñata Party Boss", hint:"Kingnyata, the final-wave boss of Piñata Party." }
+  { key:"pinata", label:"Piñata Party Boss", hint:"Kingnyata, the final-wave boss of Piñata Party." },
+  { key:"bossrush", label:"Boss Rush Bosses", hint:"Elite pool bosses in waves 1–3 and final bosses in waves 4–6 of Boss Rush." }
 ];
 var LEGION = [];
 var BOSSES = [];
@@ -319,9 +320,9 @@ var FIGURES = [
   { id:"goddess-of-blessings", name:"Goddess of Blessings", cat:"special", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417773/isekai-gate/frontend/figure-goddess-of-blessings.jpg",
     desc:"At the start of the game, gain a bonus level up." },
   { id:"goddess-of-war", name:"Goddess of War", cat:"special", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417774/isekai-gate/frontend/figure-goddess-of-war.jpg",
-    desc:"Adds a random item option to the bonus level up choices." },
+    desc:"Adds Challenge Blessing to Level Up Blessings." },
   { id:"goddess-of-greed", name:"Goddess of Greed", cat:"special", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417773/isekai-gate/frontend/figure-goddess-of-greed.jpg",
-    desc:"Adds a Silver option to the bonus level up choices." },
+    desc:"Adds Core Silver Blessing to Level Up Blessings." },
   { id:"aram-rangers-blue", name:"Aram Rangers Blue", cat:"special", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417769/isekai-gate/frontend/figure-aram-rangers-blue.jpg",
     desc:"Clear wave 1 and defeat its boss to drop a random item." },
   { id:"aram-rangers-purple", name:"Aram Rangers Purple", cat:"special", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1797417769/isekai-gate/frontend/figure-aram-rangers-purple.jpg",
@@ -1203,6 +1204,23 @@ var GUIDES = {
     title:"Updates",
     desc:"ISEKAI GATE patch notes from the official notice website. The latest update is summarized here; older announcements link to the official posts.",
     sections:[
+      gSec("Patch Note \u2014 December 24, 2026", [
+        gP("Season 10 begins. App version 1.10.00 (Google Play and App Store). Maintenance was scheduled 2:00\u20134:00 PM (KST) on December 24, 2026."),
+        gUl([
+          "Level-Up Blessings revamp: Gate Defense level-up choices are now Standard Blessings and Core Blessings (Core at Levels 3, 6, and 10), shown as cards at the top of the screen. See the Blessings database page for all 140 Blessings.",
+          "Blessing Synergy: collect Blessings of the same type (Basic Attack / Dash / Ult / HP) for +5% at 3, +10% at 6, and +20% at 9; only the highest bonus per type applies.",
+          "Challenge Blessings: with the Goddess of War Figure, a Challenge Blessing may appear next to the three Standard Blessings; complete its mission to earn the reward. Goddess of Greed now adds a Core Silver Blessing.",
+          "Four new items: Soul Bell, Creepy Stake, Eternal Drive, and Sleep Device (Epic and Legendary).",
+          "Season 10 Aram Pass skins: Winter Forest Miko and Snow Blossom Miko.",
+          "Christmas event: attendance board from the Christmas tree in the Rented Room, Christmas Piñata worth double Silver, and Aram\u2019s Bag Cleanup returns.",
+          "Hero balance: Player Base ATK 60 \u2192 70. Carrot Base ATK 40 \u2192 50, Basic Attack charge 2s \u2192 1.5s, Dash DMG 400% \u2192 330%, Skill DMG 450% \u2192 360%. Tippi Dash DMG 140% \u2192 170%. Mel Skill cooldown 35s \u2192 20s. Kanon Skill cooldown 40s \u2192 21s.",
+          "Item balance: Shatter Satellite rotation speed +50%; Enhanced Enz trigger distance reduced; Seething Furnace shield 10% \u2192 15% (Epic) and 20% \u2192 30% (Legendary) of Max HP; The Last Ember Legendary shield per nearby enemy 8% \u2192 10% of Max HP.",
+          "Monster and boss HP adjusted by difficulty and wave for the Blessing revamp; Rift Raid bosses TUSK, Shurime, Kraime, and Bihu have more HP.",
+          "Emoji slots increased from 5 to 7; new Effect Quality option under Settings \u2192 Graphics.",
+          "Bug fixes: Surfing Joe invincibility effect delay, Zuo Ryu unintended invincibility in Rift Raid, Mel Super Bang and Kanon Sawed-Off Barrel effect strength, Bardrey Harmony Badge area with Basic Attack range, and wooden planks carrying over to a Zone Boss."
+        ]),
+        { t:"links", items:[{ label:"Official Patch Note \u2014 December 24, 2026", url:"https://isekai-notice.awesomepiece.com/43f1c2e0-6f0e-8017-937c-cb495d3038fa" }] }
+      ]),
       gSec("Patch Note — December 10, 2026", [
         gP("New Epic Hero Feiling arrives, wielding the wind with a giant fan. App version 1.09.10 (Google Play and App Store). Maintenance was scheduled 2:00–3:00 PM (KST) on December 10, 2026."),
         gUl([
@@ -1221,6 +1239,7 @@ var GUIDES = {
       gSec("Previous Announcements", [
         gP("Older patch notes, developer notes, and notices on the official website, newest first."),
         { t:"links", items:[
+          { label:"Update | December 10th \u2014 2026/12/10", url:"https://isekai-notice.awesomepiece.com/4321c2e0-6f0e-8026-aa90-f78d45518d91" },
           { label:"Update | November 26th \u2014 2026/11/26", url:"https://isekai-notice.awesomepiece.com/4221c2e0-6f0e-808a-952c-cbacff40bd4d" },
           { label:"Update | November 12th \u2014 2026/11/11", url:"https://isekai-notice.awesomepiece.com/4151c2e0-6f0e-80cd-b44f-f2ca54b01caf" },
           { label:"Update | October 29th \u2014 2026/10/29", url:"https://isekai-notice.awesomepiece.com/40b1c2e0-6f0e-80da-a6f8-dccf3a1b13b7" },

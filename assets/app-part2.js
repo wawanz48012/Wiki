@@ -71,12 +71,12 @@ function blankUnit(kind){
     chapter:"", icon:"", hp:"", atk:"", moveSpeed:"", attackType:"", attackRange:"", scaling:"", desc:"", custom:true };
 }
 function blankBuff(kind){
-  return { id:newId(kind), name:"", cat:(kind === "buff" ? BUFF_CATS : kind === "other" ? OTHER_CATS : FIELD_CATS)[0].key,
+  return { id:newId(kind), name:"", cat:(kind === "buff" ? BUFF_CATS : kind === "other" ? OTHER_CATS : kind === "blessing" ? BLESSING_CATS : FIELD_CATS)[0].key,
     source:"", duration:"", icon:"", desc:"", key:"", custom:true };
 }
 function collectionFor(kind){
   return { hero:HEROES, item:ITEMS, figure:FIGURES, badge:BADGES, rune:RUNES, legion:LEGION, boss:BOSSES,
-    buff:BUFFS, fieldItem:FIELD_ITEMS, other:OTHERS }[kind] || null;
+    buff:BUFFS, fieldItem:FIELD_ITEMS, other:OTHERS, blessing:BLESSINGS }[kind] || null;
 }
 function entityFor(kind, id){
   var list = collectionFor(kind) || [];
@@ -85,7 +85,7 @@ function entityFor(kind, id){
 }
 function listPageFor(kind){
   return { hero:"heroes", item:"items", figure:"figures", badge:"badges", rune:"runes", legion:"legion", boss:"bosses",
-    buff:"buffs", fieldItem:"field-items", other:"others" }[kind] || "introduction";
+    buff:"buffs", fieldItem:"field-items", other:"others", blessing:"blessings" }[kind] || "introduction";
 }
 function beginEdit(kind, id, draft, isNew){
   editKind = kind; editId = id; editDraft = draft; editIsNew = !!isNew;
@@ -150,7 +150,7 @@ function startAddEntity(kind){
     : kind === "figure" ? blankFigure()
     : kind === "badge" ? blankBadge()
     : (kind === "legion" || kind === "boss") ? blankUnit(kind)
-    : (kind === "buff" || kind === "fieldItem" || kind === "other") ? blankBuff(kind)
+    : (kind === "buff" || kind === "fieldItem" || kind === "other" || kind === "blessing") ? blankBuff(kind)
     : blankRune();
   beginEdit(kind, draft.id, draft, true);
   showToast(kind === "hero"
@@ -340,6 +340,8 @@ function deleteEntity(kind, id){
         FIELD_ITEMS = FIELD_ITEMS.filter(function(b){ return b.id !== id; });
       } else if (kind === "other") {
         OTHERS = OTHERS.filter(function(b){ return b.id !== id; });
+      } else if (kind === "blessing") {
+        BLESSINGS = BLESSINGS.filter(function(b){ return b.id !== id; });
       }
       var saved = persistStore();
       state.editing = false;
@@ -386,7 +388,7 @@ function guideBlockEdit(secIdx, block, blockIdx){
       + '</div>';
   } else if (block.t === "links") {
     var pageOptions = [["introduction","Introduction"],["guide:backstory","Backstory"],["guide:build-cost","Build Cost"],["guide:map-and-difficulty","Map and Difficulty"],["heroes","Heroes"],["items","Items"],["runes","Runes"],
-      ["badges","Badges"],["figures","Figures"],["legion","Legion"],["bosses","Bosses"],
+      ["badges","Badges"],["blessings","Blessings"],["figures","Figures"],["legion","Legion"],["bosses","Bosses"],
       ["buffs","Buffs"],["field-items","Field Items"],["others","Others"],
       ["tierlist:gate-defense","Tier List — Gate Defense"],["tierlist:pinata-party","Tier List — Pinata Party"],
       ["tierlist:boss-rush","Tier List — Boss Rush"],["tierlist:rift-raid","Tier List — Rift Raid"],
@@ -646,10 +648,11 @@ function pageStatusEdit(kind){
   var d = editDraft;
   var isBuff = kind === "buff";
   var isOther = kind === "other";
-  var label = isBuff ? "Buff" : isOther ? "Other Icon" : "Field Item";
-  var cats = isBuff ? BUFF_CATS : isOther ? OTHER_CATS : FIELD_CATS;
+  var isBlessing = kind === "blessing";
+  var label = isBuff ? "Buff" : isOther ? "Other Icon" : isBlessing ? "Blessing" : "Field Item";
+  var cats = isBuff ? BUFF_CATS : isOther ? OTHER_CATS : isBlessing ? BLESSING_CATS : FIELD_CATS;
   pageTitle = (editIsNew ? "Add " + label : "Edit " + d.name);
-  return editingNote(editIsNew ? "New " + label.toLowerCase() + " entry — fill the form and Save to add it to the " + (isBuff ? "Buffs" : isOther ? "Others" : "Field Items") + " page."
+  return editingNote(editIsNew ? "New " + label.toLowerCase() + " entry — fill the form and Save to add it to the " + (isBuff ? "Buffs" : isOther ? "Others" : isBlessing ? "Blessings" : "Field Items") + " page."
       : "Edit mode — name, category, source, icon, duration, and description are all editable here.")
     + '<div class="edit-form">'
     + editPanel(label, "",
@@ -732,7 +735,7 @@ function pageEditForm(){
   if (editKind === "badge") return pageBadgeEdit();
   if (editKind === "rune") return pageRuneEdit();
   if (editKind === "legion" || editKind === "boss") return pageUnitEdit(editKind);
-  if (editKind === "buff" || editKind === "fieldItem" || editKind === "other") return pageStatusEdit(editKind);
+  if (editKind === "buff" || editKind === "fieldItem" || editKind === "other" || editKind === "blessing") return pageStatusEdit(editKind);
   if (editKind === "tier") return pageTierEdit();
   return pageEmpty("Edit");
 }
@@ -748,7 +751,7 @@ function pageEditForm(){
    diterima lalu dinormalkan ke path bersih tanpa menambah entri riwayat. */
 var ROUTE_PAGES = {
   "introduction":"introduction", "heroes":"heroes", "items":"items",
-  "runes":"runes", "badges":"badges", "figures":"figures", "legion":"legion", "bosses":"bosses",
+  "runes":"runes", "badges":"badges", "blessings":"blessings", "figures":"figures", "legion":"legion", "bosses":"bosses",
   "buffs":"buffs", "field-items":"field-items", "fielditems":"field-items", "others":"others", "aram-pass":"aram-pass",
   "tierlist":"tierlist", "tier-list":"tierlist", "tier_list":"tierlist"
 };
@@ -1030,6 +1033,7 @@ function updatePageMeta(){
   else if (state.page === "tierlist") desc = "ISEKAI GATE " + tierModeLabel(state.tierMode) + " hero tier list — hero rankings by tier with editor comments.";
   else if (state.page === "runes") desc = "All runes in ISEKAI GATE — effects, levels, and rarity.";
   else if (state.page === "badges") desc = "All badges in ISEKAI GATE — effects and the heroes that own them.";
+  else if (state.page === "blessings") desc = "All Level-Up Blessings in ISEKAI GATE — Standard, Core, and Challenge Blessings with Blessing Synergy.";
   else if (state.page === "figures") desc = "All figures in ISEKAI GATE — categories and effects.";
   else if (state.page === "legion") desc = "All legion monsters in ISEKAI GATE — HP, ATK, and move speed by chapter.";
   else if (state.page === "bosses") desc = "All bosses in ISEKAI GATE — chapter, elite, and Rift Raid bosses with HP, ATK, and move speed.";
@@ -1056,6 +1060,7 @@ function render(){
   else if (state.page === "item") html = pageItem(itemById(state.item));
   else if (state.page === "runes") html = pageRunes();
   else if (state.page === "badges") html = pageBadges();
+  else if (state.page === "blessings") html = pageStatusList("blessing");
   else if (state.page === "figures") html = pageFigures();
   else if (state.page === "legion") html = pageUnits("legion");
   else if (state.page === "bosses") html = pageUnits("boss");
@@ -1935,7 +1940,7 @@ function onEditInput(e){
 document.addEventListener("input", onEditInput);
 document.addEventListener("change", function(e){
   var filterKey = e.target.getAttribute && e.target.getAttribute("data-filter-select");
-  if (filterKey && ["rarity", "heroType", "badgeHero", "badgeRarity", "runeCat", "runeTile", "itemRarity", "figureCat", "figureRarity", "legionCat", "legionAttack", "bossCat", "bossAttack"].indexOf(filterKey) !== -1) {
+  if (filterKey && ["rarity", "heroType", "badgeHero", "badgeRarity", "runeCat", "runeTile", "itemRarity", "figureCat", "figureRarity", "legionCat", "legionAttack", "bossCat", "bossAttack", "blessingCat"].indexOf(filterKey) !== -1) {
     state[filterKey] = e.target.value;
     renderKeepScroll();
     return;
@@ -2216,6 +2221,7 @@ function openPageEdit(){
     items:"Tap + Add Item for a new item, or ✎ Edit on any item card.",
     figures:"Tap + Add Figure for a new figure, or ✎ Edit on any figure card.",
     badges:"Tap + Add Badge for a new badge, or ✎ Edit on any badge card.",
+    blessings:"Tap + Add Blessing for a new blessing, or ✎ Edit on any blessing card.",
     runes:"Tap + Add Rune for a new rune, or ✎ Edit on any rune card.",
     legion:"Tap + Add Legion for a new legion monster, or ✎ Edit on any legion card.",
     bosses:"Tap + Add Boss for a new boss, or ✎ Edit on any boss card.",
