@@ -392,6 +392,27 @@ var SEASON10_UPDATES_PREVIOUS = (GUIDES["about:updates"] && GUIDES["about:update
    Shiori, komentar). Penanda season10Applied ikut tersimpan saat editor
    menyimpan, sesudah itu penghapusan/editan editor dihormati apa adanya. */
 var SEASON10_APPLIED = false;
+var SEASON10_PATCH_DETAIL_APPLIED = false;
+/* Detail Patch Note 24 Des 2026 (tabel balance/HP, event, bug fix) ditambah
+   setelah migrasi Season 10 pertama. Migrasi sekali jalan terpisah: hanya
+   mengganti section Dec 24 versi ringkasan lama, section/editor lain utuh. */
+function applySeason10PatchDetail(store){
+  if (!store || store.season10PatchDetailApplied) {
+    SEASON10_PATCH_DETAIL_APPLIED = !!(store && store.season10PatchDetailApplied);
+    return;
+  }
+  SEASON10_PATCH_DETAIL_APPLIED = true;
+  var upd = GUIDES["about:updates"];
+  if (!upd || !Array.isArray(upd.sections) || !SEASON10_UPDATES_SECTION) return;
+  var idx = -1;
+  upd.sections.forEach(function(sec, i){
+    if (/December 24, 2026/.test(sec.title || "")) idx = i;
+  });
+  var fresh = JSON.parse(JSON.stringify(SEASON10_UPDATES_SECTION));
+  if (idx < 0) { upd.sections.unshift(fresh); return; }
+  if (JSON.stringify(upd.sections[idx]).indexOf("1,965,600") < 0)
+    upd.sections[idx] = fresh;
+}
 function applySeason10(store){
   if (!store || store.season10Applied) { SEASON10_APPLIED = !!(store && store.season10Applied); return; }
   SEASON10_APPLIED = true;
@@ -488,6 +509,7 @@ function applyWikiStore(store){
     MODE_TIPS = normalizeModeTips(store.modeTips);
   }
   applySeason10(store);
+  applySeason10PatchDetail(store);
   syncTierHeroLabels();
   return true;
 }
@@ -498,6 +520,7 @@ function wikiStoreSnapshot(){
     heroes:HEROES, items:ITEMS, figures:FIGURES, badges:BADGES, runes:RUNES, legion:LEGION, bosses:BOSSES,
     buffs:BUFFS, fieldItems:FIELD_ITEMS, others:OTHERS, blessings:BLESSINGS,
     season10Applied:SEASON10_APPLIED,
+    season10PatchDetailApplied:SEASON10_PATCH_DETAIL_APPLIED,
     tierRows:TIER_LISTS["gate-defense"].rows, tierLists:TIER_LISTS, tierVersion:2,
     guides:GUIDES, itemHeroes:ITEM_HEROES, modeTips:MODE_TIPS
   };

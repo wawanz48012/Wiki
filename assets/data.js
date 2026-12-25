@@ -1205,19 +1205,77 @@ var GUIDES = {
     desc:"ISEKAI GATE patch notes from the official notice website. The latest update is summarized here; older announcements link to the official posts.",
     sections:[
       gSec("Patch Note \u2014 December 24, 2026", [
-        gP("Season 10 begins. App version 1.10.00 (Google Play and App Store). Maintenance was scheduled 2:00\u20134:00 PM (KST) on December 24, 2026."),
+        gP("Season 10 begins. App version 1.10.00 (Google Play and App Store). Maintenance was scheduled 2:00\u20134:00 PM (KST) on December 24, 2026; new games could not be started from 1:30 PM. The Season 9 event \u201cStone Upgrade!\u201d ended when maintenance began."),
+        gH("Level-Up Blessings Revamp"),
         gUl([
-          "Level-Up Blessings revamp: Gate Defense level-up choices are now Standard Blessings and Core Blessings (Core at Levels 3, 6, and 10), shown as cards at the top of the screen. See the Blessings database page for all 140 Blessings.",
-          "Blessing Synergy: collect Blessings of the same type (Basic Attack / Dash / Ult / HP) for +5% at 3, +10% at 6, and +20% at 9; only the highest bonus per type applies.",
-          "Challenge Blessings: with the Goddess of War Figure, a Challenge Blessing may appear next to the three Standard Blessings; complete its mission to earn the reward. Goddess of Greed now adds a Core Silver Blessing.",
-          "Four new items: Soul Bell, Creepy Stake, Eternal Drive, and Sleep Device (Epic and Legendary).",
-          "Season 10 Aram Pass skins: Winter Forest Miko and Snow Blossom Miko.",
-          "Christmas event: attendance board from the Christmas tree in the Rented Room, Christmas Piñata worth double Silver, and Aram\u2019s Bag Cleanup returns.",
-          "Hero balance: Player Base ATK 60 \u2192 70. Carrot Base ATK 40 \u2192 50, Basic Attack charge 2s \u2192 1.5s, Dash DMG 400% \u2192 330%, Skill DMG 450% \u2192 360%. Tippi Dash DMG 140% \u2192 170%. Mel Skill cooldown 35s \u2192 20s. Kanon Skill cooldown 40s \u2192 21s.",
-          "Item balance: Shatter Satellite rotation speed +50%; Enhanced Enz trigger distance reduced; Seething Furnace shield 10% \u2192 15% (Epic) and 20% \u2192 30% (Legendary) of Max HP; The Last Ember Legendary shield per nearby enemy 8% \u2192 10% of Max HP.",
-          "Monster and boss HP adjusted by difficulty and wave for the Blessing revamp; Rift Raid bosses TUSK, Shurime, Kraime, and Bihu have more HP.",
-          "Emoji slots increased from 5 to 7; new Effect Quality option under Settings \u2192 Graphics.",
-          "Bug fixes: Surfing Joe invincibility effect delay, Zuo Ryu unintended invincibility in Rift Raid, Mel Super Bang and Kanon Sawed-Off Barrel effect strength, Bardrey Harmony Badge area with Basic Attack range, and wooden planks carrying over to a Zone Boss."
+          "Gate Defense level-up choices are now **Standard Blessings** and **Core Blessings**, shown as cards at the top of the screen. See the Blessings database page for all 140 Blessings.",
+          "Standard Blessings boost stats or grant Silver. Standard Silver Blessings used to appear only with the Goddess of Greed Figure; now they can appear for everyone.",
+          "Core Blessings appear at Levels 3, 6, and 10, granting a large stat boost or a special effect triggered by the Hero\u2019s actions.",
+          "**Blessing Synergy**: collect Blessings of the same type (Basic Attack / Dash / Skill / HP) for +5% at 3, +10% at 6, and +20% at 9. Only the highest bonus per type applies; the bottom of each card shows progress to the next Synergy level.",
+          "**Challenge Blessings**: with the Goddess of War Figure, a Challenge Blessing may appear alongside the three Standard Blessings. Complete its mission to earn the reward shown on the card; if the objective is not met, no reward is given.",
+          "Figure changes: Goddess of War now adds Challenge Blessings, and Goddess of Greed now adds a Core Silver Blessing."
+        ]),
+        gH("New Items"),
+        gUl([
+          "**Soul Bell**: after using a Skill, landing a Basic Attack reduces the Skill\u2019s remaining cooldown.",
+          "**Creepy Stake**: Basic Attack marks the closest enemy it hits; until the mark disappears, Dash deals more damage to that enemy and no other target can be marked.",
+          "**Eternal Drive**: periodically consumes some HP and deals damage to nearby enemies based on Max HP.",
+          "**Sleep Device**: activate to put the Hero to sleep briefly; while asleep the Hero cannot act, but recovers HP and deals damage to nearby enemies based on Skill DMG."
+        ]),
+        gH("Events"),
+        gUl([
+          "**Attendance Event**: tap the Christmas tree in the Rented Room to open the special Attendance Event board (Happy New Year Attendance) and earn rewards based on the number of days logged in during the event.",
+          "**Christmas Pi\u00f1ata**: defeating one in Gate Defense earns twice as much Silver as a regular Pi\u00f1ata.",
+          "**Aram\u2019s Bag Cleanup** returns for Season 10: spend Stamina to earn Event Tokens as waves are cleared, then use tokens to start a game. Choose one of three bags, each with a different obstacle layout and bonus points for weapons, armor, or gems. Buy shop items one at a time and arrange them in the bag; the shop refreshes after each purchase and items can be moved at any time. After 6 purchases, a reward is earned based on the bag\u2019s final score, with extra rewards for completing more bags during the season."
+        ]),
+        gH("Skins and Other Changes"),
+        gUl([
+          "Season 10 Aram Pass skins: **Winter Forest Miko** and **Snow Blossom Miko**.",
+          "Emoji slots increased from 5 to 7; already-equipped Emojis stay in place, and two more can be equipped from the Profile.",
+          "New **Effect Quality** option under Settings \u2192 Graphics; lower it if visual effects cause stuttering.",
+          "Gate Defense: the wait for the next wave is now shortened once all 30 Monster Zones are cleared and the final Zone Boss is defeated; defeating every Zone Boss is no longer required."
+        ]),
+        gH("Hero Balance"),
+        gTable(["Hero","Stat","Before","After"], [
+          ["Carrot","Base ATK","40","50"],
+          ["Carrot","Basic Attack Charge Time","2 sec","1.5 sec"],
+          ["Carrot","Dash DMG","400% of ATK","330% of ATK"],
+          ["Carrot","Skill DMG","450% of ATK","360% of ATK"],
+          ["Player","Base ATK","60","70"],
+          ["Tippi","Dash DMG","140% of ATK","170% of ATK"],
+          ["Mel","Skill Cooldown","35 sec","20 sec"],
+          ["Kanon","Skill Cooldown","40 sec","21 sec"]
+        ]),
+        gH("Item Balance"),
+        gTable(["Item","Rarity","Change"], [
+          ["Shatter Satellite","Epic and Legendary","Rotation speed increases by 50%."],
+          ["Enhanced Enz","Epic and Legendary","The minimum distance to the target required to trigger the effect is reduced."],
+          ["Seething Furnace","Epic and Legendary","The shield gained when using a Skill is stronger. Epic: 10% \u2192 15% of Max HP. Legendary: 20% \u2192 30% of Max HP."],
+          ["The Last Ember","Legendary","Shield gained per nearby enemy: 8% \u2192 10% of Max HP."]
+        ]),
+        gH("Gate Defense Monster HP"),
+        gP("With the Level-Up Blessing revamp, monster HP is adjusted by difficulty and wave: some early enemies are less punishing, while later bosses have more HP as Heroes grow stronger through Core Blessings and Blessing Synergy."),
+        gUl([
+          "**Elite Monsters**: HP decreases in all zones on Hard and in Zones 1\u20134 on Nightmare. HP stays the same on Normal and Impossible.",
+          "**Bosses in Waves 1\u20135**: bosses in Waves 1 and 2 have less HP on Impossible and Nightmare. Bosses in Waves 3\u20135 have more HP on all difficulties.",
+          "**Regular Monsters**: monsters that spawn during waves have more HP starting in Wave 1 on Nightmare and Wave 2 on all other difficulties."
+        ]),
+        gH("Rift Raid Boss HP"),
+        gP("Four bosses have more HP in both 1-Player and 3-Player modes."),
+        gTable(["Boss","HP in 1-Player Mode","HP in 3-Player Mode"], [
+          ["TUSK","604,800 \u2192 756,000 (+25%)","1,512,000 \u2192 1,965,600 (+30%)"],
+          ["Shurime","681,600 \u2192 749,760 (+10%)","1,704,000 \u2192 1,874,400 (+10%)"],
+          ["Kraime","816,480 \u2192 898,128 (+10%)","2,041,200 \u2192 2,245,320 (+10%)"],
+          ["Bihu","1,796,000 \u2192 2,694,000 (+50%)","4,490,000 \u2192 7,184,000 (+60%)"]
+        ]),
+        gH("Bug Fixes"),
+        gUl([
+          "Fixed a delay in the visual effect that appears when the Surfing Joe Figure grants invincibility.",
+          "Fixed an issue where Zuo Ryu could become invincible unintentionally in Rift Raid.",
+          "Fixed an issue where the effects of Mel\u2019s Super Bang and Kanon\u2019s Sawed-Off Barrel were weaker than described.",
+          "Updated the descriptions of Summer\u2019s Nozzle Tuning and Oil Leak, Tanya\u2019s Basic Attack, and the Haste and Iron Skin Rune options to match their actual effects; the effects themselves have not changed.",
+          "Fixed an issue where increasing Bardrey\u2019s Basic Attack range did not also increase the area of effect of the Harmony Badge.",
+          "Fixed an issue where wooden planks left intact during an Optional Boss battle would appear attached to a Zone Boss later in the match."
         ]),
         { t:"links", items:[{ label:"Official Patch Note \u2014 December 24, 2026", url:"https://isekai-notice.awesomepiece.com/43f1c2e0-6f0e-8017-937c-cb495d3038fa" }] }
       ]),
