@@ -1874,6 +1874,24 @@ function statusAccordion(b, prefix, kind, cats){
   return accItem(prefix, b.id, "", card, panel,
     "View " + (isBuff ? "buff" : isOther ? "icon" : isBlessing ? "blessing" : "field item") + ": " + b.name, kind);
 }
+function blessingSynergySection(){
+  var rows = [
+    { icon:"atk",  type:"Basic Attack", bonus:"Basic Atk" },
+    { icon:"dash", type:"Dash",         bonus:"Final Dash Damage" },
+    { icon:"ult",  type:"Ult",          bonus:"Final Ult Damage" },
+    { icon:"hp",   type:"HP",           bonus:"Final HP Increase" }
+  ];
+  return '<div class="db-section-head"><h2>Blessing Synergy</h2>'
+    + '<span class="hint">Collect Blessings of the same type to raise its Synergy Level.</span></div>'
+    + '<div class="guide-table-wrap synergy-table-wrap"><table class="guide-table synergy-table">'
+    + '<thead><tr><th>Type</th><th>Bonus</th><th>3 Blessings</th><th>6 Blessings</th><th>9 Blessings</th></tr></thead><tbody>'
+    + rows.map(function(r){
+        return '<tr><td><span class="synergy-type"><img src="https://res.cloudinary.com/fk0u6wco/image/upload/isekai-gate/blessings/synergy-'+r.icon+'.png" alt="">'+esc(r.type)+'</span></td>'
+          + '<td>'+esc(r.bonus)+'</td><td class="synergy-val">+5%</td><td class="synergy-val">+10%</td><td class="synergy-val">+20%</td></tr>';
+      }).join("")
+    + '</tbody></table></div>'
+    + '<p class="synergy-note">Only the highest bonus per type applies — for example, 6 Ult Blessings grant +10% Final Ult Damage, not +5% and +10% combined.</p>';
+}
 function pageStatusList(kind){
   var isBuff = kind === "buff";
   var isOther = kind === "other";
@@ -1898,10 +1916,11 @@ function pageStatusList(kind){
         : isOther
         ? ' other icons and sprites from the game files — hero portraits, clan icons, inventory items, profile frames, emojis, stat icons, and more. Tap a card to view its name, category, and use or source.'
         : isBlessing
-        ? ' Level-Up Blessings offered when your hero levels up in Gate Defense: Standard choices, Core choices at Levels 3, 6, and 10, and Challenge missions from the Goddess of War Figure. Blessing Synergy: collecting 3 / 6 / 9 Blessings of the same type (Basic Attack, Dash, Ult, HP) grants +5% / +10% / +20% to that type; only the highest bonus per type applies. Tap a card to view its effect.'
+        ? ' Level-Up Blessings offered when your hero levels up in Gate Defense: Standard choices, Core choices at Levels 3, 6, and 10, and Challenge missions from the Goddess of War Figure. Tap a card to view its effect.'
         : ' field items that drop in the arena, grouped by kind. Tap a card to view its effect.')
       + (isEditor() ? ' Tap <b>+ Add '+(isBuff ? "Buff" : isOther ? "Other Icon" : isBlessing ? "Blessing" : "Field Item")+'</b> for a new entry, or <b>✎ Edit</b> on any card to change its name, category, source, icon, duration, and description — Delete is inside the edit form.' : ''),
       addBtn(kind, isBuff ? "Buff" : isOther ? "Other Icon" : isBlessing ? "Blessing" : "Field Item"))
+    + (isBlessing ? blessingSynergySection() : '')
     + (isBlessing
       ? '<div class="toolbar filter-toolbar">'
         + filterSelectHtml("Type", 'data-filter-select="blessingCat"', state.blessingCat,

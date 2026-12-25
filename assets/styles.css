@@ -1141,3 +1141,18 @@ html.xmas-snow .tier-comment-card::before,html.xmas-snow .banner::before{
 .blessing-hp{--bframe:#8fd8ff;--binner:#1d4a57;--baccent:#3ff84d}
 .blessing-silver{--bframe:#d9a07a;--binner:#5a3a28;--baccent:#ffffff}
 .blessing-challenge{--bframe:#b48cff;--binner:#3a2a5a;--baccent:#d8b4fe}
+/* Blessing Synergy table above the card list */
+.synergy-table-wrap{margin-bottom:8px}
+.synergy-table th,.synergy-table td{white-space:nowrap}
+.synergy-table td:first-child{width:auto}
+.synergy-type{display:inline-flex;align-items:center;gap:8px}
+.synergy-type img{width:28px;height:27px;object-fit:contain;image-rendering:pixelated}
+.synergy-val{font-family:"Rajdhani",sans-serif;font-size:17px;font-weight:700;color:#fff}
+.synergy-note{color:var(--faint);font-size:13.5px;margin:0 0 6px}
+@media (max-width:560px){
+  .synergy-table{font-size:13px}
+  .synergy-table th,.synergy-table td{padding:8px 9px}
+  .synergy-type{gap:6px}
+  .synergy-type img{width:23px;height:22px}
+  .synergy-val{font-size:15px}
+}
