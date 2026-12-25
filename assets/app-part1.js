@@ -1764,11 +1764,33 @@ function pageUnits(kind){
     + '<span class="filter-count" aria-live="polite">'+filtered.length+' of '+list.length+' '+(isBoss ? "bosses" : "legion monsters")+'</span></div>'
     + (sections || '<div class="empty-note"><strong>No '+(isBoss ? "bosses" : "legion monsters")+' match these filters</strong>Try another category or attack type.</div>');
 }
+var BLESSING_TYPE_SLUG = { "Basic Attack":"atk", "Dash":"dash", "Ult":"ult", "HP":"hp", "Silver":"silver", "Challenge":"challenge" };
+var BLESSING_SYNERGY = { "Basic Attack":"atk", "Dash":"dash", "Ult":"ult", "HP":"hp" };
+function blessingGameCard(b){
+  var type = String(b.source || "").split(" \u00b7")[0].trim();
+  var slug = BLESSING_TYPE_SLUG[type] || "challenge";
+  var iconName = String(b.icon || "").split("/").pop().replace(/^main-/, "").replace(/\.png$/, "");
+  var icon = iconName ? "https://res.cloudinary.com/fk0u6wco/image/upload/isekai-gate/blessings/" + slug + "-" + iconName + ".png" : b.icon;
+  var m = String(b.desc || "").match(/([+-]\d+(?:\.\d+)?%?)/) || String(b.desc || "").match(/(\d+(?:\.\d+)?%)/);
+  var value = m ? m[1] : "";
+  var syn = BLESSING_SYNERGY[type];
+  var bars = "";
+  for (var i = 0; i < 9; i++) bars += '<i class="'+(syn && i === 0 ? "on" : "")+'"></i>';
+  return '<span class="blessing-card blessing-'+slug+'">'
+    + '<span class="blessing-inner">'
+    + '<span class="blessing-head">'+(icon ? '<img src="'+escAttr(icon)+'" alt="">' : '')+'<span class="blessing-name">'+esc(b.name)+'</span></span>'
+    + (value ? '<span class="blessing-value">'+esc(value)+'</span>' : '<span class="blessing-value blessing-value-sm">'+esc(type)+'</span>')
+    + '<span class="blessing-foot">'
+    + (syn ? '<img class="blessing-syn-icon" src="https://res.cloudinary.com/fk0u6wco/image/upload/isekai-gate/blessings/synergy-'+syn+'.png" alt=""><span class="blessing-bars" aria-hidden="true">'+bars+'</span>'
+           : '<span class="blessing-no-synergy">'+(type === "Challenge" ? "Challenge" : "No Synergy")+'</span><span class="blessing-bars" aria-hidden="true">'+bars+'</span>')
+    + '</span></span></span>';
+}
 function statusAccordion(b, prefix, kind, cats){
   var isBuff = kind === "buff";
   var isOther = kind === "other";
   var isBlessing = kind === "blessing";
-  var card = '<span class="acc-card-icon '+(isBuff ? "buff" : isOther ? "other" : "field")+'">'
+  var card = isBlessing ? blessingGameCard(b)
+    : '<span class="acc-card-icon '+(isBuff ? "buff" : isOther ? "other" : "field")+'">'
     + (b.icon ? '<img src="'+escAttr(b.icon)+'" alt="">'
       : '<span aria-hidden="true" style="font-family:Rajdhani,sans-serif;font-size:40px;font-weight:700;color:#7c4a03">'+esc(b.name.charAt(0))+'</span>')
     + '</span><span class="acc-name">'+esc(b.name)+'</span>';
@@ -1794,7 +1816,7 @@ function pageStatusList(kind){
     var inCat = list.filter(function(b){ return b.cat === cat.key; });
     return '<div class="db-section-head"><h2>'+esc(cat.label)+'</h2><span class="hint">'+esc(cat.hint)+'</span></div>'
       + (inCat.length
-        ? '<div class="acc-grid">'+inCat.map(function(b){ return statusAccordion(b, isBuff ? "db-buff" : isOther ? "db-other" : "db-field", kind, cats); }).join("")+'</div>'
+        ? '<div class="acc-grid'+(isBlessing ? ' blessing-grid' : '')+'">'+inCat.map(function(b){ return statusAccordion(b, isBuff ? "db-buff" : isOther ? "db-other" : isBlessing ? "db-blessing" : "db-field", kind, cats); }).join("")+'</div>'
         : '<div class="empty-note"><strong>No '+(isBuff ? "buffs" : isOther ? "icons" : isBlessing ? "blessings" : "field items")+' in this category yet</strong>'
           + (isEditor() ? 'Tap + Add '+(isBuff ? "Buff" : isOther ? "Other Icon" : isBlessing ? "Blessing" : "Field Item")+' above and choose this category.' : 'Editors will fill this in later.')+'</div>');
   }).join("");

@@ -1112,3 +1112,32 @@ html.xmas-snow .tier-comment-card::before,html.xmas-snow .banner::before{
   .xmas-flakes{display:none}
   .xmas-light{animation:none}
 }
+
+/* ---------- Blessing cards: mimic in-game Level-Up Blessing cards ----------
+   Colored frame, darker inner panel, tinted category icon + name,
+   big colored value, synergy icon + segmented bars at the bottom.
+   Icons are pre-composited tinted PNGs on Cloudinary (game layers are
+   white/black masks tinted by the game per category). */
+.acc-grid.blessing-grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+@media (max-width:860px){.acc-grid.blessing-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+.acc-grid.blessing-grid .acc-card{min-height:0;padding:0;background:none;border:0;text-align:left}
+.acc-grid.blessing-grid .acc-card:hover{filter:brightness(1.08)}
+.blessing-card{display:block;width:100%;border-radius:14px;padding:7px;background:var(--bframe);box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 0 0 2px rgba(0,0,0,.55)}
+.blessing-inner{display:flex;flex-direction:column;gap:6px;border-radius:9px;padding:12px 12px 10px;background:var(--binner);box-shadow:inset 0 0 0 2px rgba(0,0,0,.5);min-height:118px}
+.blessing-head{display:flex;align-items:center;gap:8px;min-width:0}
+.blessing-head img{width:30px;height:30px;flex:0 0 30px;object-fit:contain;image-rendering:pixelated}
+.blessing-name{font-family:"Rajdhani",sans-serif;font-size:17px;font-weight:700;line-height:1.15;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);overflow-wrap:anywhere}
+.blessing-value{font-family:"Rajdhani",sans-serif;font-size:34px;font-weight:800;line-height:1;color:var(--baccent);text-shadow:0 2px 0 rgba(0,0,0,.65);text-align:center}
+.blessing-value-sm{font-size:20px;padding:7px 0}
+.blessing-foot{display:flex;align-items:center;gap:8px;margin-top:auto}
+.blessing-syn-icon{width:30px;height:29px;flex:0 0 30px;object-fit:contain;image-rendering:pixelated}
+.blessing-no-synergy{font-family:"Rajdhani",sans-serif;font-size:14px;font-weight:700;color:#cfd6e4;text-shadow:0 1px 3px rgba(0,0,0,.8);white-space:nowrap}
+.blessing-bars{display:flex;gap:3px;flex:1;min-width:0}
+.blessing-bars i{flex:1;height:9px;background:rgba(0,0,0,.55);box-shadow:inset 0 0 0 1px rgba(0,0,0,.7)}
+.blessing-bars i.on{background:var(--baccent)}
+.blessing-atk{--bframe:#f7c948;--binner:#6b5310;--baccent:#ff6c25}
+.blessing-dash{--bframe:#18c8a8;--binner:#0d4a42;--baccent:#42ffc1}
+.blessing-ult{--bframe:#6ec6ff;--binner:#173a63;--baccent:#47cbff}
+.blessing-hp{--bframe:#8fd8ff;--binner:#1d4a57;--baccent:#3ff84d}
+.blessing-silver{--bframe:#d9a07a;--binner:#5a3a28;--baccent:#ffffff}
+.blessing-challenge{--bframe:#b48cff;--binner:#3a2a5a;--baccent:#d8b4fe}
