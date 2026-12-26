@@ -61,7 +61,7 @@ function blankFigure(){
   return { id:newId("figure"), name:"", cat:"economy", icon:"", desc:"", level:"", rarity:"", custom:true };
 }
 function blankBadge(){
-  return { id:newId("badge"), name:"", icon:"", desc:"", ownerIds:[], custom:true };
+  return { id:newId("badge"), name:"", icon:"", desc:"", price:"10000", ownerIds:[], custom:true };
 }
 function blankRune(){
   return { id:newId("rune"), name:"", icon:"", desc:"", level:"", rarity:"", total:"", custom:true };
@@ -585,12 +585,13 @@ function pageBadgeEdit(){
     return toggleChip("ownerIds", h.id, h.name, (d.ownerIds || []).indexOf(h.id) !== -1, "", h.pixel || h.art);
   }).join("");
   return editingNote(editIsNew ? "New badge — fill the form and Save to add it to the Badges page."
-      : "Edit mode — name, icon, effect, and which heroes own this badge are all editable here.")
+      : "Edit mode — name, icon, price, effect, and which heroes own this badge are all editable here.")
     + '<div class="edit-form">'
     + editPanel("Badge", "",
         '<div class="f-grid">'
         + fField("Badge name", fText("name", d.name, "Badge name"), true)
         + fUpload("Badge icon", "icon", d.icon, "square")
+        + fField("Price", fSelect("price", String(badgePrice(d) || 10000), [["10000","10,000 Gold"],["15000","15,000 Gold"],["20000","20,000 Gold"]]))
         + fField("Effect", fArea("desc", d.desc, "Badge effect description"), true)
         + '</div>')
     + editPanel("Heroes with This Badge", "Tap every hero who can choose this badge. It appears in their profile Badges section.",
@@ -1940,7 +1941,7 @@ function onEditInput(e){
 document.addEventListener("input", onEditInput);
 document.addEventListener("change", function(e){
   var filterKey = e.target.getAttribute && e.target.getAttribute("data-filter-select");
-  if (filterKey && ["rarity", "heroType", "badgeHero", "badgeRarity", "runeCat", "runeTile", "itemRarity", "figureCat", "figureRarity", "legionCat", "legionAttack", "bossCat", "bossAttack", "blessingCat"].indexOf(filterKey) !== -1) {
+  if (filterKey && ["rarity", "heroType", "badgeHero", "badgePrice", "runeCat", "runeTile", "itemRarity", "figureCat", "figureRarity", "legionCat", "legionAttack", "bossCat", "bossAttack", "blessingCat"].indexOf(filterKey) !== -1) {
     state[filterKey] = e.target.value;
     renderKeepScroll();
     return;

@@ -532,6 +532,7 @@ button.item-head-icon .upload-badge{position:absolute;left:0;right:0;bottom:0;ba
 .owner-block{margin-top:14px}
 .owner-label{display:block;font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin-bottom:9px}
 .owner-list{display:flex;flex-wrap:wrap;gap:9px}
+.badge-price{margin:0;color:#ffd34d;font-size:16px;font-weight:800}
 .owner-chip{display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:5px 15px 5px 5px;background:var(--panel);border:1px solid var(--line);border-radius:999px;font-weight:700;font-size:15px;text-align:left}
 .owner-chip:hover{border-color:var(--accent)}
 .owner-chip:active{transform:scale(.98)}

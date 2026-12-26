@@ -806,7 +806,7 @@ function restoreEditorPreview(){
   document.body.classList.toggle("logged-in", on);
   document.body.classList.toggle("viewer", !on);
 }
-var state = { page:"introduction", hero:null, item:null, tab:"ba", skinTab:"hero", tierMode:"gate-defense", query:"", rarity:"All", heroType:"All", itemRarity:"All", runeCat:"All", runeTile:"All", badgeHero:"All", badgeRarity:"All", figureCat:"All", figureRarity:"All", legionCat:"All", legionAttack:"All", bossCat:"All", bossAttack:"All", blessingCat:"All", editing:false };
+var state = { page:"introduction", hero:null, item:null, tab:"ba", skinTab:"hero", tierMode:"gate-defense", query:"", rarity:"All", heroType:"All", itemRarity:"All", runeCat:"All", runeTile:"All", badgeHero:"All", badgePrice:"All", figureCat:"All", figureRarity:"All", legionCat:"All", legionAttack:"All", bossCat:"All", bossAttack:"All", blessingCat:"All", editing:false };
 /* UI komentar tier list: hero terpilih di kartu [+], picker terbuka,
    draft teks, dan komentar yang sedang diedit inline */
 var tierCommentHeroId = null;
@@ -894,6 +894,24 @@ function filterSelectHtml(label, attr, value, options){
       }).join("")
     + '</select></label>';
 }
+/* Harga badge dalam Gold. Data lama menyimpan rarity (kode 1/2/3 atau
+   nama Rare/Epic/Legendary); di game itu harga, bukan rarity:
+   1/Rare = 10.000, 2/Epic = 15.000, 3/Legendary = 20.000 Gold
+   (Constants.yaml PerkAllHaveFallBackReward: 10000,15000,20000).
+   Field price eksplisit dari editor menang bila ada. */
+function badgePrice(b){
+  var direct = Number(String(b.price == null ? "" : b.price).replace(/[^0-9]/g, ""));
+  if (direct) return direct;
+  var r = String(b.rarity == null ? "" : b.rarity).toLowerCase();
+  if (r === "1" || r === "rare") return 10000;
+  if (r === "2" || r === "epic") return 15000;
+  if (r === "3" || r === "legendary" || r === "legend") return 20000;
+  return 0;
+}
+function badgePriceLabel(b){
+  var price = badgePrice(b);
+  return price ? price.toLocaleString("en-US") + " Gold" : "";
+}
 function badgeAccordion(b, prefix, heroCtx){
   /* card hanya ikon besar + nama; tanda Equipped tampil di dalam dropdown */
   var card = '<span class="acc-card-icon">'+(b.icon ? '<img src="'+escAttr(b.icon)+'" alt="">' : '<span aria-hidden="true" style="font-family:Rajdhani,sans-serif;font-size:40px;font-weight:700;color:#8a6d3b">'+esc(b.name.charAt(0))+'</span>')+'</span>'
@@ -905,6 +923,10 @@ function badgeAccordion(b, prefix, heroCtx){
     + (equippedHere ? '<span class="equipped-pill">Equipped</span>' : '') + '</div>'
     + '<div class="acc-effect"><span class="acc-effect-label">Badge Effect</span>'
     + '<p>'+esc(b.desc)+'</p></div>'
+    + (badgePriceLabel(b)
+        ? '<div class="owner-block"><span class="owner-label">Price</span>'
+          + '<p class="badge-price">'+esc(badgePriceLabel(b))+'</p></div>'
+        : '')
     + '<div class="owner-block"><span class="owner-label">Heroes with This Badge</span>'
     + ownerChipsHtml(b) + '</div>';
   return accItem(prefix, b.id, "", card, panel, "View badge effect: " + b.name, "badge");
@@ -1681,33 +1703,29 @@ function pageBadges(){
     }).length;
     return { value:h.id, label:h.name+" ("+count+")" };
   }));
-  var rarities = ["Legendary", "Epic", "Rare"];
-  BADGES.forEach(function(b){
-    if (b.rarity && rarities.indexOf(b.rarity) === -1) rarities.push(b.rarity);
-  });
-  var rarityOptions = [{ value:"All", label:"All rarities" }].concat(rarities.map(function(r){
-    return { value:r, label:r+" ("+BADGES.filter(function(b){ return b.rarity === r; }).length+")" };
+  var priceOptions = [{ value:"All", label:"All prices" }].concat([10000, 15000, 20000].map(function(price){
+    return { value:String(price), label:price.toLocaleString("en-US")+" Gold ("+BADGES.filter(function(b){ return badgePrice(b) === price; }).length+")" };
   }));
   var selectedHero = state.badgeHero === "All" ? null : heroById(state.badgeHero);
   var list = BADGES.filter(function(b){
     var heroMatch = !selectedHero
       || badgeOwners(b).some(function(owner){ return owner.id === selectedHero.id; })
       || b.hero === selectedHero.name;
-    var rarityMatch = state.badgeRarity === "All" || b.rarity === state.badgeRarity;
-    return heroMatch && rarityMatch;
+    var priceMatch = state.badgePrice === "All" || badgePrice(b) === Number(state.badgePrice);
+    return heroMatch && priceMatch;
   });
   var rows = list.map(function(b){ return badgeAccordion(b, "db-badge"); }).join("");
   return pageHead("Badges",
-      'Badge choices and their effects. Use the dropdown filters to show badges for one hero or rarity. Tap a card to view its effect and the heroes who have it.'
+      'Badge choices and their effects. Use the dropdown filters to show badges for one hero or price. Tap a card to view its effect, price, and the heroes who have it.'
       + (isEditor() ? ' Tap <b>+ Add Badge</b> for a new badge, or <b>✎ Edit</b> on any card to change its name, icon, effect, and owners — Delete is inside the edit form.' : ''),
       addBtn("badge", "Badge"))
     + '<div class="toolbar filter-toolbar">'
     + filterSelectHtml("Hero", 'data-filter-select="badgeHero"', state.badgeHero, heroOptions)
-    + filterSelectHtml("Rarity", 'data-filter-select="badgeRarity"', state.badgeRarity, rarityOptions)
+    + filterSelectHtml("Price", 'data-filter-select="badgePrice"', state.badgePrice, priceOptions)
     + '<span class="filter-count" aria-live="polite">'+list.length+' of '+BADGES.length+' badges</span></div>'
     + (rows ? '<div class="acc-grid">'+rows+'</div>'
       : '<div class="empty-note"><strong>'+(BADGES.length ? 'No badges match these filters' : 'No badges yet')+'</strong>'
-        +(BADGES.length ? 'Try another hero or rarity.' : (isEditor() ? 'Tap + Add Badge to add the first one.' : 'Editors will fill this in later.'))+'</div>');
+        +(BADGES.length ? 'Try another hero or price.' : (isEditor() ? 'Tap + Add Badge to add the first one.' : 'Editors will fill this in later.'))+'</div>');
 }
 
 function pageRunes(){
@@ -1949,7 +1967,8 @@ function tipEntityIconHtml(kind, ent){
 }
 function tipEntityMeta(kind, ent){
   var meta = tipEntityKindLabel(kind);
-  if (ent.rarity) meta += " · " + ent.rarity;
+  if (kind === "badge") { if (badgePriceLabel(ent)) meta += " · " + badgePriceLabel(ent); }
+  else if (ent.rarity) meta += " · " + ent.rarity;
   return meta;
 }
 /* chip entitas terkait di kartu tips: ikon + nama + jenis/rarity.
