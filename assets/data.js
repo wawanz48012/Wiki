@@ -299,21 +299,22 @@ var BUFFS = [];
 var FIELD_ITEMS = [];
 /* others: ikon/sprite lain dari file game, isi dari backend store */
 var OTHER_CATS = [
-  { key:"portrait", label:"Hero Portraits", hint:"Head portrait artwork for every hero and skin." },
-  { key:"clan", label:"Clan Icons", hint:"Clan emblems and country flags." },
+  { key:"map-objects", label:"Map Objects", hint:"Interactive objects found on Gate Defense maps." },
   { key:"inventory", label:"Inventory Items", hint:"Icons for items and currencies held in the inventory." },
   { key:"profile-frame", label:"Profile Frames", hint:"Decorative frames for the player profile icon." },
   { key:"emoji", label:"Emojis", hint:"Hero and special chat emojis." },
   { key:"stat", label:"Stat Icons", hint:"Icons representing hero and item stats." },
   { key:"level-up", label:"Level-Up Rewards", hint:"Bonus choices offered when leveling up during a match." },
-  { key:"treasure", label:"Treasure Hunt", hint:"Artwork from the Treasure Hunt seasonal event." },
-  { key:"stone", label:"Stones", hint:"Upgrade and event stone icons." },
-  { key:"backpack", label:"Backpack Event", hint:"Item artwork from the Backpack event board." },
-  { key:"badge-extra", label:"Extra Badge Artwork", hint:"Badge icons and frames not tied to an active badge." },
   { key:"rune-extra", label:"Legacy Rune Artwork", hint:"Icons and frames from the inactive legacy rune set." },
-  { key:"item-extra", label:"Extra Item Artwork", hint:"Special equip item icons and item board frames." },
   { key:"buff-extra", label:"Extra Buff Icons", hint:"Buff icons not attached to a listed buff." },
   { key:"field-extra", label:"Extra Field Item Artwork", hint:"Field pickup sprite variants." }
+];
+var MAP_OBJECT_OTHERS = [
+  { id:"other-map-objects-anvil", cat:"map-objects", key:"MapObject_2010", name:"Anvil", desc:"Forge station where equip items are bought and upgraded during a match.", source:"Gate Defense map object.", duration:"", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1798342591/isekai-gate/others/map-objects/anvil.png" },
+  { id:"other-map-objects-jump-pad", cat:"map-objects", key:"MapObject_1040", name:"Jump Pad", desc:"Launches the hero across the map to reach another area.", source:"Gate Defense map object.", duration:"", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1798342592/isekai-gate/others/map-objects/jump-pad.png" },
+  { id:"other-map-objects-jump-pad-coop", cat:"map-objects", key:"MapObject_1041", name:"Jump Pad (Co-op)", desc:"Co-op jump pad that needs all players to interact before it launches the team.", source:"Gate Defense map object.", duration:"", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1798342593/isekai-gate/others/map-objects/jump-pad-coop.png" },
+  { id:"other-map-objects-chest-delivery-booth", cat:"map-objects", key:"MapObject_2030", name:"Chest Delivery Booth", desc:"Booth for delivering a treasure chest during a match.", source:"Gate Defense map object.", duration:"", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1798342595/isekai-gate/others/map-objects/chest-delivery-booth.png" },
+  { id:"other-map-objects-healing-zone", cat:"map-objects", key:"MapObject_1000", name:"Healing Zone", desc:"Zone that restores HP while heroes stand inside it.", source:"Gate Defense map object.", duration:"", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1798342596/isekai-gate/others/map-objects/healing-zone.png" }
 ];
 var OTHERS = [];
 var FIGURES = [

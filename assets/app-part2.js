@@ -1047,7 +1047,7 @@ function updatePageMeta(){
   else if (state.page === "bosses") desc = "All bosses in ISEKAI GATE — chapter, elite, and Rift Raid bosses with HP, ATK, and move speed.";
   else if (state.page === "buffs") desc = "All buffs and status effects in ISEKAI GATE — hero, item, boss, and Figure buffs with source, duration, and effect.";
   else if (state.page === "field-items") desc = "All field items in ISEKAI GATE — arena drops and pickups with their effects.";
-  else if (state.page === "others") desc = "Other icons and sprites in ISEKAI GATE — hero portraits, clan icons, inventory items, profile frames, emojis, stat icons, and more.";
+  else if (state.page === "others") desc = "Other icons and sprites in ISEKAI GATE — map objects, inventory items, profile frames, emojis, stat icons, and more.";
   var canonical = location.origin + routeForState();
   setMeta('meta[name="description"]', "content", desc);
   setMeta('link[rel="canonical"]', "href", canonical);

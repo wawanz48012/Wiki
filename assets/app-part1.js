@@ -574,6 +574,23 @@ function applySecretBasementBoss(store){
     });
   });
 }
+var OTHERS_MAP_OBJECTS_APPLIED = false;
+/* Others (27 Des 2026): kategori portrait/clan/treasure/stone/backpack/
+   badge-extra/item-extra dihapus, diganti Map Objects. Sekali jalan:
+   entri kategori terhapus dibuang dari store, lima Map Objects ditambah
+   bila belum ada; kategori lain dan editan editor tidak disentuh.
+   Sesudah penanda tersimpan, edit/hapus editor dihormati. */
+function applyOthersMapObjects(store){
+  OTHERS_MAP_OBJECTS_APPLIED = !!(store && store.othersMapObjectsApplied);
+  if (!store || OTHERS_MAP_OBJECTS_APPLIED) return;
+  OTHERS_MAP_OBJECTS_APPLIED = true;
+  var removed = { portrait:1, clan:1, treasure:1, stone:1, backpack:1, "badge-extra":1, "item-extra":1 };
+  OTHERS = OTHERS.filter(function(o){ return !removed[o.cat]; });
+  (typeof MAP_OBJECT_OTHERS !== "undefined" ? MAP_OBJECT_OTHERS : []).forEach(function(entry){
+    if (!OTHERS.some(function(o){ return o.id === entry.id; }))
+      OTHERS.push(normalizeOther(JSON.parse(JSON.stringify(entry))));
+  });
+}
 function applyWikiStore(store){
   if (!store || typeof store !== "object") return false;
   if (validList(store.heroes)) HEROES = store.heroes.map(normalizeHero);
@@ -612,6 +629,7 @@ function applyWikiStore(store){
   applySeason10PatchDetail(store);
   applySeason10EventsLogin(store);
   applySecretBasementBoss(store);
+  applyOthersMapObjects(store);
   syncTierHeroLabels();
   return true;
 }
@@ -627,6 +645,7 @@ function wikiStoreSnapshot(){
     secretBasementBossApplied:SECRET_BASEMENT_APPLIED,
     secretBasementCardsApplied:SECRET_BASEMENT_CARDS_APPLIED,
     secretBasementPlankApplied:SECRET_BASEMENT_PLANK_APPLIED,
+    othersMapObjectsApplied:OTHERS_MAP_OBJECTS_APPLIED,
     tierRows:TIER_LISTS["gate-defense"].rows, tierLists:TIER_LISTS, tierVersion:2,
     guides:GUIDES, itemHeroes:ITEM_HEROES, modeTips:MODE_TIPS
   };
@@ -2034,7 +2053,7 @@ function pageStatusList(kind){
       list.length + (isBuff
         ? ' buffs and status effects from the game data, grouped by where they come from: hero skills, equip items, bosses/units, Figures, and general status. Tap a card to view its source, duration, and effect.'
         : isOther
-        ? ' other icons and sprites from the game files — hero portraits, clan icons, inventory items, profile frames, emojis, stat icons, and more. Tap a card to view its name, category, and use or source.'
+        ? ' other icons and sprites from the game files — map objects, inventory items, profile frames, emojis, stat icons, and more. Tap a card to view its name, category, and use or source.'
         : isBlessing
         ? ' Level-Up Blessings offered when your hero levels up in Gate Defense: Standard choices, Core choices at Levels 3, 6, and 10, and Challenge missions from the Goddess of War Figure. Tap a card to view its effect.'
         : ' field items that drop in the arena, grouped by kind. Tap a card to view its effect.')
