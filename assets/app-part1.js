@@ -526,21 +526,32 @@ function applySeason10(store){
   }
 }
 var SECRET_BASEMENT_APPLIED = false;
+var SECRET_BASEMENT_CARDS_APPLIED = false;
 /* Secret Basement Boss (27 Des 2026, info komunitas Discord): section baru
    di halaman mode Gate Defense. Sekali jalan: ditambahkan ke guide DB yang
    sudah ada tanpa menimpa section/tips editor; sesudah penanda tersimpan,
-   edit/hapus editor dihormati. */
+   edit/hapus editor dihormati. Penanda kedua memastikan kartu boss/reward
+   ikut masuk bila section versi awal sempat tersimpan editor. */
 function applySecretBasementBoss(store){
-  if (!store || store.secretBasementBossApplied) {
-    SECRET_BASEMENT_APPLIED = !!(store && store.secretBasementBossApplied);
-    return;
-  }
+  SECRET_BASEMENT_APPLIED = !!(store && store.secretBasementBossApplied);
+  SECRET_BASEMENT_CARDS_APPLIED = !!(store && store.secretBasementCardsApplied);
+  if (!store || (SECRET_BASEMENT_APPLIED && SECRET_BASEMENT_CARDS_APPLIED)) return;
   SECRET_BASEMENT_APPLIED = true;
+  SECRET_BASEMENT_CARDS_APPLIED = true;
   var gd = GUIDES["mode:gate-defense"];
   if (!gd || !SECRET_BASEMENT_SECTION) return;
   gd.sections = gd.sections || [];
-  if (!gd.sections.some(function(sec){ return /basement boss/i.test(sec.title || ""); }))
+  var sec = null;
+  gd.sections.forEach(function(s){ if (/basement boss/i.test(s.title || "")) sec = s; });
+  if (!sec) {
     gd.sections.push(JSON.parse(JSON.stringify(SECRET_BASEMENT_SECTION)));
+    return;
+  }
+  sec.blocks = sec.blocks || [];
+  if (!sec.blocks.some(function(b){ return b.t === "entityCards"; })) {
+    var cards = (SECRET_BASEMENT_SECTION.blocks || []).filter(function(b){ return b.t === "entityCards"; })[0];
+    if (cards) sec.blocks.splice(1, 0, JSON.parse(JSON.stringify(cards)));
+  }
 }
 function applyWikiStore(store){
   if (!store || typeof store !== "object") return false;
@@ -593,6 +604,7 @@ function wikiStoreSnapshot(){
     season10PatchDetailApplied:SEASON10_PATCH_DETAIL_APPLIED,
     season10EventsLoginApplied:SEASON10_EVENTS_LOGIN_APPLIED,
     secretBasementBossApplied:SECRET_BASEMENT_APPLIED,
+    secretBasementCardsApplied:SECRET_BASEMENT_CARDS_APPLIED,
     tierRows:TIER_LISTS["gate-defense"].rows, tierLists:TIER_LISTS, tierVersion:2,
     guides:GUIDES, itemHeroes:ITEM_HEROES, modeTips:MODE_TIPS
   };
@@ -1068,6 +1080,47 @@ function guideText(text){
   html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   return html;
 }
+/* kartu entitas di guide (mis. boss + reward Secret Basement Boss):
+   gambar + nama, tap membuka dropdown statistik dari data entitas live */
+function entityCardStatsHtml(kind, ent){
+  function row(k, v){ return v ? '<div class="entity-card-row"><span>'+esc(k)+'</span><b>'+esc(v)+'</b></div>' : ''; }
+  function num(v){ var n = Number(String(v).replace(/,/g, "")); return isNaN(n) ? String(v || "") : n.toLocaleString("en-US"); }
+  var rows = "";
+  if (kind === "boss") {
+    rows += row("HP", num(ent.hp)) + row("ATK", num(ent.atk))
+      + row("Move Speed", ent.moveSpeed) + row("Attack Type", ent.attackType)
+      + row("Attack Range", ent.attackRange);
+    if (ent.desc) rows += '<p class="entity-card-desc">'+guideText(ent.desc)+'</p>';
+  } else if (kind === "item") {
+    rows += row("Rarity", ent.rarity);
+    (ent.stats || []).forEach(function(s){ rows += row(s.key, s.value); });
+    if (ent.passive) rows += '<p class="entity-card-desc">'+guideText(ent.passive)+'</p>';
+    if (ent.price) rows += row("Price", num(ent.price) + " Silver");
+  } else {
+    rows += row("Type", tipEntityKindLabel(kind)) + row("Rarity", ent.rarity);
+    if (ent.desc) rows += '<p class="entity-card-desc">'+guideText(ent.desc)+'</p>';
+  }
+  return rows || '<p class="entity-card-desc">No stats recorded yet.</p>';
+}
+function entityCardsHtml(block){
+  var cards = (block.items || []).map(function(ref){
+    var ent = tipEntityByRef(ref.kind, ref.id);
+    if (!ent) return '';
+    var img = ent.icon
+      ? '<img src="'+escAttr(ent.icon)+'" alt="'+escAttr(ent.name)+'">'
+      : '<span class="entity-card-initial" aria-hidden="true">'+esc(ent.name.charAt(0))+'</span>';
+    return '<div class="entity-card-wrap">'
+      + '<button type="button" class="entity-card" data-entity-card aria-expanded="false"'
+      + ' aria-label="View stats of '+escAttr(ent.name)+'">'
+      + '<span class="entity-card-img">'+img+'</span>'
+      + '<span class="entity-card-label">'+esc(ref.label || tipEntityKindLabel(ref.kind))+'</span>'
+      + '<span class="entity-card-name">'+esc(ent.name)+'</span>'
+      + '<span class="entity-card-hint">Tap for stats</span>'
+      + '<span class="guide-sec-chevron entity-card-chevron" aria-hidden="true"></span></button>'
+      + '<div class="entity-card-panel" hidden>'+entityCardStatsHtml(ref.kind, ent)+'</div></div>';
+  }).join("");
+  return cards ? '<div class="entity-cards">'+cards+'</div>' : '';
+}
 function guideBlockHtml(block){
   if (!block || typeof block !== "object") return '';
   if (block.t === "h3") return '<h3>'+guideText(block.text)+'</h3>';
@@ -1089,6 +1142,7 @@ function guideBlockHtml(block){
           return '<a href="'+escAttr(l.url)+'" target="_blank" rel="noopener noreferrer">'+esc(l.label)+'</a>';
         return '<button data-nav="'+escAttr(l.page)+'">'+esc(l.label)+'</button>'; }).join("") + '</div>';
   if (block.t === "callout") return '<div class="callout">'+guideText(block.text)+'</div>';
+  if (block.t === "entityCards") return entityCardsHtml(block);
   if (block.t === "image") {
     if (!block.src) return '';
     return '<figure class="guide-block-image"><img src="'+escAttr(block.src)+'" alt="'+escAttr(block.caption || "")+'">'
