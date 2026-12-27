@@ -407,10 +407,10 @@ function guideBlockEdit(secIdx, block, blockIdx){
   } else if (block.t === "entityCards") {
     body = '<p class="edit-note">Entity cards: '
       + (block.items || []).map(function(ref){
-          var ent = tipEntityByRef(ref.kind, ref.id);
+          var ent = ref.kind === "custom" ? ref : tipEntityByRef(ref.kind, ref.id);
           return esc((ref.label || ref.kind) + " — " + (ent ? ent.name : ref.id));
         }).join(", ")
-      + '. Stats are pulled live from the database entry; move or delete this block to change placement.</p>';
+      + '. Stats are pulled live from the database entry (custom cards keep their own rows); move or delete this block to change placement.</p>';
   } else if (block.t === "h3") {
     body = fField("Subheading", fText(base + ".text", block.text, "Subheading text"), true);
   } else {

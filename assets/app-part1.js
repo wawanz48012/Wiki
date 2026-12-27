@@ -527,6 +527,7 @@ function applySeason10(store){
 }
 var SECRET_BASEMENT_APPLIED = false;
 var SECRET_BASEMENT_CARDS_APPLIED = false;
+var SECRET_BASEMENT_PLANK_APPLIED = false;
 /* Secret Basement Boss (27 Des 2026, info komunitas Discord): section baru
    di halaman mode Gate Defense. Sekali jalan: ditambahkan ke guide DB yang
    sudah ada tanpa menimpa section/tips editor; sesudah penanda tersimpan,
@@ -535,9 +536,11 @@ var SECRET_BASEMENT_CARDS_APPLIED = false;
 function applySecretBasementBoss(store){
   SECRET_BASEMENT_APPLIED = !!(store && store.secretBasementBossApplied);
   SECRET_BASEMENT_CARDS_APPLIED = !!(store && store.secretBasementCardsApplied);
-  if (!store || (SECRET_BASEMENT_APPLIED && SECRET_BASEMENT_CARDS_APPLIED)) return;
+  SECRET_BASEMENT_PLANK_APPLIED = !!(store && store.secretBasementPlankApplied);
+  if (!store || (SECRET_BASEMENT_APPLIED && SECRET_BASEMENT_CARDS_APPLIED && SECRET_BASEMENT_PLANK_APPLIED)) return;
   SECRET_BASEMENT_APPLIED = true;
   SECRET_BASEMENT_CARDS_APPLIED = true;
+  SECRET_BASEMENT_PLANK_APPLIED = true;
   var gd = GUIDES["mode:gate-defense"];
   if (!gd || !SECRET_BASEMENT_SECTION) return;
   gd.sections = gd.sections || [];
@@ -548,10 +551,28 @@ function applySecretBasementBoss(store){
     return;
   }
   sec.blocks = sec.blocks || [];
-  if (!sec.blocks.some(function(b){ return b.t === "entityCards"; })) {
-    var cards = (SECRET_BASEMENT_SECTION.blocks || []).filter(function(b){ return b.t === "entityCards"; })[0];
-    if (cards) sec.blocks.splice(1, 0, JSON.parse(JSON.stringify(cards)));
+  var freshCards = (SECRET_BASEMENT_SECTION.blocks || []).filter(function(b){ return b.t === "entityCards"; })[0];
+  var cardsBlock = sec.blocks.filter(function(b){ return b.t === "entityCards"; })[0];
+  if (!cardsBlock && freshCards) {
+    sec.blocks.splice(1, 0, JSON.parse(JSON.stringify(freshCards)));
+    cardsBlock = sec.blocks.filter(function(b){ return b.t === "entityCards"; })[0];
   }
+  /* kartu plank/gate + fakta HP (27 Des 2026): ditambah sekali ke blok
+     kartu yang sudah ada, tanpa menimpa editan editor lain */
+  if (cardsBlock && freshCards) {
+    cardsBlock.items = cardsBlock.items || [];
+    var plank = (freshCards.items || []).filter(function(it){ return it.id === "optional-boss-gate"; })[0];
+    if (plank && !cardsBlock.items.some(function(it){ return it.id === "optional-boss-gate"; }))
+      cardsBlock.items.unshift(JSON.parse(JSON.stringify(plank)));
+  }
+  sec.blocks.forEach(function(b){
+    if (b.t !== "ul") return;
+    b.items = (b.items || []).map(function(it){
+      if (/blocked by \*\*3 planks\*\*/.test(it) && it.indexOf("18,000") < 0)
+        return it + " Each plank has **18,000 HP** on Impossible and **64,800 HP** on Nightmare.";
+      return it;
+    });
+  });
 }
 function applyWikiStore(store){
   if (!store || typeof store !== "object") return false;
@@ -605,6 +626,7 @@ function wikiStoreSnapshot(){
     season10EventsLoginApplied:SEASON10_EVENTS_LOGIN_APPLIED,
     secretBasementBossApplied:SECRET_BASEMENT_APPLIED,
     secretBasementCardsApplied:SECRET_BASEMENT_CARDS_APPLIED,
+    secretBasementPlankApplied:SECRET_BASEMENT_PLANK_APPLIED,
     tierRows:TIER_LISTS["gate-defense"].rows, tierLists:TIER_LISTS, tierVersion:2,
     guides:GUIDES, itemHeroes:ITEM_HEROES, modeTips:MODE_TIPS
   };
@@ -1096,6 +1118,9 @@ function entityCardStatsHtml(kind, ent){
     (ent.stats || []).forEach(function(s){ rows += row(s.key, s.value); });
     if (ent.passive) rows += '<p class="entity-card-desc">'+guideText(ent.passive)+'</p>';
     if (ent.price) rows += row("Price", num(ent.price) + " Silver");
+  } else if (kind === "custom") {
+    (ent.rows || []).forEach(function(r){ rows += row(r[0], r[1]); });
+    if (ent.desc) rows += '<p class="entity-card-desc">'+guideText(ent.desc)+'</p>';
   } else {
     rows += row("Type", tipEntityKindLabel(kind)) + row("Rarity", ent.rarity);
     if (ent.desc) rows += '<p class="entity-card-desc">'+guideText(ent.desc)+'</p>';
@@ -1104,7 +1129,7 @@ function entityCardStatsHtml(kind, ent){
 }
 function entityCardsHtml(block){
   var cards = (block.items || []).map(function(ref){
-    var ent = tipEntityByRef(ref.kind, ref.id);
+    var ent = ref.kind === "custom" ? ref : tipEntityByRef(ref.kind, ref.id);
     if (!ent) return '';
     var img = ent.icon
       ? '<img src="'+escAttr(ent.icon)+'" alt="'+escAttr(ent.name)+'">'
@@ -2117,7 +2142,7 @@ function tipSelectedHtml(form, draft){
   if (!refs.length) return '<p class="muted tip-selected-empty">No related entries attached yet.</p>';
   return '<div class="tip-entities tip-selected" aria-label="Attached entries">'
     + refs.map(function(ref){
-        var ent = tipEntityByRef(ref.kind, ref.id);
+        var ent = ref.kind === "custom" ? ref : tipEntityByRef(ref.kind, ref.id);
         if (!ent) return '';
         return '<span class="tip-entity-chip tip-entity-attached">'
           + tipEntityIconHtml(ref.kind, ent)

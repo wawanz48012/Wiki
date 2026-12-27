@@ -895,11 +895,14 @@ var GUIDES = {
       gSec("Secret Basement Boss", [
         gP("On **Impossible** and **Nightmare** difficulty, a **secret boss** hides in the cellar (basement) under the map. It is the same boss on both difficulties, and it only appears in **wave 4** — if you miss it, it does not respawn. Tap the cards below to see the boss and its reward."),
         { t:"entityCards", items:[
+          { kind:"custom", id:"optional-boss-gate", label:"Entrance gate", name:"Cellar Planks", icon:"https://res.cloudinary.com/fk0u6wco/image/upload/v1798341600/isekai-gate/modes/optional-boss-gate-planks.png",
+            rows:[["HP (Impossible)","18,000"],["HP (Nightmare)","64,800"],["Planks","3 — one per player"],["Disappears","About 30 seconds after the wave starts"]],
+            desc:"Wooden planks nailed over the cellar entrance. Destroy your own plank to open the way in; bots do not have a plank." },
           { kind:"boss", id:"unit-60190", label:"Secret boss" },
           { kind:"item", id:"item-49000", label:"Reward" }
         ] },
         gUl([
-          "The cellar entrance is blocked by **3 planks**, one for each player; bots do not have a plank. Destroy your plank to open the way in.",
+          "The cellar entrance is blocked by **3 planks**, one for each player; bots do not have a plank. Destroy your plank to open the way in. Each plank has **18,000 HP** on Impossible and **64,800 HP** on Nightmare.",
           "Planks disappear about **30 seconds** after the wave starts if they are not destroyed, so do not wait too long.",
           "Only **1 player** can enter while the wave is not cleared yet. The other two keep defending the Gate.",
           "Once the wave is finished, your teammates can enter the cellar and help you finish the boss."
