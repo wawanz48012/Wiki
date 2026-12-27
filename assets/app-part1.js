@@ -391,6 +391,10 @@ var SEASON10_LOGIN_SECTION = null;
 if (GUIDES["introduction"]) (GUIDES["introduction"].sections || []).forEach(function(sec){
   if (sec.title === "Login Reward") SEASON10_LOGIN_SECTION = sec;
 });
+var SECRET_BASEMENT_SECTION = null;
+if (GUIDES["mode:gate-defense"]) (GUIDES["mode:gate-defense"].sections || []).forEach(function(sec){
+  if (sec.title === "Secret Basement Boss") SECRET_BASEMENT_SECTION = sec;
+});
 
 /* ---------- Season 10 (24 Dec 2026) one-time migration ----------
    DB store lama menimpa data bawaan, jadi konten Season 10 digabung sekali
@@ -521,6 +525,23 @@ function applySeason10(store){
     upd.sections = secs;
   }
 }
+var SECRET_BASEMENT_APPLIED = false;
+/* Secret Basement Boss (27 Des 2026, info komunitas Discord): section baru
+   di halaman mode Gate Defense. Sekali jalan: ditambahkan ke guide DB yang
+   sudah ada tanpa menimpa section/tips editor; sesudah penanda tersimpan,
+   edit/hapus editor dihormati. */
+function applySecretBasementBoss(store){
+  if (!store || store.secretBasementBossApplied) {
+    SECRET_BASEMENT_APPLIED = !!(store && store.secretBasementBossApplied);
+    return;
+  }
+  SECRET_BASEMENT_APPLIED = true;
+  var gd = GUIDES["mode:gate-defense"];
+  if (!gd || !SECRET_BASEMENT_SECTION) return;
+  gd.sections = gd.sections || [];
+  if (!gd.sections.some(function(sec){ return /basement boss/i.test(sec.title || ""); }))
+    gd.sections.push(JSON.parse(JSON.stringify(SECRET_BASEMENT_SECTION)));
+}
 function applyWikiStore(store){
   if (!store || typeof store !== "object") return false;
   if (validList(store.heroes)) HEROES = store.heroes.map(normalizeHero);
@@ -558,6 +579,7 @@ function applyWikiStore(store){
   applySeason10(store);
   applySeason10PatchDetail(store);
   applySeason10EventsLogin(store);
+  applySecretBasementBoss(store);
   syncTierHeroLabels();
   return true;
 }
@@ -570,6 +592,7 @@ function wikiStoreSnapshot(){
     season10Applied:SEASON10_APPLIED,
     season10PatchDetailApplied:SEASON10_PATCH_DETAIL_APPLIED,
     season10EventsLoginApplied:SEASON10_EVENTS_LOGIN_APPLIED,
+    secretBasementBossApplied:SECRET_BASEMENT_APPLIED,
     tierRows:TIER_LISTS["gate-defense"].rows, tierLists:TIER_LISTS, tierVersion:2,
     guides:GUIDES, itemHeroes:ITEM_HEROES, modeTips:MODE_TIPS
   };

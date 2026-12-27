@@ -891,6 +891,18 @@ var GUIDES = {
           ["Nightmare","The highest difficulty. A secret tunnel appears in defense wave 4."]
         ]),
         gP("On **Impossible** and **Nightmare**, one player can enter the **secret tunnel** in defense wave 4 to fight the **secret boss** while the other two defend the Gate.")
+      ]),
+      gSec("Secret Basement Boss", [
+        gP("On **Impossible** and **Nightmare** difficulty, a **secret boss** hides in the cellar (basement) under the map. It is the same boss on both difficulties, and it only appears in **wave 4** — if you miss it, it does not respawn."),
+        gUl([
+          "The cellar entrance is blocked by **3 planks**, one for each player; bots do not have a plank. Destroy your plank to open the way in.",
+          "Planks disappear about **30 seconds** after the wave starts if they are not destroyed, so do not wait too long.",
+          "Only **1 player** can enter while the wave is not cleared yet. The other two keep defending the Gate.",
+          "Once the wave is finished, your teammates can enter the cellar and help you finish the boss."
+        ]),
+        gP("**Strategy:** the player who enters should survive and hold out until the other two can join in to kill the boss together. With a decent build, the boss can also be killed relatively quickly solo."),
+        gP("Clearing the secret boss rewards a **shell-like item that increases all damage dealt by 20%**, plus **200 Silver**. A second boss appears in wave 6; a full clear gives about **2,000 XP**, or **4,225 XP** with double XP."),
+        gCallout("Community-sourced info — corrections from editors are welcome.")
       ])
     ]
   },
