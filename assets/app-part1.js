@@ -2077,6 +2077,24 @@ var CHALLENGE_LIST = [
     "On selection: Have at least 2 categories with 4 or more Synergies each"
   ]}
 ];
+/* Keyword colours matching the in-game challenge card */
+function challengeTextHtml(t){
+  var re = /(Attack Speed|Basic Attack|Dash Haste|Ult Haste|Dash|Ult|HP -[\d.]+%|lose)/g;
+  return String(t).split(re).map(function(part){
+    if (!part) return "";
+    var cls = null;
+    if (part === "Attack Speed" || part === "Basic Attack") cls = "kw-ba";
+    else if (part === "Dash Haste" || part === "Dash") cls = "kw-dash";
+    else if (part === "Ult Haste" || part === "Ult") cls = "kw-ult";
+    else if (part === "lose" || /^HP -/.test(part)) cls = "kw-lose";
+    return cls ? '<span class="'+cls+'">'+esc(part)+'</span>' : esc(part);
+  }).join("");
+}
+function challengeCardHtml(t){
+  return '<div class="challenge-card"><div class="challenge-card-panel"><div>'+challengeTextHtml(t)+'</div></div>'
+    + '<div class="challenge-timer" aria-hidden="true"><div class="challenge-timer-fill"></div>'
+    + '<span class="challenge-clock"></span></div></div>';
+}
 function challengeListSection(){
   var groups = CHALLENGE_LIST.filter(function(g){
     return state.challengeRarity === "All" || state.challengeRarity === g.rarity;
@@ -2093,9 +2111,9 @@ function challengeListSection(){
         return '<div class="challenge-group"><h3 class="challenge-rarity challenge-'+g.rarity.toLowerCase()+'">'
           + '<img src="https://res.cloudinary.com/fk0u6wco/image/upload/isekai-gate/blessings/challenge-attack.png" alt="">'
           + esc(g.rarity)+' Challenges ('+g.items.length+')</h3>'
-          + '<ul class="challenge-items">'
-          + g.items.map(function(t){ return '<li>'+esc(t)+'</li>'; }).join("")
-          + '</ul></div>';
+          + '<div class="challenge-grid">'
+          + g.items.map(challengeCardHtml).join("")
+          + '</div></div>';
       }).join("");
 }
 function pageStatusList(kind){
