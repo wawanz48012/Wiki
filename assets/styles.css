@@ -1187,7 +1187,7 @@ html.xmas-snow .tier-comment-card::before,html.xmas-snow .banner::before{
 .challenge-card{box-sizing:border-box;background:#7ec8f7;border:3px solid #111;padding:10px;display:flex;flex-direction:column;gap:12px;height:100%}
 .challenge-card-rare{background:#7ec8f7}
 .challenge-card-epic{background:#f7c948}
-.challenge-card-legendary{background:#c9a8ff}
+.challenge-card-legendary{background:linear-gradient(135deg,#ffffff,#c9a8ff)}
 .challenge-card-panel{box-sizing:border-box;background:#23485e;border-radius:6px;padding:14px 12px;text-align:center;color:#fff;font-weight:800;font-size:16px;line-height:1.4;text-shadow:2px 2px 0 #111,-1px -1px 0 #111,1px -1px 0 #111,-1px 1px 0 #111;min-height:88px;display:flex;align-items:center;justify-content:center;flex:1}
 .challenge-card .kw-ba{color:#ff7a1a}
 .challenge-card .kw-dash{color:#42ffc1}
