@@ -882,7 +882,7 @@ function restoreEditorPreview(){
   document.body.classList.toggle("logged-in", on);
   document.body.classList.toggle("viewer", !on);
 }
-var state = { page:"introduction", hero:null, item:null, tab:"ba", skinTab:"hero", tierMode:"gate-defense", query:"", rarity:"All", heroType:"All", itemRarity:"All", runeCat:"All", runeTile:"All", badgeHero:"All", badgePrice:"All", figureCat:"All", figureRarity:"All", legionCat:"All", legionAttack:"All", bossCat:"All", bossAttack:"All", blessingCat:"All", editing:false };
+var state = { page:"introduction", hero:null, item:null, tab:"ba", skinTab:"hero", tierMode:"gate-defense", query:"", rarity:"All", heroType:"All", itemRarity:"All", runeCat:"All", runeTile:"All", badgeHero:"All", badgePrice:"All", figureCat:"All", figureRarity:"All", legionCat:"All", legionAttack:"All", bossCat:"All", bossAttack:"All", blessingCat:"All", challengeRarity:"All", editing:false };
 /* UI komentar tier list: hero terpilih di kartu [+], picker terbuka,
    draft teks, dan komentar yang sedang diedit inline */
 var tierCommentHeroId = null;
@@ -2031,6 +2031,73 @@ function blessingSynergySection(){
     + '</tbody></table></div>'
     + '<p class="synergy-note">Only the highest bonus per type applies — for example, 6 Ult Blessings grant +10% Final Ult Damage, not +5% and +10% combined.</p>';
 }
+/* Challenge missions that can appear with Challenge Blessings
+   (Goddess of War Figure). Grouped by rarity; numbers resolved. */
+var CHALLENGE_LIST = [
+  { rarity:"Rare", items:[
+    "Within 10 sec., lose a total of 15% of max HP from hits",
+    "Defeat 5 enemies in 20 sec.",
+    "Survive 15s — HP -2% every second, Shield 5% of max HP on kill",
+    "Defeat the Zone Boss 1 time (last hit only)",
+    "Survive for 20 sec. with 30% less Max HP",
+    "Survive 12s — Attack Speed +30%, Basic Attack: HP -1% of max HP",
+    "Survive 12s — Dash Haste +30%, Dash: HP -3% of max HP",
+    "Survive 12s — Ult Haste +30%, Ult: HP -7% of max HP",
+    "Survive for 12 sec. — Dash/Ult Stacks +2, Dash/Ult Damage +50%, Dash/Ult recharge time +999%",
+    "Survive 15s — Damage dealt +30%, Damage taken +15%"
+  ]},
+  { rarity:"Epic", items:[
+    "Within 10 sec., lose a total of 20% of max HP from hits",
+    "Defeat 10 enemies in 30 sec.",
+    "Survive 15s — HP -4% every second, Shield 10% of max HP on kill",
+    "Defeat the Zone Boss 2 times (last hit only)",
+    "Survive for 20 sec. with 50% less Max HP",
+    "Clear all Zones before Wave 6 (except Zone Boss)",
+    "Reach rank 1 in kills when the next Wave starts",
+    "Survive 12s — Attack Speed +45%, Basic Attack: HP -3% of max HP",
+    "Survive 12s — Dash Haste +45%, Dash: HP -8% of max HP",
+    "Survive 12s — Ult Haste +45%, Ult: HP -17% of max HP",
+    "Survive for 12 sec. — Dash/Ult Stacks +2, Dash/Ult Damage +100%, Dash/Ult recharge time +999%",
+    "Survive 15s — Damage dealt +40%, Damage taken +20%",
+    "On selection: Have at least 3 categories with exactly 1 Synergy each"
+  ]},
+  { rarity:"Legendary", items:[
+    "Within 10 sec., lose a total of 40% of max HP from hits",
+    "Defeat 15 enemies in 30 sec.",
+    "Survive 15s — HP -6% every second, Shield 20% of max HP on kill",
+    "Defeat the Zone Boss 3 times (last hit only)",
+    "Survive for 20 sec. with 70% less Max HP",
+    "Clear all Zones before Wave 6 (including Zone Boss)",
+    "Reach rank 1 in kills at the start of the next 2 Waves in a row",
+    "Survive 12s — Attack Speed +60%, Basic Attack: HP -5% of max HP",
+    "Survive 12s — Dash Haste +60%, Dash: HP -12% of max HP",
+    "Survive 12s — Ult Haste +60%, Ult: HP -23% of max HP",
+    "Survive for 12 sec. — Dash/Ult Stacks +2, Dash/Ult Damage +200%, Dash/Ult recharge time +999%",
+    "Survive 15s — Damage dealt +80%, Damage taken +40%",
+    "On selection: Have at least 2 categories with 4 or more Synergies each"
+  ]}
+];
+function challengeListSection(){
+  var groups = CHALLENGE_LIST.filter(function(g){
+    return state.challengeRarity === "All" || state.challengeRarity === g.rarity;
+  });
+  var shown = groups.reduce(function(n,g){ return n + g.items.length; }, 0);
+  var total = CHALLENGE_LIST.reduce(function(n,g){ return n + g.items.length; }, 0);
+  return '<div class="db-section-head"><h2>Challenge List</h2>'
+    + '<span class="hint">'+shown+' of '+total+' challenge missions</span></div>'
+    + '<p class="synergy-note">Challenge Blessings only appear if you have the Goddess of War Figure. '
+    + 'When a challenge appears, accept it quickly — community reports say it disappears after about 5 seconds. '
+    + 'Complete the mission to earn the Challenge Blessing reward below. '
+    + 'Self-inflicted HP loss from these challenges cannot drop you below 20% HP.</p>'
+    + groups.map(function(g){
+        return '<div class="challenge-group"><h3 class="challenge-rarity challenge-'+g.rarity.toLowerCase()+'">'
+          + '<img src="https://res.cloudinary.com/fk0u6wco/image/upload/isekai-gate/blessings/challenge-attack.png" alt="">'
+          + esc(g.rarity)+' Challenges ('+g.items.length+')</h3>'
+          + '<ul class="challenge-items">'
+          + g.items.map(function(t){ return '<li>'+esc(t)+'</li>'; }).join("")
+          + '</ul></div>';
+      }).join("");
+}
 function pageStatusList(kind){
   var isBuff = kind === "buff";
   var isOther = kind === "other";
@@ -2066,10 +2133,16 @@ function pageStatusList(kind){
             [{ value:"All", label:"All types ("+list.length+")" }].concat(cats.map(function(cat){
               return { value:cat.key, label:cat.label+" ("+list.filter(function(b){ return b.cat === cat.key; }).length+")" };
             })))
+        + filterSelectHtml("Challenge", 'data-filter-select="challengeRarity"', state.challengeRarity,
+            [{ value:"All", label:"All challenges ("+CHALLENGE_LIST.reduce(function(n,g){ return n+g.items.length; },0)+")" }]
+            .concat(CHALLENGE_LIST.map(function(g){
+              return { value:g.rarity, label:g.rarity+" challenges ("+g.items.length+")" };
+            })))
         + '<span class="filter-count" aria-live="polite">'
         + list.filter(function(b){ return state.blessingCat === "All" || b.cat === state.blessingCat; }).length
         + ' of '+list.length+' blessings</span></div>'
       : '')
+    + (isBlessing && (state.blessingCat === "All" || state.blessingCat === "challenge") ? challengeListSection() : '')
     + sections;
 }
 function pageEmpty(title){

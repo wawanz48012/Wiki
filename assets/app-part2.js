@@ -1960,7 +1960,7 @@ function onEditInput(e){
 document.addEventListener("input", onEditInput);
 document.addEventListener("change", function(e){
   var filterKey = e.target.getAttribute && e.target.getAttribute("data-filter-select");
-  if (filterKey && ["rarity", "heroType", "badgeHero", "badgePrice", "runeCat", "runeTile", "itemRarity", "figureCat", "figureRarity", "legionCat", "legionAttack", "bossCat", "bossAttack", "blessingCat"].indexOf(filterKey) !== -1) {
+  if (filterKey && ["rarity", "heroType", "badgeHero", "badgePrice", "runeCat", "runeTile", "itemRarity", "figureCat", "figureRarity", "legionCat", "legionAttack", "bossCat", "bossAttack", "blessingCat", "challengeRarity"].indexOf(filterKey) !== -1) {
     state[filterKey] = e.target.value;
     renderKeepScroll();
     return;
