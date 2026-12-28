@@ -1977,20 +1977,59 @@ function pageUnits(kind){
 }
 var BLESSING_TYPE_SLUG = { "Basic Attack":"atk", "Dash":"dash", "Ult":"ult", "HP":"hp", "Silver":"silver", "Challenge":"challenge" };
 var BLESSING_SYNERGY = { "Basic Attack":"atk", "Dash":"dash", "Ult":"ult", "HP":"hp" };
-function blessingGameCard(b){
+/* Standard/Core variants of the same effect (1/2/3 Star) share one card;
+   the dropdown lists each tier. Grouping is display-only: the store keeps
+   every entry, and editors can edit each tier from the dropdown. */
+function blessingGameId(b){
+  if (b.gameId != null && isFinite(Number(b.gameId))) return Number(b.gameId);
+  var m = String(b.id || "").match(/(\d+)$/);
+  return m ? Number(m[1]) : null;
+}
+function blessingGroupKey(b){
+  var gid = blessingGameId(b);
+  if (gid != null) return b.cat + "|" + (gid - (gid % 10));
+  return b.cat + "|" + b.name + "|" + b.source + "|" + b.icon + "|"
+    + String(b.desc || "").replace(/[+-]?\d+(?:\.\d+)?%?/g, "#");
+}
+function groupBlessings(list){
+  var groups = [], byKey = {};
+  list.forEach(function(b){
+    var key = blessingGroupKey(b);
+    if (!byKey[key]) { byKey[key] = { key:key, tiers:[] }; groups.push(byKey[key]); }
+    byKey[key].tiers.push(b);
+  });
+  groups.forEach(function(g){
+    g.tiers.sort(function(a, b){
+      var ga = blessingGameId(a), gb = blessingGameId(b);
+      if (ga != null && gb != null) return ga - gb;
+      return 0;
+    });
+    g.rep = g.tiers[Math.min(1, g.tiers.length - 1)];
+  });
+  return groups;
+}
+function blessingValueOf(b){
+  var m = String(b.desc || "").match(/([+-]\d+(?:\.\d+)?%?)/) || String(b.desc || "").match(/(\d+(?:\.\d+)?%)/);
+  return m ? m[1] : "";
+}
+function blessingGameCard(b, tiers){
   var type = String(b.source || "").split(" \u00b7")[0].trim();
   var slug = BLESSING_TYPE_SLUG[type] || "challenge";
   var iconName = String(b.icon || "").split("/").pop().replace(/^main-/, "").replace(/\.png$/, "");
   var icon = iconName ? "https://res.cloudinary.com/fk0u6wco/image/upload/isekai-gate/blessings/" + slug + "-" + iconName + ".png" : b.icon;
-  var m = String(b.desc || "").match(/([+-]\d+(?:\.\d+)?%?)/) || String(b.desc || "").match(/(\d+(?:\.\d+)?%)/);
-  var value = m ? m[1] : "";
+  var value = blessingValueOf(b);
+  var isRange = false;
+  if (tiers && tiers.length > 1) {
+    var first = blessingValueOf(tiers[0]), last = blessingValueOf(tiers[tiers.length - 1]);
+    if (first && last && first !== last) { value = first + "–" + last; isRange = true; }
+  }
   var syn = BLESSING_SYNERGY[type];
   var bars = "";
   for (var i = 0; i < 9; i++) bars += '<i class="'+(syn && i === 0 ? "on" : "")+'"></i>';
   return '<span class="blessing-card blessing-'+slug+'">'
     + '<span class="blessing-inner">'
     + '<span class="blessing-head">'+(icon ? '<img src="'+escAttr(icon)+'" alt="">' : '')+'<span class="blessing-name">'+esc(b.name)+'</span></span>'
-    + (value ? '<span class="blessing-value">'+esc(value)+'</span>' : '<span class="blessing-value blessing-value-sm">'+esc(type)+'</span>')
+    + (value ? '<span class="blessing-value'+(isRange ? ' blessing-value-range' : '')+'">'+esc(value)+'</span>' : '<span class="blessing-value blessing-value-sm">'+esc(type)+'</span>')
     + '<span class="blessing-foot">'
     + (syn ? '<img class="blessing-syn-icon" src="https://res.cloudinary.com/fk0u6wco/image/upload/isekai-gate/blessings/synergy-'+syn+'.png" alt=""><span class="blessing-bars" aria-hidden="true">'+bars+'</span>'
            : '<span class="blessing-no-synergy">'+(type === "Challenge" ? "Challenge" : "No Synergy")+'</span><span class="blessing-bars" aria-hidden="true">'+bars+'</span>')
@@ -2012,6 +2051,24 @@ function statusAccordion(b, prefix, kind, cats){
     + '<div class="acc-effect"><span class="acc-effect-label">'+(isOther ? "Use / Description" : "Effect")+'</span><p>'+esc(b.desc || "Not filled yet")+'</p></div>';
   return accItem(prefix, b.id, "", card, panel,
     "View " + (isBuff ? "buff" : isOther ? "icon" : isBlessing ? "blessing" : "field item") + ": " + b.name, kind);
+}
+function blessingAccordion(group, cats){
+  var b = group.rep;
+  var stars = ["★", "★★", "★★★", "★★★★"];
+  var tierRows = group.tiers.map(function(t, i){
+    return '<li><span class="blessing-tier-star">'+(i + 1)+' Star '+(stars[i] || "")+'</span>'
+      + '<span class="blessing-tier-desc">'+esc(t.desc || "Not filled yet")+'</span>'
+      + entityEditBtn("blessing", t.id, b.name + " " + (i + 1) + " Star", "blessing-tier-edit")
+      + '</li>';
+  }).join("");
+  var panel = '<div class="acc-panel-head"><span class="acc-panel-name">'+esc(b.name)+'</span>'
+    + '<span class="acc-cat '+escAttr(b.cat)+'">'+esc(unitCatLabel(cats, b.cat))+'</span></div>'
+    + (b.source ? '<div class="acc-effect"><span class="acc-effect-label">Source</span><p>'+esc(b.source)+'</p></div>' : '')
+    + (b.duration ? '<div class="acc-stat-list"><span>Duration <b>'+esc(b.duration)+'</b></span></div>' : '')
+    + '<div class="acc-effect"><span class="acc-effect-label">Effect by Star</span>'
+    + '<ul class="blessing-tier-list">'+tierRows+'</ul></div>';
+  return accItem("db-blessing", b.id, "", blessingGameCard(b, group.tiers), panel,
+    "View blessing: " + b.name, null);
 }
 function blessingSynergySection(){
   var rows = [
@@ -2206,35 +2263,43 @@ function pageStatusList(kind){
   /* Challenge reward cards are not shown as blessing cards; their rewards
      live in the Challenge List dropdowns. Data stays in the store. */
   var shownList = isBlessing ? list.filter(function(b){ return b.cat !== "challenge"; }) : list;
+  /* Standard/Core star variants merge into one card per effect. */
+  var shownGroups = isBlessing ? groupBlessings(shownList) : null;
+  var shownCount = isBlessing ? shownGroups.length : shownList.length;
   var sections = cats.filter(function(cat){
     return (!isBlessing || cat.key !== "challenge")
       && (!isBlessing || state.blessingCat === "All" || state.blessingCat === cat.key);
   }).map(function(cat){
     var inCat = list.filter(function(b){ return b.cat === cat.key; });
+    var inGroups = isBlessing ? groupBlessings(inCat) : null;
     return '<div class="db-section-head"><h2>'+esc(cat.label)+'</h2><span class="hint">'+esc(cat.hint)+'</span></div>'
       + (inCat.length
-        ? '<div class="acc-grid'+(isBlessing ? ' blessing-grid' : '')+'">'+inCat.map(function(b){ return statusAccordion(b, isBuff ? "db-buff" : isOther ? "db-other" : isBlessing ? "db-blessing" : "db-field", kind, cats); }).join("")+'</div>'
+        ? '<div class="acc-grid'+(isBlessing ? ' blessing-grid' : '')+'">'
+          + (isBlessing
+            ? inGroups.map(function(g){ return blessingAccordion(g, cats); }).join("")
+            : inCat.map(function(b){ return statusAccordion(b, isBuff ? "db-buff" : isOther ? "db-other" : "db-field", kind, cats); }).join(""))
+          + '</div>'
         : '<div class="empty-note"><strong>No '+(isBuff ? "buffs" : isOther ? "icons" : isBlessing ? "blessings" : "field items")+' in this category yet</strong>'
           + (isEditor() ? 'Tap + Add '+(isBuff ? "Buff" : isOther ? "Other Icon" : isBlessing ? "Blessing" : "Field Item")+' above and choose this category.' : 'Editors will fill this in later.')+'</div>');
   }).join("");
   return pageHead(title,
-      shownList.length + (isBuff
+      shownCount + (isBuff
         ? ' buffs and status effects from the game data, grouped by where they come from: hero skills, equip items, bosses/units, Figures, and general status. Tap a card to view its source, duration, and effect.'
         : isOther
         ? ' other icons and sprites from the game files — map objects, inventory items, profile frames, emojis, stat icons, and more. Tap a card to view its name, category, and use or source.'
         : isBlessing
-        ? ' Level-Up Blessings offered when your hero levels up in Gate Defense: Standard choices, Core choices at Levels 3, 6, and 10, and Challenge missions from the Goddess of War Figure. Tap a card to view its effect.'
+        ? ' Level-Up Blessings offered when your hero levels up in Gate Defense: Standard choices, Core choices at Levels 3, 6, and 10, and Challenge missions from the Goddess of War Figure. Star variants of the same effect share one card — tap a card to view its 1, 2, and 3 Star effects.'
         : ' field items that drop in the arena, grouped by kind. Tap a card to view its effect.')
-      + (isEditor() ? ' Tap <b>+ Add '+(isBuff ? "Buff" : isOther ? "Other Icon" : isBlessing ? "Blessing" : "Field Item")+'</b> for a new entry, or <b>✎ Edit</b> on any card to change its name, category, source, icon, duration, and description — Delete is inside the edit form.' : ''),
+      + (isEditor() ? ' Tap <b>+ Add '+(isBuff ? "Buff" : isOther ? "Other Icon" : isBlessing ? "Blessing" : "Field Item")+'</b> for a new entry, or <b>✎ Edit</b> '+(isBlessing ? 'on any Star tier inside a card dropdown' : 'on any card')+' to change its name, category, source, icon, duration, and description — Delete is inside the edit form.' : ''),
       addBtn(kind, isBuff ? "Buff" : isOther ? "Other Icon" : isBlessing ? "Blessing" : "Field Item"))
     + (isBlessing ? blessingSynergySection() : '')
     + (isBlessing
       ? '<div class="toolbar filter-toolbar">'
         + filterSelectHtml("Type", 'data-filter-select="blessingCat"', state.blessingCat,
-            [{ value:"All", label:"All types ("+shownList.length+")" }].concat(cats.map(function(cat){
+            [{ value:"All", label:"All types ("+shownCount+")" }].concat(cats.map(function(cat){
               return cat.key === "challenge"
                 ? { value:cat.key, label:"Challenge List ("+CHALLENGE_LIST.reduce(function(n,g){ return n+g.items.length; },0)+")" }
-                : { value:cat.key, label:cat.label+" ("+list.filter(function(b){ return b.cat === cat.key; }).length+")" };
+                : { value:cat.key, label:cat.label+" ("+groupBlessings(list.filter(function(b){ return b.cat === cat.key; })).length+")" };
             })))
         + filterSelectHtml("Challenge", 'data-filter-select="challengeRarity"', state.challengeRarity,
             [{ value:"All", label:"All challenges ("+CHALLENGE_LIST.reduce(function(n,g){ return n+g.items.length; },0)+")" }]
@@ -2242,8 +2307,8 @@ function pageStatusList(kind){
               return { value:g.rarity, label:g.rarity+" challenges ("+g.items.length+")" };
             })))
         + '<span class="filter-count" aria-live="polite">'
-        + shownList.filter(function(b){ return state.blessingCat === "All" || b.cat === state.blessingCat; }).length
-        + ' of '+shownList.length+' blessings</span></div>'
+        + shownGroups.filter(function(g){ return state.blessingCat === "All" || g.rep.cat === state.blessingCat; }).length
+        + ' of '+shownCount+' blessings</span></div>'
       : '')
     + (isBlessing && (state.blessingCat === "All" || state.blessingCat === "challenge") ? challengeListSection() : '')
     + sections;
