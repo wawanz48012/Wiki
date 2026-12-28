@@ -1138,22 +1138,24 @@ html.xmas-snow .tier-comment-card::before,html.xmas-snow .banner::before{
    big colored value, synergy icon + segmented bars at the bottom.
    Icons are pre-composited tinted PNGs on Cloudinary (game layers are
    white/black masks tinted by the game per category). */
-.acc-grid.blessing-grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.acc-grid.blessing-grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));align-items:stretch}
 @media (max-width:860px){.acc-grid.blessing-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
 .acc-grid.blessing-grid .acc-card{min-height:0;padding:0;background:none;border:0;text-align:left}
+.acc-grid.blessing-grid .acc-card-wrap{display:flex;height:100%}
+.acc-grid.blessing-grid .acc-card{height:100%;align-items:stretch}
 .acc-grid.blessing-grid .acc-card:hover{filter:brightness(1.08)}
-.blessing-card{display:block;width:100%;border-radius:14px;padding:7px;background:var(--bframe);box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 0 0 2px rgba(0,0,0,.55)}
-.blessing-inner{display:flex;flex-direction:column;gap:6px;border-radius:9px;padding:12px 12px 10px;background:var(--binner);box-shadow:inset 0 0 0 2px rgba(0,0,0,.5);min-height:118px}
-.blessing-head{display:flex;align-items:center;gap:8px;min-width:0}
+.blessing-card{display:flex;flex:1;width:100%;height:100%;border-radius:14px;padding:7px;background:var(--bframe);box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 0 0 2px rgba(0,0,0,.55)}
+.blessing-inner{display:flex;flex:1;flex-direction:column;gap:6px;width:100%;border-radius:9px;padding:12px 12px 10px;background:var(--binner);box-shadow:inset 0 0 0 2px rgba(0,0,0,.5);min-height:118px}
+.blessing-head{display:flex;align-items:center;gap:8px;min-width:0;min-height:39px;flex:none}
 .blessing-head img{width:30px;height:30px;flex:0 0 30px;object-fit:contain;image-rendering:pixelated}
 .blessing-name{font-family:"Rajdhani",sans-serif;font-size:17px;font-weight:700;line-height:1.15;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);overflow-wrap:anywhere}
-.blessing-effect-text{font-family:"Rajdhani",sans-serif;font-size:18px;font-weight:700;line-height:1.25;color:var(--baccent);text-shadow:0 2px 0 rgba(0,0,0,.65);text-align:center;padding:4px 2px;overflow-wrap:anywhere}
+.blessing-effect-text{display:flex;flex:1;align-items:center;justify-content:center;min-height:calc(1.25em*3 + 8px);font-family:"Rajdhani",sans-serif;font-size:18px;font-weight:700;line-height:1.25;color:var(--baccent);text-shadow:0 2px 0 rgba(0,0,0,.65);text-align:center;padding:4px 2px;overflow-wrap:anywhere}
 .blessing-tier-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .blessing-tier-list li{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .blessing-tier-star{flex:0 0 auto;font-family:"Rajdhani",sans-serif;font-weight:800;color:#f7c948;min-width:74px}
 .blessing-tier-desc{flex:1;min-width:160px;color:#dde4f4;line-height:1.5}
 .blessing-tier-edit{position:static;flex:0 0 auto}
-.blessing-foot{display:flex;align-items:center;gap:8px;margin-top:auto}
+.blessing-foot{display:flex;align-items:center;gap:8px;margin-top:auto;flex:none;min-height:30px}
 .blessing-syn-icon{width:30px;height:29px;flex:0 0 30px;object-fit:contain;image-rendering:pixelated}
 .blessing-no-synergy{font-family:"Rajdhani",sans-serif;font-size:14px;font-weight:700;color:#cfd6e4;text-shadow:0 1px 3px rgba(0,0,0,.8);white-space:nowrap}
 .blessing-bars{display:flex;gap:3px;flex:1;min-width:0}
