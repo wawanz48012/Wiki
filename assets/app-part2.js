@@ -1589,16 +1589,26 @@ document.addEventListener("click", function(e){
     var accItemEl = accHead.closest(".acc-item");
     var accListEl = accHead.closest(".acc-grid");
     var wasOpen = accItemEl.classList.contains("open");
-    if (accListEl) accListEl.querySelectorAll(".acc-item.open").forEach(function(item){
+    /* kartu challenge tinggal di .challenge-grid (bukan .acc-grid) dan
+       tersebar di beberapa grup rarity, jadi cakupannya semua challenge;
+       tanpa ini kartu yang sudah terbuka tidak pernah tertutup lagi */
+    var openItems = accListEl
+      ? accListEl.querySelectorAll(".acc-item.open")
+      : document.querySelectorAll(".challenge-item.open");
+    openItems.forEach(function(item){
       item.classList.remove("open");
       var head = item.querySelector("[data-acc-toggle]");
       var panel = item.querySelector(".acc-panel");
+      var hint = item.querySelector(".challenge-tap-hint");
       if (head) head.setAttribute("aria-expanded", "false");
       if (panel) panel.hidden = true;
+      if (hint) hint.textContent = "Tap for reward ▾";
     });
     if (!wasOpen) {
       accItemEl.classList.add("open");
       accHead.setAttribute("aria-expanded", "true");
+      var openHint = accItemEl.querySelector(".challenge-tap-hint");
+      if (openHint) openHint.textContent = "Tap to close ▴";
       var openPanel = accItemEl.querySelector(".acc-panel");
       if (openPanel) {
         openPanel.hidden = false;
