@@ -1147,9 +1147,7 @@ html.xmas-snow .tier-comment-card::before,html.xmas-snow .banner::before{
 .blessing-head{display:flex;align-items:center;gap:8px;min-width:0}
 .blessing-head img{width:30px;height:30px;flex:0 0 30px;object-fit:contain;image-rendering:pixelated}
 .blessing-name{font-family:"Rajdhani",sans-serif;font-size:17px;font-weight:700;line-height:1.15;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);overflow-wrap:anywhere}
-.blessing-value{font-family:"Rajdhani",sans-serif;font-size:34px;font-weight:800;line-height:1;color:var(--baccent);text-shadow:0 2px 0 rgba(0,0,0,.65);text-align:center}
-.blessing-value-sm{font-size:20px;padding:7px 0}
-.blessing-value-range{font-size:27px;padding:3px 0}
+.blessing-effect-text{font-family:"Rajdhani",sans-serif;font-size:18px;font-weight:700;line-height:1.25;color:var(--baccent);text-shadow:0 2px 0 rgba(0,0,0,.65);text-align:center;padding:4px 2px;overflow-wrap:anywhere}
 .blessing-tier-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .blessing-tier-list li{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .blessing-tier-star{flex:0 0 auto;font-family:"Rajdhani",sans-serif;font-weight:800;color:#f7c948;min-width:74px}

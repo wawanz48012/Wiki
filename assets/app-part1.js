@@ -2008,28 +2008,60 @@ function groupBlessings(list){
   });
   return groups;
 }
-function blessingValueOf(b){
-  var m = String(b.desc || "").match(/([+-]\d+(?:\.\d+)?%?)/) || String(b.desc || "").match(/(\d+(?:\.\d+)?%)/);
-  return m ? m[1] : "";
+/* Card face shows a short effect sentence without numbers; the exact
+   1/2/3 Star values live in the dropdown. Keyed by base gameId. */
+var BLESSING_CARD_TEXT = {
+  10000:"Increase Basic Attack Damage", 11000:"Increase Basic Attack Damage",
+  11010:"Increase Attack Speed", 11020:"Increase Basic Attack CRIT Hit",
+  11030:"Increase Basic Attack Range",
+  11040:"Extra damage on Basic Attack hit",
+  11050:"Gain a shield every few Basic Attacks",
+  11060:"Extra damage around the target on CRIT Hit",
+  11070:"Fire a projectile on Basic Attack",
+  20000:"Increase Dash Damage", 21000:"Increase Dash Damage",
+  21010:"Increase Dash Haste", 21020:"Increase Move Speed",
+  21030:"Gain extra Dash Charges",
+  21040:"Damage spreads to nearby enemies after Dash hits",
+  21050:"Move faster and gain a shield on Dash",
+  21060:"Extra damage ahead at the end of Dash",
+  21070:"Use all Dash stacks for extra nearby damage",
+  30000:"Increase Ult Damage", 31000:"Increase Ult Damage",
+  31010:"Increase Ult Haste", 31020:"Increase Ult CRIT Chance",
+  31030:"Gain extra Ult Stacks",
+  31040:"Build stacks for extra Basic Attack damage",
+  31050:"Gain a shield on Ult use",
+  31060:"Fire a projectile on Ult CRIT Hit",
+  31070:"Consume all Ult Stacks for extra damage",
+  40000:"Increase Max HP", 41000:"Increase Max HP",
+  41010:"Reduce damage taken",
+  41020:"Extra damage behind the nearest enemy on hit",
+  41030:"Extra area damage when using Dash",
+  41040:"Pull in enemies, then deal area damage",
+  41050:"Share and reduce nearby allies' damage",
+  50000:"Gain Silver", 51000:"Gain Silver",
+  51010:"Get random normal gear items",
+  51020:"Gain a shield at low HP",
+  51030:"Gain stats, Silver, and random gear"
+};
+function blessingCardText(b){
+  var gid = blessingGameId(b);
+  if (gid != null && BLESSING_CARD_TEXT[gid - (gid % 10)]) return BLESSING_CARD_TEXT[gid - (gid % 10)];
+  var text = String(b.desc || "").replace(/[+-]?\d+(?:\.\d+)?%?/g, "").replace(/\s+/g, " ").replace(/\s+([.,])/g, "$1").trim();
+  return text || b.name;
 }
 function blessingGameCard(b, tiers){
   var type = String(b.source || "").split(" \u00b7")[0].trim();
   var slug = BLESSING_TYPE_SLUG[type] || "challenge";
   var iconName = String(b.icon || "").split("/").pop().replace(/^main-/, "").replace(/\.png$/, "");
   var icon = iconName ? "https://res.cloudinary.com/fk0u6wco/image/upload/isekai-gate/blessings/" + slug + "-" + iconName + ".png" : b.icon;
-  var value = blessingValueOf(b);
-  var isRange = false;
-  if (tiers && tiers.length > 1) {
-    var first = blessingValueOf(tiers[0]), last = blessingValueOf(tiers[tiers.length - 1]);
-    if (first && last && first !== last) { value = first + "–" + last; isRange = true; }
-  }
+  var value = blessingCardText(b);
   var syn = BLESSING_SYNERGY[type];
   var bars = "";
   for (var i = 0; i < 9; i++) bars += '<i class="'+(syn && i === 0 ? "on" : "")+'"></i>';
   return '<span class="blessing-card blessing-'+slug+'">'
     + '<span class="blessing-inner">'
     + '<span class="blessing-head">'+(icon ? '<img src="'+escAttr(icon)+'" alt="">' : '')+'<span class="blessing-name">'+esc(b.name)+'</span></span>'
-    + (value ? '<span class="blessing-value'+(isRange ? ' blessing-value-range' : '')+'">'+esc(value)+'</span>' : '<span class="blessing-value blessing-value-sm">'+esc(type)+'</span>')
+    + '<span class="blessing-effect-text">'+esc(value)+'</span>'
     + '<span class="blessing-foot">'
     + (syn ? '<img class="blessing-syn-icon" src="https://res.cloudinary.com/fk0u6wco/image/upload/isekai-gate/blessings/synergy-'+syn+'.png" alt=""><span class="blessing-bars" aria-hidden="true">'+bars+'</span>'
            : '<span class="blessing-no-synergy">'+(type === "Challenge" ? "Challenge" : "No Synergy")+'</span><span class="blessing-bars" aria-hidden="true">'+bars+'</span>')
