@@ -2090,8 +2090,8 @@ function challengeTextHtml(t){
     return cls ? '<span class="'+cls+'">'+esc(part)+'</span>' : esc(part);
   }).join("");
 }
-function challengeCardHtml(t){
-  return '<div class="challenge-card"><div class="challenge-card-panel"><div>'+challengeTextHtml(t)+'</div></div>'
+function challengeCardHtml(t, rarity){
+  return '<div class="challenge-card challenge-card-'+String(rarity || "rare").toLowerCase()+'"><div class="challenge-card-panel"><div>'+challengeTextHtml(t)+'</div></div>'
     + '<div class="challenge-timer" aria-hidden="true"><div class="challenge-timer-fill"></div>'
     + '<span class="challenge-clock"></span></div></div>';
 }
@@ -2112,7 +2112,7 @@ function challengeListSection(){
           + '<img src="https://res.cloudinary.com/fk0u6wco/image/upload/isekai-gate/blessings/challenge-attack.png" alt="">'
           + esc(g.rarity)+' Challenges ('+g.items.length+')</h3>'
           + '<div class="challenge-grid">'
-          + g.items.map(challengeCardHtml).join("")
+          + g.items.map(function(t){ return challengeCardHtml(t, g.rarity); }).join("")
           + '</div></div>';
       }).join("");
 }
