@@ -2095,7 +2095,27 @@ var CHALLENGE_REWARDS = {
   Epic:      { syn:3, taken:"-10%", dealt:"+15%", silver:"Silver +300–540" },
   Legendary: { syn:4, taken:"-15%", dealt:"+20%", silver:"Silver +400–720" }
 };
-function challengeRewardHtml(rarity){
+function challengeShortName(t){
+  t = String(t || "");
+  if (/lose a total/.test(t)) return "HP Loss";
+  if (/Defeat \d+ enemies/.test(t)) return "Enemy Kills";
+  if (/Shield .* on kill/.test(t)) return "Survival Shield";
+  if (/Zone Boss \d/.test(t)) return "Zone Boss Kills";
+  if (/less Max HP/.test(t)) return "Reduced Max HP Survival";
+  if (/Clear all Zones/.test(t)) return "Clear All Zones";
+  if (/rank 1 in kills/.test(t)) return "Kill Rank";
+  if (/Attack Speed/.test(t)) return "Basic Attack Trial";
+  if (/Dash Haste/.test(t)) return "Dash Trial";
+  if (/Ult Haste/.test(t)) return "Ult Trial";
+  if (/Stacks \+2/.test(t)) return "Stack Trial";
+  if (/Damage dealt/.test(t)) return "Damage Trial";
+  if (/exactly 1 Synergy/.test(t)) return "Recycling Condition";
+  if (/4 or more Synergies/.test(t)) return "Balance Condition";
+  return "Challenge Mission";
+}
+/* Detail panel styled like the Standard Blessing detail panel:
+   title + rarity chip, then labelled Source / Condition / Reward boxes. */
+function challengeDetailHtml(t, rarity){
   var r = CHALLENGE_REWARDS[rarity] || CHALLENGE_REWARDS.Rare;
   var rows = [
     ["kw-ba", "Basic Attack Synergy +"+r.syn],
@@ -2106,9 +2126,17 @@ function challengeRewardHtml(rarity){
     ["", "Damage Dealt "+r.dealt],
     ["", r.silver]
   ];
-  return '<div class="challenge-reward"><div class="challenge-reward-title">Reward — one of:</div><ul>'
+  return '<div class="challenge-detail">'
+    + '<div class="acc-panel-head"><span class="acc-panel-name">'+esc(challengeShortName(t))+'</span>'
+    + '<span class="acc-cat challenge-chip-'+String(rarity || "rare").toLowerCase()+'">'+esc(rarity)+' Challenge</span></div>'
+    + '<div class="acc-effect"><span class="acc-effect-label">Source</span>'
+    + '<p>Challenge Blessing — Goddess of War Figure required. '
+    + 'When the challenge appears, accept it quickly: it disappears after about 5 seconds.</p></div>'
+    + '<div class="acc-effect"><span class="acc-effect-label">Condition</span>'
+    + '<p>'+challengeTextHtml(t)+'</p></div>'
+    + '<div class="acc-effect challenge-reward"><span class="acc-effect-label">Reward — one of</span><ul>'
     + rows.map(function(row){ return '<li'+(row[0] ? ' class="'+row[0]+'"' : '')+'>'+esc(row[1])+'</li>'; }).join("")
-    + '</ul></div>';
+    + '</ul></div></div>';
 }
 function challengeCardHtml(t, rarity, idx){
   var id = "challenge-" + String(rarity || "rare").toLowerCase() + "-" + (idx || 0);
@@ -2121,7 +2149,7 @@ function challengeCardHtml(t, rarity, idx){
     + '<span class="challenge-clock"></span></span>'
     + '<span class="challenge-tap-hint">Tap for reward ▾</span></button>'
     + '<div class="acc-panel challenge-panel" id="'+id+'-panel" role="region" aria-labelledby="'+id+'-head" hidden>'
-    + challengeRewardHtml(rarity) + '</div></article>';
+    + challengeDetailHtml(t, rarity) + '</div></article>';
 }
 function specialChallengeRewardSection(){
   var cards = [

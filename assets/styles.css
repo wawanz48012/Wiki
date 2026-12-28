@@ -1200,13 +1200,18 @@ html.xmas-snow .tier-comment-card::before,html.xmas-snow .banner::before{
 .challenge-clock::after{content:"";position:absolute;left:50%;top:50%;width:5px;height:2px;background:#111}
 button.challenge-card{font:inherit;cursor:pointer;width:100%;text-align:center}
 .challenge-tap-hint{flex:none;font-size:12px;font-weight:800;color:#23485e}
-.challenge-panel{padding:12px 16px}
-.challenge-reward-title{font-family:"Rajdhani",sans-serif;font-size:17px;font-weight:700;margin-bottom:6px}
-.challenge-reward ul{margin:0;padding-left:20px;line-height:1.55;font-weight:700}
-.challenge-reward .kw-ba{color:#ff7a1a}
-.challenge-reward .kw-dash{color:#42ffc1}
-.challenge-reward .kw-ult{color:#58b3ff}
-.challenge-reward .kw-hp{color:#3ff84d}
+.challenge-panel{padding:16px}
+.challenge-detail .acc-effect{margin-top:10px}
+.challenge-detail .acc-effect:first-of-type{margin-top:0}
+.challenge-detail .kw-ba{color:#ff7a1a}
+.challenge-detail .kw-dash{color:#42ffc1}
+.challenge-detail .kw-ult{color:#58b3ff}
+.challenge-detail .kw-hp{color:#3ff84d}
+.challenge-detail .kw-lose{color:#ff3434}
+.challenge-chip-rare{color:#7ec8f7;border-color:rgba(126,200,247,.7);background:rgba(126,200,247,.14)}
+.challenge-chip-epic{color:#f7c948;border-color:rgba(247,201,72,.7);background:rgba(247,201,72,.14)}
+.challenge-chip-legendary{color:#4c1d95;border-color:rgba(255,255,255,.9);background:linear-gradient(135deg,#c9a8ff,#ede9fe 55%,#fff);box-shadow:0 0 12px rgba(201,168,255,.8)}
+.challenge-reward ul{margin:0;padding-left:20px;line-height:1.65;font-weight:700;color:#dde4f4}
 .challenge-special-name{font-size:19px;margin-bottom:6px}
 .challenge-special-note{font-size:13px;font-weight:700;opacity:.85;margin-top:8px}
 @media (max-width:560px){
