@@ -2090,10 +2090,60 @@ function challengeTextHtml(t){
     return cls ? '<span class="'+cls+'">'+esc(part)+'</span>' : esc(part);
   }).join("");
 }
-function challengeCardHtml(t, rarity){
-  return '<div class="challenge-card challenge-card-'+String(rarity || "rare").toLowerCase()+'"><div class="challenge-card-panel"><div>'+challengeTextHtml(t)+'</div></div>'
-    + '<div class="challenge-timer" aria-hidden="true"><div class="challenge-timer-fill"></div>'
-    + '<span class="challenge-clock"></span></div></div>';
+var CHALLENGE_REWARDS = {
+  Rare:      { syn:2, taken:"-7%",  dealt:"+10%", silver:"Silver +200–360" },
+  Epic:      { syn:3, taken:"-10%", dealt:"+15%", silver:"Silver +300–540" },
+  Legendary: { syn:4, taken:"-15%", dealt:"+20%", silver:"Silver +400–720" }
+};
+function challengeRewardHtml(rarity){
+  var r = CHALLENGE_REWARDS[rarity] || CHALLENGE_REWARDS.Rare;
+  var rows = [
+    ["kw-ba", "Basic Attack Synergy +"+r.syn],
+    ["kw-dash", "Dash Synergy +"+r.syn],
+    ["kw-ult", "Ult Synergy +"+r.syn],
+    ["kw-hp", "HP Synergy +"+r.syn],
+    ["", "Damage Taken "+r.taken],
+    ["", "Damage Dealt "+r.dealt],
+    ["", r.silver]
+  ];
+  return '<div class="challenge-reward"><div class="challenge-reward-title">Reward — one of:</div><ul>'
+    + rows.map(function(row){ return '<li'+(row[0] ? ' class="'+row[0]+'"' : '')+'>'+esc(row[1])+'</li>'; }).join("")
+    + '</ul></div>';
+}
+function challengeCardHtml(t, rarity, idx){
+  var id = "challenge-" + String(rarity || "rare").toLowerCase() + "-" + (idx || 0);
+  return '<article class="acc-item challenge-item">'
+    + '<button type="button" class="challenge-card challenge-card-'+String(rarity || "rare").toLowerCase()+'"'
+    + ' id="'+id+'-head" data-acc-toggle aria-expanded="false" aria-controls="'+id+'-panel"'
+    + ' aria-label="View '+escAttr(rarity)+' challenge reward: '+escAttr(t)+'">'
+    + '<span class="challenge-card-panel"><span>'+challengeTextHtml(t)+'</span></span>'
+    + '<span class="challenge-timer" aria-hidden="true"><span class="challenge-timer-fill"></span>'
+    + '<span class="challenge-clock"></span></span>'
+    + '<span class="challenge-tap-hint">Tap for reward ▾</span></button>'
+    + '<div class="acc-panel challenge-panel" id="'+id+'-panel" role="region" aria-labelledby="'+id+'-head" hidden>'
+    + challengeRewardHtml(rarity) + '</div></article>';
+}
+function specialChallengeRewardSection(){
+  var cards = [
+    { name:"Balance", desc:"For each target category: Synergy +3",
+      note:"On selection: have at least 2 categories with 4 or more Synergies each." },
+    { name:"Recycling", desc:"Randomly redistribute target Synergies",
+      note:"On selection: have at least 3 categories with exactly 1 Synergy each." }
+  ];
+  return '<div class="challenge-group"><h3 class="challenge-rarity challenge-legendary">'
+    + '<img src="https://res.cloudinary.com/fk0u6wco/image/upload/isekai-gate/blessings/challenge-attack.png" alt="">'
+    + 'Special Challenge Reward</h3>'
+    + '<div class="challenge-grid">'
+    + cards.map(function(c){
+        return '<div class="challenge-card challenge-card-legendary"><div class="challenge-card-panel"><div>'
+          + '<div class="challenge-special-name">'+esc(c.name)+'</div>'
+          + '<div>'+esc(c.desc)+'</div>'
+          + '<div class="challenge-special-note">'+esc(c.note)+'</div>'
+          + '</div></div>'
+          + '<div class="challenge-timer" aria-hidden="true"><div class="challenge-timer-fill"></div>'
+          + '<span class="challenge-clock"></span></div></div>';
+      }).join("")
+    + '</div></div>';
 }
 function challengeListSection(){
   var groups = CHALLENGE_LIST.filter(function(g){
@@ -2105,16 +2155,17 @@ function challengeListSection(){
     + '<span class="hint">'+shown+' of '+total+' challenge missions</span></div>'
     + '<p class="synergy-note">Challenge Blessings only appear if you have the Goddess of War Figure. '
     + 'When a challenge appears, accept it quickly — community reports say it disappears after about 5 seconds. '
-    + 'Complete the mission to earn the Challenge Blessing reward below. '
+    + 'Complete the mission to earn a Challenge Blessing reward — tap a mission card to see its reward list. '
     + 'Self-inflicted HP loss from these challenges cannot drop you below 20% HP.</p>'
     + groups.map(function(g){
         return '<div class="challenge-group"><h3 class="challenge-rarity challenge-'+g.rarity.toLowerCase()+'">'
           + '<img src="https://res.cloudinary.com/fk0u6wco/image/upload/isekai-gate/blessings/challenge-attack.png" alt="">'
           + esc(g.rarity)+' Challenges ('+g.items.length+')</h3>'
           + '<div class="challenge-grid">'
-          + g.items.map(function(t){ return challengeCardHtml(t, g.rarity); }).join("")
+          + g.items.map(function(t, i){ return challengeCardHtml(t, g.rarity, i); }).join("")
           + '</div></div>';
-      }).join("");
+      }).join("")
+    + specialChallengeRewardSection();
 }
 function pageStatusList(kind){
   var isBuff = kind === "buff";
@@ -2124,8 +2175,12 @@ function pageStatusList(kind){
   var cats = isBuff ? BUFF_CATS : isOther ? OTHER_CATS : isBlessing ? BLESSING_CATS : FIELD_CATS;
   var title = isBuff ? "Buffs" : isOther ? "Others" : isBlessing ? "Blessings" : "Field Items";
   pageTitle = title;
+  /* Challenge reward cards are not shown as blessing cards; their rewards
+     live in the Challenge List dropdowns. Data stays in the store. */
+  var shownList = isBlessing ? list.filter(function(b){ return b.cat !== "challenge"; }) : list;
   var sections = cats.filter(function(cat){
-    return !isBlessing || state.blessingCat === "All" || state.blessingCat === cat.key;
+    return (!isBlessing || cat.key !== "challenge")
+      && (!isBlessing || state.blessingCat === "All" || state.blessingCat === cat.key);
   }).map(function(cat){
     var inCat = list.filter(function(b){ return b.cat === cat.key; });
     return '<div class="db-section-head"><h2>'+esc(cat.label)+'</h2><span class="hint">'+esc(cat.hint)+'</span></div>'
@@ -2135,7 +2190,7 @@ function pageStatusList(kind){
           + (isEditor() ? 'Tap + Add '+(isBuff ? "Buff" : isOther ? "Other Icon" : isBlessing ? "Blessing" : "Field Item")+' above and choose this category.' : 'Editors will fill this in later.')+'</div>');
   }).join("");
   return pageHead(title,
-      list.length + (isBuff
+      shownList.length + (isBuff
         ? ' buffs and status effects from the game data, grouped by where they come from: hero skills, equip items, bosses/units, Figures, and general status. Tap a card to view its source, duration, and effect.'
         : isOther
         ? ' other icons and sprites from the game files — map objects, inventory items, profile frames, emojis, stat icons, and more. Tap a card to view its name, category, and use or source.'
@@ -2148,8 +2203,10 @@ function pageStatusList(kind){
     + (isBlessing
       ? '<div class="toolbar filter-toolbar">'
         + filterSelectHtml("Type", 'data-filter-select="blessingCat"', state.blessingCat,
-            [{ value:"All", label:"All types ("+list.length+")" }].concat(cats.map(function(cat){
-              return { value:cat.key, label:cat.label+" ("+list.filter(function(b){ return b.cat === cat.key; }).length+")" };
+            [{ value:"All", label:"All types ("+shownList.length+")" }].concat(cats.map(function(cat){
+              return cat.key === "challenge"
+                ? { value:cat.key, label:"Challenge List ("+CHALLENGE_LIST.reduce(function(n,g){ return n+g.items.length; },0)+")" }
+                : { value:cat.key, label:cat.label+" ("+list.filter(function(b){ return b.cat === cat.key; }).length+")" };
             })))
         + filterSelectHtml("Challenge", 'data-filter-select="challengeRarity"', state.challengeRarity,
             [{ value:"All", label:"All challenges ("+CHALLENGE_LIST.reduce(function(n,g){ return n+g.items.length; },0)+")" }]
@@ -2157,8 +2214,8 @@ function pageStatusList(kind){
               return { value:g.rarity, label:g.rarity+" challenges ("+g.items.length+")" };
             })))
         + '<span class="filter-count" aria-live="polite">'
-        + list.filter(function(b){ return state.blessingCat === "All" || b.cat === state.blessingCat; }).length
-        + ' of '+list.length+' blessings</span></div>'
+        + shownList.filter(function(b){ return state.blessingCat === "All" || b.cat === state.blessingCat; }).length
+        + ' of '+shownList.length+' blessings</span></div>'
       : '')
     + (isBlessing && (state.blessingCat === "All" || state.blessingCat === "challenge") ? challengeListSection() : '')
     + sections;
