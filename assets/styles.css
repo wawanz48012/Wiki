@@ -1149,7 +1149,8 @@ html.xmas-snow .tier-comment-card::before,html.xmas-snow .banner::before{
 .blessing-head{display:flex;align-items:center;gap:8px;min-width:0;min-height:39px;flex:none}
 .blessing-head img{width:30px;height:30px;flex:0 0 30px;object-fit:contain;image-rendering:pixelated}
 .blessing-name{font-family:"Rajdhani",sans-serif;font-size:17px;font-weight:700;line-height:1.15;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);overflow-wrap:anywhere}
-.blessing-effect-text{display:flex;flex:1;align-items:center;justify-content:center;min-height:calc(1.25em*3 + 8px);font-family:"Rajdhani",sans-serif;font-size:18px;font-weight:700;line-height:1.25;color:var(--baccent);text-shadow:0 2px 0 rgba(0,0,0,.65);text-align:center;padding:4px 2px;overflow-wrap:anywhere}
+.blessing-effect-text{display:flex;flex:1;align-items:center;justify-content:center;min-height:calc(1.25em*3 + 8px);font-family:"Rajdhani",sans-serif;font-size:18px;font-weight:700;line-height:1.25;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.65);text-align:center;padding:4px 2px;overflow-wrap:anywhere}
+.blessing-effect-text .kw-atk{color:#ff7a1a}.blessing-effect-text .kw-dash{color:#42ffc1}.blessing-effect-text .kw-ult{color:#58b3ff}.blessing-effect-text .kw-hp{color:#3ff84d}.blessing-effect-text .kw-silver{color:#e8b48c}
 .blessing-tier-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .blessing-tier-list li{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .blessing-tier-star{flex:0 0 auto;font-family:"Rajdhani",sans-serif;font-weight:800;color:#f7c948;min-width:74px}

@@ -2049,19 +2049,43 @@ function blessingCardText(b){
   var text = String(b.desc || "").replace(/[+-]?\d+(?:\.\d+)?%?/g, "").replace(/\s+/g, " ").replace(/\s+([.,])/g, "$1").trim();
   return text || b.name;
 }
+/* Keyword phrases carry the type color; ordinary words stay white.
+   Basic Attack orange, Dash mint, Ult blue, HP green, Silver copper. */
+var BLESSING_KEYWORDS = [
+  ["Basic Attack CRIT Hit","atk"],["Basic Attack Damage","atk"],
+  ["Basic Attack Range","atk"],["Basic Attack damage","atk"],
+  ["Basic Attacks","atk"],["Basic Attack","atk"],["Attack Speed","atk"],
+  ["CRIT Hit","atk"],
+  ["Dash Charges","dash"],["Dash Damage","dash"],["Dash Haste","dash"],
+  ["Dash stacks","dash"],["Dash hits","dash"],["Move Speed","dash"],["Dash","dash"],
+  ["Ult CRIT Chance","ult"],["Ult CRIT Hit","ult"],["Ult Damage","ult"],
+  ["Ult Haste","ult"],["Ult Stacks","ult"],["Ult","ult"],
+  ["Max HP","hp"],["HP","hp"],["Silver","silver"]
+];
+function blessingCardTextHtml(b){
+  var html = esc(blessingCardText(b));
+  var held = [];
+  BLESSING_KEYWORDS.slice().sort(function(a,b){return b[0].length-a[0].length;}).forEach(function(kw){
+    var phrase = kw[0];
+    if (html.indexOf(phrase) === -1) return;
+    html = html.split(phrase).join("\u0001" + held.length + "\u0002");
+    held.push('<span class="kw-'+kw[1]+'">'+phrase+'</span>');
+  });
+  return html.replace(/\u0001(\d+)\u0002/g, function(m, i){ return held[Number(i)]; });
+}
 function blessingGameCard(b, tiers){
   var type = String(b.source || "").split(" \u00b7")[0].trim();
   var slug = BLESSING_TYPE_SLUG[type] || "challenge";
   var iconName = String(b.icon || "").split("/").pop().replace(/^main-/, "").replace(/\.png$/, "");
   var icon = iconName ? "https://res.cloudinary.com/fk0u6wco/image/upload/isekai-gate/blessings/" + slug + "-" + iconName + ".png" : b.icon;
-  var value = blessingCardText(b);
+  var value = blessingCardTextHtml(b);
   var syn = BLESSING_SYNERGY[type];
   var bars = "";
   for (var i = 0; i < 9; i++) bars += '<i class="'+(syn && i === 0 ? "on" : "")+'"></i>';
   return '<span class="blessing-card blessing-'+slug+'">'
     + '<span class="blessing-inner">'
     + '<span class="blessing-head">'+(icon ? '<img src="'+escAttr(icon)+'" alt="">' : '')+'<span class="blessing-name">'+esc(b.name)+'</span></span>'
-    + '<span class="blessing-effect-text">'+esc(value)+'</span>'
+    + '<span class="blessing-effect-text"><span>'+value+'</span></span>'
     + '<span class="blessing-foot">'
     + (syn ? '<img class="blessing-syn-icon" src="https://res.cloudinary.com/fk0u6wco/image/upload/isekai-gate/blessings/synergy-'+syn+'.png" alt=""><span class="blessing-bars" aria-hidden="true">'+bars+'</span>'
            : '<span class="blessing-no-synergy">'+(type === "Challenge" ? "Challenge" : "No Synergy")+'</span><span class="blessing-bars" aria-hidden="true">'+bars+'</span>')
